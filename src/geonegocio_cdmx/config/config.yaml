@@ -7,3 +7,25 @@ paths:
   interim: data/interim
   processed: data/processed
   models: artifacts/models
+  reports: reports
+
+# Parámetros del DENUE (INEGI). Los valores van entre comillas para que YAML los lea como
+# texto: sin comillas, "09" perdería el cero.
+denue:
+  # Edición que el INEGI publica en la raíz de /denue/ (sin carpeta de fecha en la URL).
+  edicion_vigente: "2026-11"
+  # Ediciones a descargar (formato AAAA-MM).
+  ediciones: ["2025-05", "2026-05", "2026-11"]
+  # Sector SCIAN 81: Otros servicios (salones de belleza, peluquerías, etc.).
+  sector: "81"
+  # El INEGI parte el sector 81 en dos archivos; cambia si cambia el sector.
+  partes: [1, 2]
+  # Clave de entidad de la CDMX para filtrar la columna cve_ent.
+  clave_entidad_cdmx: "09"
+  # Rectángulo que contiene a la CDMX (grados WGS84). Regla DQ: se descartan los
+  # establecimientos con coordenadas nulas o fuera de él.
+  limites_cdmx:
+    lat_min: 19.04
+    lat_max: 19.60
+    lon_min: -99.37
+    lon_max: -98.94
