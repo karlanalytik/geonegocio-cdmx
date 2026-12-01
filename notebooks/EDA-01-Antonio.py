@@ -48,42 +48,76 @@
 # | Variación espacial | Si el giro está en todas partes por igual, no hay zona que recomendar | Cobertura y dispersión por AGEB |
 
 # %%
-from itertools import pairwise
+# --- Librerías ---
+from itertools import pairwise  # recorre una lista en pares consecutivos (edición vs. siguiente)
 
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-from IPython.display import display
-from matplotlib.colors import LinearSegmentedColormap
+import matplotlib.pyplot as plt  # gráficas
+import numpy as np  # cálculos numéricos
+import pandas as pd  # tablas (DataFrames)
+from IPython.display import display  # muestra una tabla a mitad de celda (no solo la última)
+from matplotlib.colors import LinearSegmentedColormap  # escala de color para los mapas
+from matplotlib.ticker import StrMethodFormatter  # formato de los números en los ejes
+from plotnine import (  # gráficas por capas (gramática de gráficos, estilo ggplot2)
+    aes,
+    element_blank,
+    element_line,
+    element_text,
+    geom_point,
+    geom_segment,
+    ggplot,
+    labs,
+    scale_fill_manual,
+    scale_x_continuous,
+    theme,
+    theme_minimal,
+)
 
-from geonegocio_cdmx.config import load_config
+from geonegocio_cdmx.config import load_config  # lee config.yaml con rutas absolutas
 
-pd.set_option("display.max_colwidth", 60)
-pd.set_option("display.width", 160)
+# --- Presentación de tablas ---
+pd.set_option("display.max_colwidth", 60)  # recorta textos largos a 60 caracteres
+pd.set_option("display.width", 160)  # ancho máximo antes de partir la tabla en bloques
 
+
+def con_miles(df: pd.DataFrame, decimales: int = 1) -> "pd.io.formats.style.Styler":
+    """Muestra una tabla con separador de miles (23,565) y los decimales indicados.
+
+    Solo cambia cómo se ve la tabla; los datos siguen siendo numéricos.
+    """
+    return df.style.format(precision=decimales, thousands=",")
+
+
+# Separador de miles en los ejes de las gráficas (ej. 20,000 en lugar de 20000).
+MILES_EN_EJE = StrMethodFormatter("{x:,.0f}")
+
+# --- Parámetros del proyecto (config.yaml, los mismos que usa el ETL) ---
 cfg = load_config()
-EDICIONES = cfg["denue"]["ediciones"]
-LIMITES = cfg["denue"]["limites_cdmx"]
+EDICIONES = cfg["denue"]["ediciones"]  # ediciones del DENUE a analizar, en orden
+LIMITES = cfg["denue"]["limites_cdmx"]  # lat/lon mínimos y máximos: encuadre de los mapas
 
-# Paleta (guía de visualización del proyecto): un solo tono para magnitud, gris para contexto.
-AZUL = "#257de0"
-GRIS = "#c8c8c8"
-TEXTO = "#191919"
-TEXTO_SECUNDARIO = "#666666"
+# --- Colores: un solo tono para lo que se mide, gris para el contexto ---
+AZUL = "#257de0"  # barras y valores destacados; primer giro en comparativas
+NARANJA = "#f47230"  # segundo giro en comparativas
+GRIS = "#c8c8c8"  # contexto (ej. años no censales) y bordes de ejes
+TEXTO = "#191919"  # títulos y números
+TEXTO_SECUNDARIO = "#666666"  # etiquetas de ejes, más tenues para que resalten los datos
+# Escala de un solo tono para los mapas: claro = pocos establecimientos, oscuro = muchos.
 SECUENCIAL_AZUL = LinearSegmentedColormap.from_list(
     "azul", ["#cce3fd", "#84b9f3", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 )
+
+# --- Estilo por omisión de todas las gráficas del notebook ---
 plt.rcParams.update(
     {
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.edgecolor": GRIS,
+        "axes.spines.top": False,  # sin borde superior
+        "axes.spines.right": False,  # sin borde derecho
+        "axes.edgecolor": GRIS,  # ejes en gris: el marco no compite con los datos
         "axes.labelcolor": TEXTO_SECUNDARIO,
         "xtick.color": TEXTO_SECUNDARIO,
         "ytick.color": TEXTO_SECUNDARIO,
         "axes.titlecolor": TEXTO,
         "axes.titlesize": 12,
-        "figure.dpi": 110,
+        "figure.dpi": 110,  # resolución de las imágenes
     }
 )
 
@@ -104,13 +138,14 @@ for edicion in EDICIONES:
     denue[edicion] = df
 
 actual = denue[EDICIONES[-1]]
-pd.DataFrame(
+resumen_ediciones = pd.DataFrame(
     {
         "establecimientos": {e: len(d) for e, d in denue.items()},
         "clases_scian": {e: d["codigo_act"].nunique() for e, d in denue.items()},
         "agebs": {e: d["clave_ageb"].nunique() for e, d in denue.items()},
     }
 )
+con_miles(resumen_ediciones)
 
 # %% [markdown]
 # ### 2.2 Diccionario de variables
@@ -268,18 +303,19 @@ with pd.option_context("display.max_colwidth", None, "display.max_rows", None):
 # %%
 ids = {e: set(d["id"]) for e, d in denue.items()}
 pares = list(pairwise(EDICIONES)) + [(EDICIONES[0], EDICIONES[-1])]
-pd.DataFrame(
+altas_bajas = pd.DataFrame(
     [
         {
             "periodo": f"{ini} → {fin}",
             "se_mantienen": len(ids[ini] & ids[fin]),
             "altas": len(ids[fin] - ids[ini]),
             "bajas": len(ids[ini] - ids[fin]),
-            "bajas_pct": round(len(ids[ini] - ids[fin]) / len(ids[ini]) * 100, 2),
+            "bajas_pct": len(ids[ini] - ids[fin]) / len(ids[ini]) * 100,
         }
         for ini, fin in pares
     ]
 )
+con_miles(altas_bajas, decimales=2)
 
 # %% [markdown]
 # Entre mayo de 2025 y noviembre de 2026 desaparecen apenas unas decenas de
@@ -298,6 +334,7 @@ colores = [
 ax.bar(altas_por_anio.index, altas_por_anio.values, color=colores, width=0.6)
 ax.set_title("Establecimientos vigentes por año de incorporación al DENUE (2026-11)", loc="left")
 ax.set_ylabel("establecimientos")
+ax.yaxis.set_major_formatter(MILES_EN_EJE)
 ax.grid(axis="y", color="#eeeeee")
 ax.set_axisbelow(True)
 for anio, valor in altas_por_anio.items():
@@ -354,8 +391,10 @@ clases = (
     actual.groupby(["codigo_act", "nombre_act"])
     .apply(resumir_clase, include_groups=False)
     .sort_values("establecimientos", ascending=False)
+    # apply devuelve todo como float; los conteos se regresan a entero.
+    .astype({"establecimientos": int, "altas_periodo": int, "max_en_un_ageb": int})
 )
-clases.head(20).round(1)
+con_miles(clases.head(20))
 
 # %%
 top = clases.head(15).reset_index().iloc[::-1]
@@ -369,6 +408,7 @@ ax.set_title(
     "Las 15 clases con más establecimientos del sector 81 en la CDMX (2026-11)", loc="left"
 )
 ax.set_xlabel("establecimientos")
+ax.xaxis.set_major_formatter(MILES_EN_EJE)
 ax.grid(axis="x", color="#eeeeee")
 ax.set_axisbelow(True)
 for y, valor in enumerate(top["establecimientos"]):
@@ -408,7 +448,7 @@ candidatos = candidatos[
     & (candidatos["establecimientos"] >= MIN_ESTABLECIMIENTOS)
     & (candidatos["micro_pct"] >= MIN_MICRO_PCT)
 ]
-candidatos.round(1)
+con_miles(candidatos)
 
 # %% [markdown]
 # ### 2.6 Comparación de los tres finalistas
@@ -481,7 +521,7 @@ reparto = conteos_ageb.apply(
     axis=1,
 )
 reparto.insert(0, "promedio_por_ageb", conteos_ageb.mean(axis=1))
-reparto.round(1)
+con_miles(reparto)
 
 # %% [markdown]
 # **¿Se acompañan entre sí?** Correlación del número de establecimientos por AGEB entre
@@ -499,7 +539,9 @@ resto_sector = (
 pd.concat([conteos_ageb.T, resto_sector], axis=1).corr(method="spearman").round(2)
 
 # %% [markdown]
-# ### 2.7 Profundización en el candidato principal: salones de belleza
+# ### 2.7 Profundización en los dos casos de uso: salones de belleza y lavanderías
+#
+# #### 2.7.1 Caso principal: salones de belleza
 
 # %%
 salones = actual[actual["codigo_act"] == "812110"]
@@ -513,7 +555,7 @@ por_alcaldia = (
     .assign(salones_pct_del_sector=lambda d: d["salones"] / d["sector_81"] * 100)
     .sort_values("salones", ascending=False)
 )
-por_alcaldia.round(1)
+con_miles(por_alcaldia)
 
 # %%
 datos = por_alcaldia.iloc[::-1]
@@ -521,6 +563,7 @@ fig, ax = plt.subplots(figsize=(9, 5))
 ax.barh(datos.index, datos["salones"], color=AZUL, height=0.6)
 ax.set_title("Salones de belleza y peluquerías por alcaldía (2026-11)", loc="left")
 ax.set_xlabel("establecimientos")
+ax.xaxis.set_major_formatter(MILES_EN_EJE)
 ax.grid(axis="x", color="#eeeeee")
 ax.set_axisbelow(True)
 for y, valor in enumerate(datos["salones"]):
@@ -541,6 +584,172 @@ plt.show()
 # saturación u oportunidad falta la **demanda**: población, hogares y nivel
 # socioeconómico por AGEB (Censo de Población y Vivienda 2020, INEGI). Sin eso, una
 # alcaldía con muchos salones puede estar saturada o simplemente ser muy poblada.
+
+# %% [markdown]
+# #### 2.7.2 Caso alternativo: lavanderías y tintorerías
+#
+# Mismos indicadores para los dos giros, lado a lado. "Resto del sector 81" excluye a
+# ambos giros, para que la correlación de cada uno no se mida contra el otro.
+
+# %%
+CASOS = {"812110": "Salones de belleza", "812210": "Lavanderías"}
+resto_sin_casos = (
+    actual[~actual["codigo_act"].isin(CASOS)]["clave_ageb"]
+    .value_counts()
+    .reindex(agebs, fill_value=0)
+)
+diez_pct_agebs = int(len(agebs) * 0.10)
+
+
+def indicadores_caso(codigo: str) -> pd.Series:
+    """Indicadores de un giro para comparar los dos casos de uso."""
+    giro = actual[actual["codigo_act"] == codigo]
+    por_ageb = giro["clave_ageb"].value_counts().reindex(agebs, fill_value=0)
+    return pd.Series(
+        {
+            "establecimientos": len(giro),
+            "% del sector 81": len(giro) / len(actual) * 100,
+            "% de AGEB con presencia": (por_ageb > 0).mean() * 100,
+            "% de AGEB sin ninguno": (por_ageb == 0).mean() * 100,
+            "promedio por AGEB": por_ageb.mean(),
+            "máximo en una AGEB": por_ageb.max(),
+            "% en el 10 % de AGEB con más": (
+                por_ageb.nlargest(diez_pct_agebs).sum() / len(giro) * 100
+            ),
+            "correlación por AGEB con el resto del sector": por_ageb.corr(
+                resto_sin_casos, method="spearman"
+            ),
+            "% con 0 a 5 personas": (giro["per_ocu"] == "0 a 5 personas").mean() * 100,
+            "% sin razón social (persona física)": (giro["raz_social"].isna()).mean() * 100,
+            "% incorporado al DENUE en 2024 o después": (giro["fecha_alta"] >= "2024").mean() * 100,
+            "altas may-2025 → nov-2026": (~giro["id"].isin(ids_inicio)).sum(),
+            "% en plaza o mercado": giro["tipocencom"].notna().mean() * 100,
+            "en mercados públicos": (giro["tipocencom"] == "MERCADO PUBLICO").sum(),
+        }
+    )
+
+
+comparativa = pd.DataFrame({nombre: indicadores_caso(c) for c, nombre in CASOS.items()})
+
+# Cada fila tiene su propio formato: conteos sin decimales, correlación con dos, % con uno.
+FILAS_CONTEO = [
+    "establecimientos",
+    "máximo en una AGEB",
+    "altas may-2025 → nov-2026",
+    "en mercados públicos",
+]
+FILAS_CORRELACION = ["correlación por AGEB con el resto del sector"]
+(
+    con_miles(comparativa, decimales=1)
+    .format(precision=0, thousands=",", subset=pd.IndexSlice[FILAS_CONTEO, :])
+    .format(precision=2, subset=pd.IndexSlice[FILAS_CORRELACION, :])
+)
+
+# %% [markdown]
+# **¿Dónde se concentra cada giro?** Para comparar giros de tamaño muy distinto (23 mil
+# contra 5 mil), cada punto es el **% de los establecimientos del giro en la CDMX** que está
+# en esa alcaldía. Arriba, las alcaldías donde las lavanderías pesan más que los salones.
+
+# %%
+reparto_alcaldia = (
+    actual[actual["codigo_act"].isin(CASOS)]
+    .assign(giro=lambda d: d["codigo_act"].map(CASOS))
+    .groupby("giro")["municipio"]
+    .value_counts(normalize=True)
+    .mul(100)
+    .unstack("giro")
+)
+reparto_alcaldia["diferencia"] = (
+    reparto_alcaldia["Lavanderías"] - reparto_alcaldia["Salones de belleza"]
+)
+orden_alcaldias = reparto_alcaldia.sort_values("diferencia").index.tolist()
+
+# plotnine necesita la tabla en dos formas: ancha para la línea que une los dos puntos
+# de cada alcaldía y larga (una fila por alcaldía y giro) para los puntos.
+ancho = reparto_alcaldia.reset_index()
+ancho["municipio"] = pd.Categorical(ancho["municipio"], categories=orden_alcaldias)
+largo = ancho.melt(
+    id_vars="municipio", value_vars=list(CASOS.values()), var_name="giro", value_name="pct"
+)
+largo["giro"] = pd.Categorical(largo["giro"], categories=list(CASOS.values()))
+
+(
+    ggplot()
+    + geom_segment(
+        ancho,
+        aes(x="Salones de belleza", xend="Lavanderías", y="municipio", yend="municipio"),
+        color=GRIS,
+        size=1,
+    )
+    + geom_point(largo, aes(x="pct", y="municipio", fill="giro"), color="white", size=4, stroke=0.6)
+    + scale_fill_manual(values={"Salones de belleza": AZUL, "Lavanderías": NARANJA})
+    + scale_x_continuous(labels=lambda valores: [f"{v:.0f} %" for v in valores])
+    + labs(
+        title="¿En qué alcaldías se concentra cada giro? (2026-11)",
+        subtitle="% de los establecimientos del giro en la CDMX que están en cada alcaldía",
+        x="% del giro en la CDMX",
+        y="",
+        fill="",
+    )
+    + theme_minimal()
+    + theme(
+        figure_size=(9, 5.5),
+        legend_position="top",
+        panel_grid_major_y=element_blank(),
+        panel_grid_minor=element_blank(),
+        panel_grid_major_x=element_line(color="#eeeeee"),
+        axis_text=element_text(color=TEXTO_SECUNDARIO),
+        plot_title=element_text(color=TEXTO, size=12),
+        plot_subtitle=element_text(color=TEXTO_SECUNDARIO, size=9),
+    )
+)
+
+# %% [markdown]
+# **¿Comparten zonas?** Cruce de las AGEB según tengan o no cada giro, y cuántos salones
+# hay por cada lavandería donde conviven los dos.
+
+# %%
+salones_por_ageb = conteos_ageb.loc[FINALISTAS["812110"]]
+lavanderias_por_ageb = conteos_ageb.loc[FINALISTAS["812210"]]
+cruce_agebs = pd.crosstab(
+    salones_por_ageb.gt(0).map({True: "con salones", False: "sin salones"}),
+    lavanderias_por_ageb.gt(0).map({True: "con lavanderías", False: "sin lavanderías"}),
+    margins=True,
+    margins_name="total",
+)
+display(con_miles(cruce_agebs, decimales=0))
+
+conviven = lavanderias_por_ageb > 0
+salones_por_lavanderia = salones_por_ageb[conviven] / lavanderias_por_ageb[conviven]
+pd.DataFrame(
+    {
+        "AGEB con lavanderías": [f"{len(salones_por_lavanderia):,}"],
+        "salones por lavandería · percentil 25": [salones_por_lavanderia.quantile(0.25)],
+        "mediana": [salones_por_lavanderia.median()],
+        "percentil 75": [salones_por_lavanderia.quantile(0.75)],
+    }
+).style.format(precision=1).hide(axis="index")
+
+# %% [markdown]
+# #### 2.7.3 Comparativa de los dos casos de uso
+#
+# | Dimensión | Caso 1 · Salones de belleza (812110) | Caso 2 · Lavanderías (812210) |
+# |---|---|---|
+# | Volumen | 23,565 establecimientos: datos de sobra para modelar por AGEB | 5,245: suficiente, pero con zonas de conteos bajos (2 por AGEB en promedio) |
+# | Tipo de oportunidad | **Relativa**: hay salones en el 94 % de las AGEB; la pregunta es dónde hay *menos de los que la zona sostiene* | **Literal**: 1 de cada 4 AGEB no tiene ninguna; 450 AGEB tienen salones pero no lavanderías |
+# | Dónde pesa más | Oriente y norte (Iztapalapa, Gustavo A. Madero) | Centro y sur (Coyoacán, Benito Juárez, Tlalpan) |
+# | Relación con el entorno | Fuerte: sigue la actividad comercial de la zona | Más débil: el comercio alrededor explica menos; la hipótesis es que pesa más el tipo de vivienda |
+# | Dinamismo | Alto: 44 % entró al DENUE en el censo 2024 | Moderado: 24 % |
+# | Demanda que lo explicaría (hipótesis) | Población, sobre todo adulta, y flujo de personas (mercados, plazas, transporte) | Hogares sin lavadora, departamentos y hogares pequeños, nivel socioeconómico |
+# | Dato del Censo 2020 a incorporar | Población por edad y sexo por AGEB | Viviendas que disponen de lavadora por AGEB (por confirmar en el diccionario del censo), viviendas y ocupantes |
+# | Riesgo principal | Saturación: mucha competencia y alta rotación | Mercado más chico: un error de ubicación pesa más porque hay pocos negocios por zona |
+# | Uso del modelo | Ranking de AGEB con más brecha entre salones esperados y observados | Mapa de AGEB sin lavandería con demanda suficiente, más brecha en las que ya tienen |
+#
+# **Lectura:** los dos casos usan los mismos datos y el mismo planteamiento (brecha de
+# oferta por AGEB), pero responden preguntas distintas. Los salones prueban si el modelo
+# detecta zonas *subatendidas* en un mercado saturado; las lavanderías, si detecta zonas
+# *desatendidas* con un indicador de demanda casi directo. Hacer los dos sirve para validar
+# la metodología en dos tipos de mercado.
 
 # %% [markdown]
 # ## 3. Hallazgos y recomendación
@@ -564,16 +773,19 @@ plt.show()
 # | 7 | La oportunidad se ve por AGEB, no por alcaldía | Los salones son 33–42 % del sector en casi todas las alcaldías; solo Cuauhtémoc baja a 24 % | La unidad espacial del modelo debe ser fina (AGEB o hexágono); un ranking por alcaldía no aporta | Media |
 # | 8 | Perfil de negocio pequeño e independiente | 97 % con 0 a 5 personas; 96 % sin razón social (personas físicas) | El usuario del resultado es un emprendedor individual, no una cadena: las recomendaciones deben ser simples y por zona | Media |
 # | 9 | Uno de cada diez salones está en una plaza o mercado | 10.6 % en plazas o mercados; 1,074 en mercados públicos | Los mercados y plazas generan flujo de personas: candidatos a variable del entorno | Media |
-# | 10 | Columnas que cambian entre ediciones | `ageb` → `cve_ageb`, `manzana` → `cve_mza`; `cvegeo` solo existe en 2026-11 | Homologarlas en el ETL antes de construir variables; `cvegeo` permite unir con el Censo a nivel manzana | Baja |
-# | 11 | Concentraciones atípicas en plazas comerciales | Giros de reparación con más de 200 establecimientos en una sola AGEB; en salones el máximo es 67 | No afecta a salones; si se elige otro giro, hay que tratar las plazas por separado | Baja |
-# | 12 | Datos de origen limpios | Ninguna regla DQ descartó registros en las tres ediciones | Las reglas DQ quedan como monitoreo de ediciones futuras | Baja |
+# | 10 | Las lavanderías son un mercado distinto, con huecos literales | 24.5 % de las AGEB sin lavanderías; 450 AGEB con salones pero sin lavanderías (solo 27 al revés); pesan más en Coyoacán, Benito Juárez y Tlalpan | Buen segundo caso de uso: valida la metodología en un mercado *desatendido* (vs. *subatendido* en salones) y tiene un indicador de demanda casi directo en el Censo 2020 (viviendas con lavadora) | Media |
+# | 11 | Columnas que cambian entre ediciones | `ageb` → `cve_ageb`, `manzana` → `cve_mza`; `cvegeo` solo existe en 2026-11 | Homologarlas en el ETL antes de construir variables; `cvegeo` permite unir con el Censo a nivel manzana | Baja |
+# | 12 | Concentraciones atípicas en plazas comerciales | Giros de reparación con más de 200 establecimientos en una sola AGEB; en salones el máximo es 67 | No afecta a salones; si se elige otro giro, hay que tratar las plazas por separado | Baja |
+# | 13 | Datos de origen limpios | Ninguna regla DQ descartó registros en las tres ediciones | Las reglas DQ quedan como monitoreo de ediciones futuras | Baja |
 #
 # ### Recomendación: salones y clínicas de belleza y peluquerías (SCIAN 812110)
 #
 # Es el giro con más datos, presencia en casi toda la ciudad, variación entre zonas,
-# relación clara con su entorno y perfil emprendedor. **Alternativa:** lavanderías y
-# tintorerías (812210), con menos cobertura (76 % de las AGEB) y por eso huecos más
-# visibles; sirve como segundo caso para validar la metodología.
+# relación clara con su entorno y perfil emprendedor. **Segundo caso de uso:** lavanderías y
+# tintorerías (812210). Con 76 % de cobertura tiene huecos literales (450 AGEB con salones
+# pero sin lavanderías), se concentra en otras alcaldías y tiene un indicador de demanda
+# casi directo en el Censo 2020. Correr el mismo modelo en los dos giros valida la
+# metodología en un mercado subatendido y en uno desatendido (ver 2.7.3).
 #
 # **Riesgo a vigilar:** con presencia en el 94 % de las AGEB, la pregunta no es "dónde no
 # hay salones" sino "dónde hay menos de los que la zona sostiene". Responderla exige datos
