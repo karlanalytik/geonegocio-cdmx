@@ -20,9 +20,8 @@ cfg["seed"]
 Fuente: INEGI, DENUE, descarga masiva del sector SCIAN 81. Ediciones, sector, entidad y
 límites de la CDMX se configuran en la sección `denue` de `config.yaml`.
 
-1. **Descarga** (módulo `etl.download`, hoy en la rama `feature/gustavo-eda`): baja y
-   descomprime los CSV nacionales en `data/raw/denue/<edicion>/` y registra URL, fecha y hash
-   en `data/raw/denue/manifest.json`.
+1. **Descarga**: baja y descomprime los CSV nacionales en `data/raw/denue/<edicion>/` y
+   registra URL, fecha y hash en `data/raw/denue/manifest.json`.
    ```bash
    uv run python -m geonegocio_cdmx.etl.download              # usa --dry-run para ver solo las URLs
    ```

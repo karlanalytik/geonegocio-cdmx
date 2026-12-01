@@ -6,7 +6,7 @@ manifiesto con la URL, la fecha de descarga y el hash de cada archivo.
 
 Uso (desde la raíz del repo)::
 
-    uv run python -m geonegocio_cdmx.etl.download                    # las 3 ediciones
+    uv run python -m geonegocio_cdmx.etl.download                    # ediciones de config
     uv run python -m geonegocio_cdmx.etl.download --ediciones 2026-05
     uv run python -m geonegocio_cdmx.etl.download --dry-run          # solo muestra URLs
 
@@ -29,17 +29,23 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
+from geonegocio_cdmx.config import load_config
+
 LOGGER = logging.getLogger(__name__)
 
 BASE_URL = "https://www.inegi.org.mx/contenidos/masiva/denue"
-SECTOR = "81"  # SCIAN 81: Otros servicios excepto actividades gubernamentales
-PARTES = (1, 2)  # el INEGI parte el sector 81 en dos archivos
-EDICIONES_DEFAULT = ("2025-05", "2026-05", "2026-11")
+
+# Sector, partes, ediciones y edición vigente se configuran en la sección ``denue`` de
+# config.yaml (comentarios ahí).
+_DENUE = load_config()["denue"]
+SECTOR = _DENUE["sector"]
+PARTES = tuple(_DENUE["partes"])
+EDICIONES_DEFAULT = tuple(_DENUE["ediciones"])
 
 # La edición vigente vive en la raíz de /denue/ (sin carpeta ni sufijo de fecha). Cuando el
 # INEGI publique la siguiente, esa URL pasará a apuntar a la nueva edición: por eso se
 # descarga cuanto antes y se guarda la fecha de descarga en el manifiesto.
-EDICION_VIGENTE = "2026-11"
+EDICION_VIGENTE = _DENUE["edicion_vigente"]
 
 CHUNK = 1024 * 1024
 RETRIES = 3
@@ -173,8 +179,6 @@ def main(argv: list[str] | None = None) -> None:
 
     destino = args.destino
     if destino is None:
-        from geonegocio_cdmx.config import load_config
-
         destino = load_config()["paths"]["raw"] / "denue"
     download_denue(destino, tuple(args.ediciones), force=args.force, keep_zip=args.keep_zip)
     LOGGER.info("Listo. Fuente: INEGI, DENUE. Manifiesto en %s", destino / MANIFEST)
