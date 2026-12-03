@@ -1,17 +1,22 @@
 """Descarga de la DENUE (INEGI) al directorio ``data/raw`` del repo.
 
-Baja los archivos CSV del sector SCIAN 81 (Otros servicios, que incluye salones de
-belleza y peluquerías) de las ediciones indicadas, los descomprime y registra un
-manifiesto con la URL, la fecha de descarga y el hash de cada archivo.
+Baja los CSV de las ediciones indicadas, los descomprime y registra un manifiesto con la
+URL, la fecha de descarga y el hash de cada archivo. Hay dos alcances:
+
+- ``sector81`` (por defecto): sector SCIAN 81 (Otros servicios; incluye salones de belleza),
+  archivos **nacionales** en dos partes. Salida en ``<raw>/denue/<edicion>/``.
+- ``cdmx``: **toda la DENUE de CDMX** (todos los sectores), un archivo por edición, publicado
+  por el INEGI desde 2016-01. Salida en ``<raw>/denue_cdmx/<edicion>/``.
 
 Uso (desde la raíz del repo)::
 
-    uv run python -m geonegocio_cdmx.etl.download                    # las 3 ediciones
-    uv run python -m geonegocio_cdmx.etl.download --ediciones 2026-05
+    uv run python -m geonegocio_cdmx.etl.download                    # sector 81, 3 ediciones
+    uv run python -m geonegocio_cdmx.etl.download --alcance cdmx     # CDMX completa 05/25 y 05/26
+    uv run python -m geonegocio_cdmx.etl.download --alcance cdmx --ediciones 2022-05 2022-11
     uv run python -m geonegocio_cdmx.etl.download --dry-run          # solo muestra URLs
 
-Los archivos del INEGI son nacionales (clave de entidad ``00``); el filtro a CDMX
-(``cve_ent == "09"``) y a la clase SCIAN corresponde al paso de ETL, no a este.
+En ``sector81`` el filtro a CDMX (``cve_ent == "09"``) y a la clase SCIAN corresponde al paso
+de ETL, no a este.
 
 Fuente: INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE).
 """
@@ -53,6 +58,28 @@ def build_url(edicion: str, parte: int, formato: str = "csv") -> str:
     if edicion == EDICION_VIGENTE:
         return f"{BASE_URL}/{nombre}_{formato}.zip"
     return f"{BASE_URL}/{anio}_{mes}/{nombre}_{mes}{anio[2:]}_{formato}.zip"
+
+
+PRIMERA_EDICION_CDMX = "2016-01"  # el patrón de URL se verificó desde esta edición
+EDICIONES_CDMX_DEFAULT = ("2025-05", "2026-05")
+ALCANCES = ("sector81", "cdmx")
+
+
+def build_url_cdmx(edicion: str, formato: str = "csv") -> str:
+    """URL del zip con toda la DENUE de CDMX (entidad 09) de una edición ('AAAA-MM')."""
+    if edicion < PRIMERA_EDICION_CDMX:
+        raise ValueError(f"Patrón de URL verificado solo desde {PRIMERA_EDICION_CDMX}: {edicion}")
+    anio, mes = edicion.split("-")
+    if edicion == EDICION_VIGENTE:
+        return f"{BASE_URL}/denue_09_{formato}.zip"
+    return f"{BASE_URL}/{anio}_{mes}/denue_09_{mes}{anio[2:]}_{formato}.zip"
+
+
+def urls_edicion(edicion: str, alcance: str = "sector81") -> list[tuple[int, str]]:
+    """Pares (parte, url) a descargar para una edición; ``parte`` es 0 si es un solo archivo."""
+    if alcance == "cdmx":
+        return [(0, build_url_cdmx(edicion))]
+    return [(parte, build_url(edicion, parte)) for parte in PARTES]
 
 
 def _download(url: str, dest: Path) -> str:
@@ -110,6 +137,7 @@ def download_denue(
     ediciones: tuple[str, ...] = EDICIONES_DEFAULT,
     force: bool = False,
     keep_zip: bool = False,
+    alcance: str = "sector81",
 ) -> list[dict]:
     """Descarga y extrae las ediciones pedidas en ``destino/<edicion>/``."""
     destino.mkdir(parents=True, exist_ok=True)
@@ -119,12 +147,11 @@ def download_denue(
     for edicion in ediciones:
         out_dir = destino / edicion
         out_dir.mkdir(parents=True, exist_ok=True)
-        for parte in PARTES:
+        for parte, url in urls_edicion(edicion, alcance):
             ya_hay = [e for e in manifest if e["edicion"] == edicion and e["parte"] == parte]
             if ya_hay and not force:
                 LOGGER.info("Edición %s parte %d ya descargada; se omite", edicion, parte)
                 continue
-            url = build_url(edicion, parte)
             zip_path = out_dir / Path(url).name
             LOGGER.info("Descargando %s", url)
             sha = _download(url, zip_path)
@@ -152,12 +179,18 @@ def download_denue(
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Descarga la DENUE (sector 81) del INEGI.")
+    parser = argparse.ArgumentParser(description="Descarga la DENUE del INEGI.")
+    parser.add_argument("--alcance", choices=ALCANCES, default="sector81")
     parser.add_argument(
-        "--ediciones", nargs="+", default=list(EDICIONES_DEFAULT), metavar="AAAA-MM"
+        "--ediciones",
+        nargs="+",
+        metavar="AAAA-MM",
+        help="Por defecto: 3 ediciones (sector81) o 05/2025 y 05/2026 (cdmx)",
     )
     parser.add_argument(
-        "--destino", type=Path, help="Por defecto: <paths.raw>/denue de config.yaml"
+        "--destino",
+        type=Path,
+        help="Por defecto: <paths.raw>/denue (sector81) o <paths.raw>/denue_cdmx (cdmx)",
     )
     parser.add_argument("--force", action="store_true", help="Vuelve a descargar lo ya registrado")
     parser.add_argument("--keep-zip", action="store_true", help="Conserva los .zip originales")
@@ -165,18 +198,24 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
+    ediciones = args.ediciones or list(
+        EDICIONES_CDMX_DEFAULT if args.alcance == "cdmx" else EDICIONES_DEFAULT
+    )
     if args.dry_run:
-        for edicion in args.ediciones:
-            for parte in PARTES:
-                print(build_url(edicion, parte))
+        for edicion in ediciones:
+            for _, url in urls_edicion(edicion, args.alcance):
+                print(url)
         return
 
     destino = args.destino
     if destino is None:
         from geonegocio_cdmx.config import load_config
 
-        destino = load_config()["paths"]["raw"] / "denue"
-    download_denue(destino, tuple(args.ediciones), force=args.force, keep_zip=args.keep_zip)
+        carpeta = "denue_cdmx" if args.alcance == "cdmx" else "denue"
+        destino = load_config()["paths"]["raw"] / carpeta
+    download_denue(
+        destino, tuple(ediciones), force=args.force, keep_zip=args.keep_zip, alcance=args.alcance
+    )
     LOGGER.info("Listo. Fuente: INEGI, DENUE. Manifiesto en %s", destino / MANIFEST)
 
 
