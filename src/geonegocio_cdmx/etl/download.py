@@ -1,17 +1,17 @@
 """Descarga de la DENUE (INEGI) al directorio ``data/raw`` del repo.
 
-Baja los archivos CSV del sector SCIAN 81 (Otros servicios, que incluye salones de
-belleza y peluquerías) de las ediciones indicadas, los descomprime y registra un
+Baja **toda la DENUE de la CDMX** (todos los sectores, un archivo por edición, publicado por
+el INEGI desde 2016-01) a ``<paths.raw>/denue_cdmx/<edicion>/``, la descomprime y registra un
 manifiesto con la URL, la fecha de descarga y el hash de cada archivo.
 
 Uso (desde la raíz del repo)::
 
-    uv run python -m geonegocio_cdmx.etl.download                    # ediciones de config
-    uv run python -m geonegocio_cdmx.etl.download --ediciones 2026-05
-    uv run python -m geonegocio_cdmx.etl.download --dry-run          # solo muestra URLs
+    uv run python -m geonegocio_cdmx.etl.download                         # denue.ediciones
+    uv run python -m geonegocio_cdmx.etl.download --ediciones 2022-05 2022-11
+    uv run python -m geonegocio_cdmx.etl.download --dry-run               # solo muestra URLs
 
-Los archivos del INEGI son nacionales (clave de entidad ``00``); el filtro a CDMX
-(``cve_ent == "09"``) y a la clase SCIAN corresponde al paso de ETL, no a este.
+La homologación, las reglas DQ y el filtro a la clase SCIAN corresponden al ETL
+(``geonegocio_cdmx.etl.denue``), no a este módulo.
 
 Fuente: INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE).
 """
@@ -35,11 +35,8 @@ LOGGER = logging.getLogger(__name__)
 
 BASE_URL = "https://www.inegi.org.mx/contenidos/masiva/denue"
 
-# Sector, partes, ediciones y edición vigente se configuran en la sección ``denue`` de
-# config.yaml (comentarios ahí).
+# Ediciones y edición vigente se configuran en la sección ``denue`` de config.yaml.
 _DENUE = load_config()["denue"]
-SECTOR = _DENUE["sector"]
-PARTES = tuple(_DENUE["partes"])
 EDICIONES_DEFAULT = tuple(_DENUE["ediciones"])
 
 # La edición vigente vive en la raíz de /denue/ (sin carpeta ni sufijo de fecha). Cuando el
@@ -52,13 +49,17 @@ RETRIES = 3
 MANIFEST = "manifest.json"
 
 
-def build_url(edicion: str, parte: int, formato: str = "csv") -> str:
-    """URL del zip de una edición ('AAAA-MM') y parte del sector 81."""
+PRIMERA_EDICION_CDMX = "2016-01"  # el patrón de URL se verificó desde esta edición
+
+
+def build_url_cdmx(edicion: str, formato: str = "csv") -> str:
+    """URL del zip con toda la DENUE de CDMX (entidad 09) de una edición ('AAAA-MM')."""
+    if edicion < PRIMERA_EDICION_CDMX:
+        raise ValueError(f"Patrón de URL verificado solo desde {PRIMERA_EDICION_CDMX}: {edicion}")
     anio, mes = edicion.split("-")
-    nombre = f"denue_00_{SECTOR}_{parte}"
     if edicion == EDICION_VIGENTE:
-        return f"{BASE_URL}/{nombre}_{formato}.zip"
-    return f"{BASE_URL}/{anio}_{mes}/{nombre}_{mes}{anio[2:]}_{formato}.zip"
+        return f"{BASE_URL}/denue_09_{formato}.zip"
+    return f"{BASE_URL}/{anio}_{mes}/denue_09_{mes}{anio[2:]}_{formato}.zip"
 
 
 def _download(url: str, dest: Path) -> str:
@@ -117,7 +118,17 @@ def download_denue(
     force: bool = False,
     keep_zip: bool = False,
 ) -> list[dict]:
-    """Descarga y extrae las ediciones pedidas en ``destino/<edicion>/``."""
+    """Descarga y extrae las ediciones pedidas en ``destino/<edicion>/``.
+
+    Args:
+        destino: Carpeta de salida (``<paths.raw>/denue_cdmx``).
+        ediciones: Ediciones ``AAAA-MM`` a descargar.
+        force: Si es ``True``, vuelve a descargar las ediciones ya registradas.
+        keep_zip: Si es ``True``, conserva los zip originales.
+
+    Returns:
+        El manifiesto actualizado: una entrada por edición con URL, fecha y sha256.
+    """
     destino.mkdir(parents=True, exist_ok=True)
     manifest_path = destino / MANIFEST
     manifest = _load_manifest(manifest_path)
@@ -125,62 +136,54 @@ def download_denue(
     for edicion in ediciones:
         out_dir = destino / edicion
         out_dir.mkdir(parents=True, exist_ok=True)
-        for parte in PARTES:
-            ya_hay = [e for e in manifest if e["edicion"] == edicion and e["parte"] == parte]
-            if ya_hay and not force:
-                LOGGER.info("Edición %s parte %d ya descargada; se omite", edicion, parte)
-                continue
-            url = build_url(edicion, parte)
-            zip_path = out_dir / Path(url).name
-            LOGGER.info("Descargando %s", url)
-            sha = _download(url, zip_path)
-            archivos = _extract_csv(zip_path, out_dir)
-            if not keep_zip:
-                zip_path.unlink()
-            manifest = [
-                e for e in manifest if not (e["edicion"] == edicion and e["parte"] == parte)
-            ]
-            manifest.append(
-                {
-                    "edicion": edicion,
-                    "parte": parte,
-                    "url": url,
-                    "descargado_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-                    "zip_sha256": sha,
-                    "archivos": archivos,
-                    "fuente": "INEGI, DENUE",
-                }
-            )
-            manifest_path.write_text(
-                json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
-            )
+        if any(e["edicion"] == edicion for e in manifest) and not force:
+            LOGGER.info("Edición %s ya descargada; se omite", edicion)
+            continue
+        url = build_url_cdmx(edicion)
+        zip_path = out_dir / Path(url).name
+        LOGGER.info("Descargando %s", url)
+        sha = _download(url, zip_path)
+        archivos = _extract_csv(zip_path, out_dir)
+        if not keep_zip:
+            zip_path.unlink()
+        manifest = [e for e in manifest if e["edicion"] != edicion]
+        manifest.append(
+            {
+                "edicion": edicion,
+                "url": url,
+                "descargado_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+                "zip_sha256": sha,
+                "archivos": archivos,
+                "fuente": "INEGI, DENUE",
+            }
+        )
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
     return manifest
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Descarga la DENUE (sector 81) del INEGI.")
+    """Descarga las ediciones de la línea de comandos o las de ``denue.ediciones``."""
+    parser = argparse.ArgumentParser(description="Descarga la DENUE de la CDMX del INEGI.")
     parser.add_argument(
-        "--ediciones", nargs="+", default=list(EDICIONES_DEFAULT), metavar="AAAA-MM"
+        "--ediciones", nargs="+", metavar="AAAA-MM", help="Por defecto: denue.ediciones"
     )
-    parser.add_argument(
-        "--destino", type=Path, help="Por defecto: <paths.raw>/denue de config.yaml"
-    )
+    parser.add_argument("--destino", type=Path, help="Por defecto: <paths.raw>/denue_cdmx")
     parser.add_argument("--force", action="store_true", help="Vuelve a descargar lo ya registrado")
     parser.add_argument("--keep-zip", action="store_true", help="Conserva los .zip originales")
     parser.add_argument("--dry-run", action="store_true", help="Solo imprime las URLs")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
+    ediciones = tuple(args.ediciones or EDICIONES_DEFAULT)
     if args.dry_run:
-        for edicion in args.ediciones:
-            for parte in PARTES:
-                print(build_url(edicion, parte))
+        for edicion in ediciones:
+            print(build_url_cdmx(edicion))
         return
 
-    destino = args.destino
-    if destino is None:
-        destino = load_config()["paths"]["raw"] / "denue"
-    download_denue(destino, tuple(args.ediciones), force=args.force, keep_zip=args.keep_zip)
+    destino = args.destino or load_config()["paths"]["raw"] / "denue_cdmx"
+    download_denue(destino, ediciones, force=args.force, keep_zip=args.keep_zip)
     LOGGER.info("Listo. Fuente: INEGI, DENUE. Manifiesto en %s", destino / MANIFEST)
 
 
