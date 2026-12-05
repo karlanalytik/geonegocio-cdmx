@@ -1,0 +1,45 @@
+variable,descripcion,uso,completitud_pct
+id,Identificador numérico del establecimiento. Estable entre ediciones (sección 4).,Llave para comparar ediciones; regla de duplicados.,100.0
+clee,"Clave Estadística Empresarial: clave compuesta de entidad, municipio, clase SCIAN de origen y consecutivos. No es estable entre ediciones (sección 4).",No se usa como llave.,100.0
+nom_estab,"Nombre comercial; si no tiene, el nombre genérico de la actividad.",Descriptivo.,100.0
+raz_social,Razón social de personas morales; vacía para personas físicas.,Descriptivo: formalidad.,25.868105080262442
+codigo_act,Clase SCIAN de la actividad principal (6 dígitos). SCIAN 2018 hasta 05/2024 y SCIAN 2023 desde 05/2025.,Selección del giro (812110).,100.0
+nombre_act,Nombre de la clase SCIAN.,Descriptivo.,100.0
+per_ocu,"Rango de personal ocupado: 0 a 5, 6 a 10, 11 a 30, 31 a 50, 51 a 100, 101 a 250, 251 y más.",Tamaño; perfil micro (0 a 5 personas).,100.0
+tipo_vial,Tipo de vialidad del domicilio.,No se usa.,99.99719059844575
+nom_vial,Nombre de la vialidad.,No se usa.,99.99848724531695
+tipo_v_e_1,Tipo de la primera entrecalle.,No se usa.,99.98530466879316
+nom_v_e_1,Nombre de la primera entrecalle.,No se usa.,99.92609112834211
+tipo_v_e_2,Tipo de la segunda entrecalle.,No se usa.,99.9844402375457
+nom_v_e_2,Nombre de la segunda entrecalle.,No se usa.,99.92609112834211
+tipo_v_e_3,Tipo de la vialidad posterior.,No se usa.,99.9844402375457
+nom_v_e_3,Nombre de la vialidad posterior.,No se usa.,99.88675950658265
+numero_ext,Número exterior.,No se usa: la ubicación viene en coordenadas.,78.85471504023927
+letra_ext,Letra del número exterior.,No se usa.,38.82009456877847
+edificio,Edificio.,No se usa.,2.4644934865105506
+edificio_e,Piso o nivel.,No se usa.,22.070010286731844
+numero_int,Número interior.,No se usa.,12.761814614074671
+letra_int,Letra del número interior.,No se usa.,7.869565969070649
+tipo_asent,"Tipo de asentamiento (colonia, unidad habitacional...).",Descriptivo.,99.99675838282202
+nomb_asent,Nombre del asentamiento (colonia).,Etiquetas legibles de zonas.,99.9987033531288
+tipocencom,Tipo de plaza o centro comercial donde está el establecimiento.,Descriptivo: negocios en plazas y mercados.,22.13938089434057
+nom_cencom,Nombre de la plaza o centro comercial.,Descriptivo.,22.181738025466142
+num_local,Número de local en la plaza.,No se usa.,22.15731784272538
+cod_postal,Código postal.,No se usa.,99.98119862036773
+cve_ent,Clave de entidad federativa.,Regla de calidad: debe ser 09.,100.0
+entidad,Nombre de la entidad.,Descriptivo.,100.0
+cve_mun,Clave de municipio (alcaldía en la CDMX).,Agregación por alcaldía; grupos de validación.,100.0
+municipio,Nombre de la alcaldía.,Descriptivo.,100.0
+cve_loc,Clave de localidad.,Parte de la clave de AGEB.,100.0
+localidad,Nombre de la localidad.,Descriptivo.,100.0
+ageb,Clave del AGEB (`cve_ageb` en 11/2026).,Unidad de análisis; unión con el Censo.,100.0
+manzana,Clave de la manzana (`cve_mza` en 11/2026).,No se usa.,100.0
+cvegeo,Clave geoestadística completa; solo en 11/2026.,No se usa: no existe en la edición de referencia.,
+telefono,Teléfono.,No se usa.,35.56486259865322
+correoelec,Correo electrónico.,No se usa.,22.637509400689815
+www,Sitio web.,No se usa.,10.597062662621129
+tipounieco,Tipo de unidad económica: fija o semifija.,Descriptivo.,100.0
+latitud,Latitud (WGS84).,Ubicación; regla de calidad.,100.0
+longitud,Longitud (WGS84).,Ubicación; regla de calidad.,100.0
+fecha_alta,Año y mes en que el registro se incorporó al DENUE; no es la fecha de apertura (sección 5).,Solo descriptivo.,100.0
+agebkey,Derivada: entidad + municipio + localidad + AGEB (13 caracteres).,Llave de la tabla por AGEB.,100.0

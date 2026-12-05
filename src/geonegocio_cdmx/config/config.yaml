@@ -16,9 +16,13 @@ denue:
   edicion_vigente: "2026-11"
   # Ediciones a descargar (formato AAAA-MM).
   ediciones: ["2025-05", "2026-05", "2026-11"]
-  # Ediciones de la DENUE completa de CDMX (todos los sectores) para --alcance cdmx; son las
-  # que usa el EDA de calidad del directorio (ventanas 2021-22 y 2025-26).
-  ediciones_cdmx: ["2021-05", "2021-11", "2022-05", "2022-11", "2025-05", "2026-05"]
+  # Ediciones de la DENUE completa de CDMX (todos los sectores) para --alcance cdmx. Las usa
+  # el EDA de calidad del directorio: ventanas 2021-22 y 2025-26, 05/2024 (última antes del
+  # lote 2024-11) y 11/2026 (vigente).
+  ediciones_cdmx:
+    ["2021-05", "2021-11", "2022-05", "2022-11", "2024-05", "2025-05", "2026-05", "2026-11"]
+  # Edición de referencia para todas las cifras de corte transversal (EDA y modelo).
+  edicion_referencia: "2026-05"
   # Sector SCIAN 81: Otros servicios (salones de belleza, peluquerías, etc.).
   sector: "81"
   # El INEGI parte el sector 81 en dos archivos; cambia si cambia el sector.
