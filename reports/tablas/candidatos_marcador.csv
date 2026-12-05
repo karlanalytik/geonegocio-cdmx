@@ -1,0 +1,37 @@
+codigo_act,giro,stock,agebs,cobertura,micro,persistencia,cambio_stock_1a,estabilidad,log_stock,marcador,posicion
+812110,Salones y clínicas de belleza y peluquerías,23535,2186,0.82,0.973,1.0,0.003,0.997,4.372,0.944,1
+722514,Restaurantes con servicio de preparación de tacos y tortas,10295,1907,0.716,0.891,1.0,0.002,0.998,4.013,0.91,2
+722513,Restaurantes con servicio de preparación de antojitos,9550,1915,0.719,0.899,1.0,0.003,0.997,3.98,0.868,3
+465311,Comercio al por menor de artículos de papelería,12213,2111,0.792,0.983,0.999,0.003,0.997,4.087,0.812,4
+461130,Comercio al por menor de frutas y verduras frescas,13165,1586,0.595,0.971,1.0,0.003,0.997,4.119,0.799,5
+461122,Comercio al por menor de carne de aves,7123,1613,0.605,0.987,1.0,0.002,0.998,3.853,0.785,6
+722518,Restaurantes que preparan otro tipo de alimentos para llevar,7400,1766,0.663,0.926,1.0,0.004,0.996,3.869,0.764,7
+311830,Elaboración de tortillas de maíz y molienda de nixtamal,6131,1737,0.652,0.974,1.0,0.003,0.997,3.788,0.715,8
+722515,"Cafeterías, fuentes de sodas, neverías, refresquerías y similares",9860,1853,0.695,0.842,0.999,0.006,0.994,3.994,0.701,9
+812210,Lavanderías y tintorerías,5229,1755,0.659,0.971,0.999,0.003,0.997,3.718,0.694,10
+461110,"Comercio al por menor en tiendas de abarrotes, ultramarinos y misceláneas",38996,2455,0.921,0.992,0.999,0.013,0.987,4.591,0.694,10
+461160,Comercio al por menor de dulces y materias primas para repostería,7149,1682,0.631,0.976,0.999,0.006,0.994,3.854,0.639,12
+813210,Asociaciones y organizaciones religiosas,3215,1541,0.578,0.841,0.999,0.002,0.998,3.507,0.632,13
+811111,Reparación mecánica en general de automóviles y camiones,5153,1602,0.601,0.938,0.999,0.005,0.995,3.712,0.604,14
+467111,Comercio al por menor en ferreterías y tlapalerías,6200,1687,0.633,0.931,0.999,0.006,0.994,3.792,0.583,15
+312112,Purificación y embotellado de agua,3126,1346,0.505,0.977,0.999,0.002,0.998,3.495,0.556,16
+621211,Consultorios dentales del sector privado,7420,1811,0.68,0.955,0.997,0.018,0.982,3.87,0.514,17
+461150,"Comercio al por menor de leche, otros productos lácteos y embutidos",4796,1448,0.543,0.93,0.997,0.0,1.0,3.681,0.514,18
+461121,Comercio al por menor de carnes rojas,6411,1386,0.52,0.955,0.998,0.006,0.994,3.807,0.493,19
+464111,Farmacias sin minisúper,6572,1840,0.69,0.872,0.99,0.012,0.988,3.818,0.493,19
+722511,Restaurantes con servicio de preparación de alimentos a la carta o de comida corrida,7781,1471,0.552,0.54,0.999,0.016,0.984,3.891,0.493,19
+467115,Comercio al por menor de artículos para la limpieza,5125,1504,0.564,0.987,0.998,0.005,0.995,3.71,0.493,19
+463211,"Comercio al por menor de ropa, excepto de bebé y lencería",11654,1445,0.542,0.907,0.998,0.012,0.988,4.066,0.479,23
+722517,"Restaurantes con servicio de preparación de pizzas, hamburguesas, hot dogs y pollos rostizados para llevar",3822,1498,0.562,0.871,0.999,0.008,0.992,3.582,0.444,24
+541941,Servicios veterinarios para mascotas prestados por el sector privado,2200,1248,0.468,0.9,0.999,0.004,0.996,3.342,0.431,25
+311812,Panificación tradicional,3746,1517,0.569,0.815,0.998,0.006,0.994,3.574,0.424,26
+722519,Servicios de preparación de otros alimentos para consumo inmediato,3666,1364,0.512,0.975,0.999,0.007,0.993,3.564,0.368,27
+461190,Comercio al por menor de otros alimentos,3889,1481,0.556,0.934,0.997,0.012,0.988,3.59,0.34,28
+468211,"Comercio al por menor de partes y refacciones nuevas para automóviles, camionetas y camiones",3676,1102,0.414,0.879,0.998,0.008,0.992,3.565,0.285,29
+465912,Comercio al por menor de regalos,5365,1326,0.498,0.951,0.989,-0.038,0.962,3.73,0.257,30
+465911,Comercio al por menor de mascotas,2875,1208,0.453,0.949,0.997,0.01,0.99,3.459,0.222,31
+465111,Comercio al por menor de artículos de perfumería y cosméticos,4107,1174,0.441,0.935,0.994,0.035,0.965,3.614,0.215,32
+462112,Comercio al por menor en minisupers,3065,1275,0.478,0.096,0.916,-0.033,0.967,3.486,0.153,33
+431110,Comercio al por mayor de abarrotes,413,229,0.086,0.458,0.932,0.135,0.865,2.616,0.076,34
+461212,Comercio al por menor de cerveza,1033,734,0.275,0.974,0.892,0.309,0.691,3.014,0.056,35
+433410,Comercio al por mayor de artículos de papelería,325,192,0.072,0.6,0.93,0.27,0.73,2.512,0.049,36

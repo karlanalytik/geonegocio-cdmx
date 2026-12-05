@@ -74,3 +74,26 @@ def test_zip_invalido_falla(tmp_path, monkeypatch):
     monkeypatch.setattr(dl, "urlopen", lambda req, timeout: Resp())
     with pytest.raises(ValueError):
         dl._download("https://x/y.zip", tmp_path / "y.zip")
+
+
+def test_build_url_cdmx():
+    base = "https://www.inegi.org.mx/contenidos/masiva/denue"
+    assert dl.build_url_cdmx("2026-05") == f"{base}/2026_05/denue_09_0526_csv.zip"
+    assert dl.build_url_cdmx("2022-11") == f"{base}/2022_11/denue_09_1122_csv.zip"
+    assert dl.build_url_cdmx("2026-11") == f"{base}/denue_09_csv.zip"  # edición vigente: raíz
+    with pytest.raises(ValueError):
+        dl.build_url_cdmx("2013-10")
+
+
+def test_download_cdmx_es_un_archivo_por_edicion(tmp_path, monkeypatch):
+    llamadas = []
+
+    def fake_download(url, dest):
+        llamadas.append(url)
+        _fake_zip(dest)
+        return "h"
+
+    monkeypatch.setattr(dl, "_download", fake_download)
+    manifest = dl.download_denue(tmp_path, ("2025-05", "2026-05"), alcance="cdmx")
+    assert len(llamadas) == 2 and all("denue_09_" in u for u in llamadas)
+    assert {e["parte"] for e in manifest} == {0}
