@@ -25,7 +25,7 @@
 # **Cómo reproducir** (desde la raíz del repo):
 #
 # ```bash
-# uv run python -m geonegocio_cdmx.etl.download --alcance cdmx   # CSV del INEGI
+# uv run python -m geonegocio_cdmx.etl.download                 # CSV del INEGI
 # uv run python -m geonegocio_cdmx.etl.denue                    # parquet homologado + cifras control
 # ```
 #
@@ -64,7 +64,7 @@ from geonegocio_cdmx.utils.graficas import (
 
 cfg = load_config()
 PARAM = cfg["denue"]
-EDICIONES = PARAM["ediciones_cdmx"]
+EDICIONES = PARAM["ediciones"]
 REF = PARAM["edicion_referencia"]
 LOTE_CENSO = "2024-11"  # lote de fecha_alta del Censo Económico 2024 (sección 5)
 

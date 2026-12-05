@@ -1,4 +1,4 @@
-"""La descarga toma sector, partes, ediciones y edición vigente de config.yaml."""
+"""La descarga toma las ediciones y la edición vigente de config.yaml."""
 
 import importlib
 
@@ -27,28 +27,21 @@ def descarga_con_config(monkeypatch):
     importlib.reload(dl)
 
 
-def test_url_usa_sector_y_edicion_vigente_de_config(descarga_con_config):
-    modulo = descarga_con_config(sector="46", edicion_vigente="2027-05")
+def test_url_usa_edicion_vigente_de_config(descarga_con_config):
+    modulo = descarga_con_config(edicion_vigente="2027-05")
 
-    assert modulo.build_url("2027-05", 1) == (
-        "https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_46_1_csv.zip"
-    )
-    assert modulo.build_url("2026-11", 1) == (
-        "https://www.inegi.org.mx/contenidos/masiva/denue/2026_11/denue_00_46_1_1126_csv.zip"
-    )
+    base = "https://www.inegi.org.mx/contenidos/masiva/denue"
+    assert modulo.build_url_cdmx("2027-05") == f"{base}/denue_09_csv.zip"
+    assert modulo.build_url_cdmx("2026-11") == f"{base}/2026_11/denue_09_1126_csv.zip"
 
 
-def test_dry_run_lista_ediciones_y_partes_de_config(descarga_con_config, capsys):
-    modulo = descarga_con_config(ediciones=["2025-05", "2026-05"], partes=[1, 2, 3])
+def test_dry_run_lista_ediciones_de_config(descarga_con_config, capsys):
+    modulo = descarga_con_config(ediciones=["2025-05", "2026-05"])
 
     modulo.main(["--dry-run"])
 
     base = "https://www.inegi.org.mx/contenidos/masiva/denue"
     assert capsys.readouterr().out.split() == [
-        f"{base}/2025_05/denue_00_81_1_0525_csv.zip",
-        f"{base}/2025_05/denue_00_81_2_0525_csv.zip",
-        f"{base}/2025_05/denue_00_81_3_0525_csv.zip",
-        f"{base}/2026_05/denue_00_81_1_0526_csv.zip",
-        f"{base}/2026_05/denue_00_81_2_0526_csv.zip",
-        f"{base}/2026_05/denue_00_81_3_0526_csv.zip",
+        f"{base}/2025_05/denue_09_0525_csv.zip",
+        f"{base}/2026_05/denue_09_0526_csv.zip",
     ]

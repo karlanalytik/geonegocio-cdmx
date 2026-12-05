@@ -1,6 +1,6 @@
 """ETL de la DENUE de CDMX: de los CSV crudos a ediciones homologadas y salones por AGEB.
 
-Lee ``<paths.raw>/denue_cdmx/<edicion>/*.csv`` (``download --alcance cdmx``: la CDMX completa,
+Lee ``<paths.raw>/denue_cdmx/<edicion>/*.csv`` (``download``: la CDMX completa,
 todos los sectores) y escribe:
 
 - ``<paths.interim>/denue_cdmx_completo_<edicion>.parquet``: la edición homologada, para no
@@ -11,7 +11,7 @@ todos los sectores) y escribe:
 
 Uso (desde la raíz del repo)::
 
-    uv run python -m geonegocio_cdmx.etl.denue                     # denue.ediciones_cdmx
+    uv run python -m geonegocio_cdmx.etl.denue                     # denue.ediciones
     uv run python -m geonegocio_cdmx.etl.denue --ediciones 2026-05
 
 Hallazgos del EDA (``notebooks/eda/01_calidad_denue``) que se aplican aquí:
@@ -114,7 +114,7 @@ def leer_edicion(raw_dir: Path, edicion: str, clave_entidad: str = "09") -> pd.D
     """
     archivos = sorted((raw_dir / edicion).glob("*.csv"))
     if not archivos:
-        raise FileNotFoundError(f"No hay CSV en {raw_dir / edicion}; corre download --alcance cdmx")
+        raise FileNotFoundError(f"No hay CSV en {raw_dir / edicion}; corre etl.download")
     df = normalizar(pd.concat([_leer_csv(a) for a in archivos], ignore_index=True), edicion)
     validar(df, clave_entidad)
     logger.info("%s: %d registros leídos de %d archivo(s)", edicion, len(df), len(archivos))
@@ -203,7 +203,7 @@ def main(argv: list[str] | None = None) -> None:
     """Construye los parquet homologados, los conteos por AGEB y las cifras control."""
     parser = argparse.ArgumentParser(description="ETL de la DENUE de CDMX.")
     parser.add_argument(
-        "--ediciones", nargs="+", metavar="AAAA-MM", help="Por defecto: denue.ediciones_cdmx"
+        "--ediciones", nargs="+", metavar="AAAA-MM", help="Por defecto: denue.ediciones"
     )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> None:
     cfg = load_config()
     paths = cfg["paths"]
     filas = []
-    for edicion in args.ediciones or cfg["denue"]["ediciones_cdmx"]:
+    for edicion in args.ediciones or cfg["denue"]["ediciones"]:
         df = cargar_edicion(edicion, cfg=cfg, reconstruir=True)
         cifras = cifras_control(df, cfg["denue"]["limites_cdmx"])
         agg = agregar_ageb(df)

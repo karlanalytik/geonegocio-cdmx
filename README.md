@@ -17,27 +17,47 @@ cfg["seed"]
 ```
 
 ## Descarga y preparación de los datos (DENUE)
-Fuente: INEGI, DENUE, descarga masiva del sector SCIAN 81. Ediciones, sector, entidad y
-límites de la CDMX se configuran en la sección `denue` de `config.yaml`.
+Fuente: INEGI, DENUE, descarga masiva de la CDMX completa (todos los sectores, un archivo por
+edición). Ediciones, edición de referencia, entidad y límites de la CDMX se configuran en la
+sección `denue` de `config.yaml`.
 
-1. **Descarga**: baja y descomprime los CSV nacionales en `data/raw/denue/<edicion>/` y
-   registra URL, fecha y hash en `data/raw/denue/manifest.json`.
+1. **Descarga**: baja y descomprime las ediciones en `data/raw/denue_cdmx/<edicion>/` y
+   registra URL, fecha y hash en `data/raw/denue_cdmx/manifest.json`.
    ```bash
    uv run python -m geonegocio_cdmx.etl.download              # usa --dry-run para ver solo las URLs
    ```
-2. **Transformación**: filtra a la CDMX, aplica las reglas DQ (sector, coordenadas dentro de
-   la CDMX, `id` sin duplicados) y escribe `data/interim/denue_cdmx_<edicion>.parquet`.
+2. **ETL**: homologa el esquema entre ediciones, aplica las reglas DQ y escribe una copia en
+   parquet de cada edición (`data/interim/denue_cdmx_completo_<edicion>.parquet`) y el conteo
+   de salones de belleza (SCIAN 812110) por AGEB (`data/processed/ageb_salones_<edicion>.parquet`).
    ```bash
-   uv run python -m geonegocio_cdmx.etl.transformar_denue     # --ediciones 2026-11 para una sola
+   uv run python -m geonegocio_cdmx.etl.denue                 # --ediciones 2026-05 para una sola
    ```
-3. **Cifras control**: registros leídos, descartados por cada regla y finales, por edición, en
-   `reports/cifras_control_denue.csv`.
+   Si una edición trae registros de otra entidad, `id` repetidos o claves de AGEB incompletas,
+   el ETL se detiene. Las coordenadas fuera de la CDMX y las `fecha_alta` sin formato se cuentan
+   y no se borran.
+3. **Cifras control**: registros, fallas DQ, salones y AGEBs con salones por edición, en
+   `reports/tablas/cifras_control_denue_cdmx.csv`.
+
+## Estado del proyecto
+
+| Etapa (CRISP-DM) | Entregable | Estado |
+|---|---|---|
+| Comprensión de los datos | `notebooks/eda/01_calidad_denue`: qué mide el DENUE y qué no (`id` estable, CLEE reasignada, altas por lotes del Censo Económico) | Listo |
+| Comprensión de los datos | `notebooks/eda/02_eleccion_giro`: planteamiento (brecha de oferta por AGEB) y elección del giro (salones de belleza) | Listo |
+| Comprensión de los datos | `notebooks/eda/03_salones_por_ageb`: variable respuesta (sobredispersión, ceros estructurales, grupos por alcaldía) | Listo |
+| Preparación de los datos | `geonegocio_cdmx.etl.download` y `geonegocio_cdmx.etl.denue`, con reglas DQ y cifras control | Listo |
+| Preparación de los datos | Censo 2020 por AGEB y marco geoestadístico (universo de AGEBs, demanda) | Pendiente |
+| Modelado y evaluación | Línea base, binomial negativa y árboles con validación espacial | Pendiente |
+
+Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el reporte en
+`reports/tablas/eda/`. Los notebooks se versionan ejecutados (los datos no se versionan) y se
+regeneran con `uv run jupytext --to ipynb --execute notebooks/eda/<nombre>.py`.
 
 ## Estructura
 - `src/geonegocio_cdmx/`: código del proyecto como paquete instalable; se importa como `geonegocio_cdmx.<módulo>` desde notebooks, scripts y tests (`config`, `etl`, `features`, `training`, `evaluation`, `inference`, `utils`).
-- `notebooks/`: notebooks numerados (`01_eda.ipynb`, ...), cada uno emparejado con un `.py` vía jupytext para revisar diffs; sincroniza con `uv run jupytext --sync notebooks/<nombre>.py`.
+- `notebooks/eda/`: notebooks numerados por etapa (`01_calidad_denue`, ...), cada uno emparejado con un `.py` vía jupytext para revisar diffs; sincroniza con `uv run jupytext --sync notebooks/eda/<nombre>.py`.
 - `tests/`: pruebas con `uv run pytest`.
-- `reports/`: resultados que sí se versionan (bitácoras, tablas).
+- `reports/`: resultados que sí se versionan (cifras control, figuras y tablas).
 - `data/`: datos locales, fuera de git (sólo se versiona la estructura).
   - `raw/`: datos originales, sin modificar.
   - `interim/`: datos intermedios de limpieza o transformación.
