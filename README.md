@@ -127,6 +127,61 @@ Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el 
 `reports/tablas/eda/`. Los notebooks se versionan ejecutados (los datos no se versionan) y se
 regeneran con `uv run jupytext --to ipynb --execute notebooks/eda/<nombre>.py`.
 
+## Modelo de datos
+Las tres fuentes se unen por `agebkey` (entidad + municipio + localidad + AGEB, 13 caracteres):
+la DENUE aporta la oferta, el Censo 2020 la demanda y el marco geoestadístico el polígono.
+
+![Las tres fuentes se unen por la clave del AGEB](docs/img/conexion_fuentes_ageb.png)
+
+```mermaid
+erDiagram
+    ESTABLECIMIENTO_DENUE }o--o| AGEB_MARCO : "se ubica en"
+    AGEB_CENSO |o--o| AGEB_MARCO : "describe"
+    AGEB_MARCO ||--o| UNIVERSO_AGEB : "aporta polígono y área"
+    AGEB_CENSO ||--o| UNIVERSO_AGEB : "aporta la demanda"
+    ESTABLECIMIENTO_DENUE }o--o| UNIVERSO_AGEB : "se cuenta en n_salones"
+
+    ESTABLECIMIENTO_DENUE {
+        string id PK "estable entre ediciones"
+        string edicion PK "AAAA-MM"
+        string agebkey FK "13 caracteres"
+        string codigo_act "clase SCIAN; 812110 = salones"
+        string per_ocu "personal ocupado"
+        float latitud
+        float longitud
+    }
+    AGEB_CENSO {
+        string agebkey PK
+        int pobtot "población total"
+        float indicadores "edad, escolaridad, empleo, vivienda"
+    }
+    AGEB_MARCO {
+        string agebkey PK
+        float area_km2
+        geometry poligono "EPSG:4326"
+    }
+    UNIVERSO_AGEB {
+        string agebkey PK
+        string cve_mun "alcaldía"
+        int n_salones "variable respuesta"
+        int n_micro
+        float area_km2
+        float indicadores "del Censo"
+        geometry poligono
+    }
+```
+
+| Entidad | Módulo | Salida | Un renglón por |
+|---|---|---|---|
+| `ESTABLECIMIENTO_DENUE` | `etl.denue` | `data/interim/denue_cdmx_completo_<edicion>.parquet` | establecimiento y edición |
+| `AGEB_CENSO` | `etl.censo` | `data/processed/censo_ageb_2020.parquet` | AGEB urbana del Censo |
+| `AGEB_MARCO` | `etl.ageb` | `data/processed/marco_ageb_2020.parquet` | AGEB urbana con polígono |
+| `UNIVERSO_AGEB` | `etl.universo` | `data/processed/universo_agebs_<edicion>.parquet` | AGEB urbana con Censo y polígono |
+
+Las relaciones son opcionales porque no todas las claves tienen pareja: hay establecimientos en
+AGEBs rurales sin Censo ni polígono urbano, y AGEBs del Censo sin polígono. Cada ETL cuenta
+esos casos en sus cifras control (`reports/tablas/`).
+
 ## Estructura
 - `src/geonegocio_cdmx/`: código del proyecto como paquete instalable; se importa como `geonegocio_cdmx.<módulo>` desde notebooks, scripts y tests (`config`, `etl`, `features`, `training`, `evaluation`, `inference`, `utils`).
 - `notebooks/eda/`: notebooks numerados por etapa (`01_calidad_denue`, ...), cada uno emparejado con un `.py` vía jupytext para revisar diffs; sincroniza con `uv run jupytext --sync notebooks/eda/<nombre>.py`.
