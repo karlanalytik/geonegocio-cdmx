@@ -9,6 +9,7 @@ paths:
   models: artifacts/models
   reports: reports
   presentacion: docs/presentacion/assets  # figuras de la presentación (utils.figuras_presentacion)
+  mapas: data/processed/mapas  # capas para Kepler.gl (utils.exportar_mapas); no se versiona
 
 # Parámetros del DENUE (INEGI). Los valores van entre comillas para que YAML los lea como
 # texto: sin comillas, "09" perdería el cero.

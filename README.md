@@ -197,6 +197,21 @@ tablas de `reports/` con `uv run python -m geonegocio_cdmx.utils.figuras_present
 páginas marcadas como PENDIENTE esperan los resultados del modelado. Al final, el apéndice (A1–A6)
 respalda las preguntas y los anexos (R1–R5) reúnen fuentes, código, evidencia, referencias y glosario.
 
+## Mapas de los salones
+Hay dos formas de verlos. **Mapas estáticos** (para el reporte y la presentación, sin internet):
+`uv run python -m geonegocio_cdmx.utils.figuras_presentacion` genera, junto con las demás
+figuras, `mapa_tasa_ageb.png` (salones por cada 10 mil habitantes por AGEB; en dorado las AGEB
+habitadas sin salones y en gris las de menos de 100 habitantes) y `mapa_h3_salones.png` (salones
+por hexágono H3 de resolución 8) en `docs/presentacion/assets/`. **Exploración interactiva en
+Kepler.gl**: `uv run python -m geonegocio_cdmx.utils.exportar_mapas` escribe en
+`data/processed/mapas/` (no se versiona) `salones_<edicion>.csv` (un punto por salón con `lat`,
+`lng`, nombre, tamaño, alcaldía y celdas H3 de resolución 8 y 9), `agebs_<edicion>.geojson`
+(polígonos simplificados con salones, población y tasa) y `limite_cdmx.geojson`. Ábrelos en
+https://kepler.gl/demo arrastrando los archivos: Kepler procesa los datos en el navegador sin
+subirlos, crea una capa de puntos con `lat`/`lng` y permite agregar por H3 o colorear las AGEB
+por `salones_10mil`. Para compartir una vista, exporta su configuración desde Kepler (JSON) y
+guárdala junto a los demás resultados.
+
 ## Estructura
 - `src/geonegocio_cdmx/`: código del proyecto como paquete instalable; se importa como `geonegocio_cdmx.<módulo>` desde notebooks, scripts y tests (`config`, `etl`, `features`, `training`, `evaluation`, `inference`, `utils`).
 - `notebooks/eda/`: notebooks numerados por etapa (`01_calidad_denue`, ...), cada uno emparejado con un `.py` vía jupytext para revisar diffs; sincroniza con `uv run jupytext --sync notebooks/eda/<nombre>.py`.
