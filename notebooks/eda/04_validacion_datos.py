@@ -778,9 +778,9 @@ con_miles(por_tamano, decimales=1)
 
 # %%
 con_pob = universo[universo["pobtot"].gt(0)]
-poisson = PoissonRegressor(alpha=0, max_iter=1000).fit(
-    np.log(con_pob[["pobtot"]]), con_pob["n_salones"]
-)
+# Se ajusta y se predice con arreglos de numpy (sin nombres de columna) para que coincidan.
+log_pob = np.log(con_pob["pobtot"].to_numpy()).reshape(-1, 1)
+poisson = PoissonRegressor(alpha=0, max_iter=1000).fit(log_pob, con_pob["n_salones"])
 elasticidad = poisson.coef_[0]
 spearman = con_pob["pobtot"].corr(con_pob["n_salones"], method="spearman")
 
