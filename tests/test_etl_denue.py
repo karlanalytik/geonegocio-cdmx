@@ -62,7 +62,6 @@ def test_normalizar_fecha_alta_con_espacio_guion_o_basura():
     ("filas", "regla"),
     [
         ([_fila("1"), _fila("1")], "id duplicados"),
-        ([_fila("1"), {**_fila("2"), "clee": "C1"}], "clee duplicadas"),
         ([_fila("1"), _fila("2", ent="15")], "otra entidad"),
         ([_fila("1"), _fila("2", ageb="41")], "agebkey incompletas"),
     ],

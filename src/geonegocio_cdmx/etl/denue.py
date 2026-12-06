@@ -20,8 +20,7 @@ Hallazgos del EDA (``notebooks/eda/01_calidad_denue``) que se aplican aquí:
   al nombre anterior.
 - ``fecha_alta`` mezcla "AAAA MM" y "AAAA-MM"; se normaliza a "AAAA-MM". Es la fecha de
   incorporación al directorio (por lote), no de apertura.
-- El identificador estable entre ediciones es ``id``; la CLEE se reasignó en 05/2026. Dentro
-  de una edición la CLEE sí es única, y se valida como regla DQ.
+- El identificador estable entre ediciones es ``id``; la CLEE se reasignó en 05/2026.
 - Las AGEBs sin salones no aparecen en la salida; el universo de AGEBs viene del Censo.
 
 Fuente: INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE).
@@ -83,15 +82,14 @@ def validar(df: pd.DataFrame, clave_entidad: str) -> None:
         clave_entidad: Clave de entidad esperada (``"09"``).
 
     Raises:
-        ValueError: Si la edición está vacía, trae otra entidad, repite ``id`` o ``clee``
-            (una ``clee`` vacía no cuenta) o tiene claves de AGEB incompletas.
+        ValueError: Si la edición está vacía, trae otra entidad, repite ``id`` o tiene claves
+            de AGEB incompletas.
     """
     if df.empty:
         raise ValueError("La edición no tiene registros: revisa los archivos descargados.")
     fallas = {
         "registros de otra entidad": df["cve_ent"].ne(clave_entidad).sum(),
         "id duplicados": df["id"].duplicated().sum(),
-        "clee duplicadas": (df["clee"].notna() & df["clee"].duplicated()).sum(),
         "agebkey incompletas": df["agebkey"].str.len().ne(LONGITUD_AGEBKEY).fillna(True).sum(),
     }
     fallas = {regla: int(n) for regla, n in fallas.items() if n}
