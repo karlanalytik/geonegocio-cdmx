@@ -16,6 +16,21 @@ cfg["paths"]["raw"]  # Path absoluto a data/raw
 cfg["seed"]
 ```
 
+## ETL completo: orden de ejecución
+Las tres fuentes se unen por `agebkey` (entidad + municipio + localidad + AGEB, 13 caracteres).
+Cada paso usa la salida del anterior, así que se corren en este orden desde la raíz del repo:
+
+```bash
+uv sync --frozen
+uv run python -m geonegocio_cdmx.etl.download   # 1. descarga la DENUE (todas las ediciones)
+uv run python -m geonegocio_cdmx.etl.denue      # 2. DENUE homologada y salones por AGEB
+uv run python -m geonegocio_cdmx.etl.censo      # 3. Censo 2020 por AGEB + cruce con la DENUE
+uv run python -m geonegocio_cdmx.etl.ageb       # 4. polígonos de las AGEB + cruce con todo
+```
+
+Las descargas se registran en un `manifest.json` y no se repiten si ya existen; para forzarlas
+usa `--force` en el paso correspondiente.
+
 ## Descarga y preparación de los datos (DENUE)
 Fuente: INEGI, DENUE, descarga masiva de la CDMX completa (todos los sectores, un archivo por
 edición). Ediciones, edición de referencia, entidad y límites de la CDMX se configuran en la
