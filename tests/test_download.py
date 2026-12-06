@@ -72,7 +72,7 @@ def test_zip_invalido_falla(tmp_path, monkeypatch):
             return b""  # contenido vacío: no es zip
 
     monkeypatch.setattr(dl, "urlopen", lambda req, timeout: Resp())
-    with pytest.raises(ValueError):
+    with pytest.raises(RuntimeError, match="No se pudo descargar"):
         dl._download("https://x/y.zip", tmp_path / "y.zip")
 
 
@@ -97,3 +97,25 @@ def test_download_cdmx_es_un_archivo_por_edicion(tmp_path, monkeypatch):
     manifest = dl.download_denue(tmp_path, ("2025-05", "2026-05"), alcance="cdmx")
     assert len(llamadas) == 2 and all("denue_09_" in u for u in llamadas)
     assert {e["parte"] for e in manifest} == {0}
+
+
+def test_urls_censo_es_un_solo_archivo_de_cdmx():
+    urls = dl.urls_edicion("2020", alcance="censo")
+    assert len(urls) == 1
+    assert urls[0][1].endswith("ageb_mza_urbana_09_cpv2020_csv.zip")
+
+
+def test_download_censo_y_verify_detecta_cambios(tmp_path, monkeypatch):
+    def fake_download(url, dest):
+        _fake_zip(dest, csv_name="conjunto_de_datos_ageb_urbana_09_cpv2020.csv")
+        return "abc123"
+
+    monkeypatch.setattr(dl, "_download", fake_download)
+    dl.download_denue(tmp_path, ("2020",), alcance="censo")
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert manifest[0]["fuente"].startswith("INEGI, Censo")
+    assert len(manifest[0]["archivos"][0]["sha256"]) == 64
+    assert dl.verify_manifest(tmp_path)
+
+    (tmp_path / "2020" / "conjunto_de_datos_ageb_urbana_09_cpv2020.csv").write_text("alterado")
+    assert not dl.verify_manifest(tmp_path)
