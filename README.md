@@ -32,8 +32,8 @@ sección `denue` de `config.yaml`.
    ```bash
    uv run python -m geonegocio_cdmx.etl.denue                 # --ediciones 2026-05 para una sola
    ```
-   Si una edición trae registros de otra entidad, `id` repetidos o claves de AGEB incompletas,
-   el ETL se detiene. Las coordenadas fuera de la CDMX y las `fecha_alta` sin formato se cuentan
+   Si una edición trae registros de otra entidad, `id` o `clee` repetidos o claves de AGEB
+   incompletas, el ETL se detiene. Las coordenadas fuera de la CDMX y las `fecha_alta` sin formato se cuentan
    y no se borran.
 3. **Cifras control**: registros, fallas DQ, salones y AGEBs con salones por edición, en
    `reports/tablas/cifras_control_denue_cdmx.csv`.
