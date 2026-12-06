@@ -119,7 +119,7 @@ quedan en `reports/tablas/cifras_control_universo_agebs.csv`.
 | Comprensión de los datos | `notebooks/eda/01_calidad_denue`: qué mide el DENUE y qué no (`id` estable, CLEE reasignada, altas por lotes del Censo Económico) | Listo |
 | Comprensión de los datos | `notebooks/eda/02_eleccion_giro`: planteamiento (brecha de oferta por AGEB) y elección del giro (salones de belleza) | Listo |
 | Comprensión de los datos | `notebooks/eda/03_salones_por_ageb`: variable respuesta (sobredispersión, ceros estructurales, grupos por alcaldía) | Listo |
-| Comprensión de los datos | `notebooks/eda/04_validacion_datos`: de las descargas a la tabla por AGEB (inventario, cifras control de cada fuente, validación visual de los polígonos, cruce, universo, semejanza entre AGEBs, AGEB contra población, salones por habitante por alcaldía, coordenadas repetidas, efecto de borde y propuesta de H3) | Listo |
+| Comprensión de los datos | `notebooks/eda/04_validacion_datos`: de las descargas a la tabla por AGEB (inventario, cifras control de cada fuente, validación visual de los polígonos, cruce, universo, semejanza entre AGEBs, AGEB contra población, salones por habitante por alcaldía, ceros y dispersión, coordenadas repetidas, efecto de borde y propuesta de H3) | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.download` y `geonegocio_cdmx.etl.denue`, con reglas DQ y cifras control | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.censo`: Censo 2020 por AGEB (demanda), con reglas DQ y cifras control | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.ageb`: marco geoestadístico (polígonos de las AGEB urbanas), con reglas DQ y cifras control | Listo |
@@ -184,6 +184,33 @@ erDiagram
 Las relaciones son opcionales porque no todas las claves tienen pareja: hay establecimientos en
 AGEBs rurales sin Censo ni polígono urbano, y AGEBs del Censo sin polígono. Cada ETL cuenta
 esos casos en sus cifras control (`reports/tablas/`).
+
+## Presentación ejecutiva
+La presentación del proyecto final está en `docs/presentacion/index.html`: un solo archivo HTML,
+sin dependencias externas, que funciona sin internet. Ábrelo con doble clic (o arrástralo a Chrome)
+y navega con las flechas, la barra espaciadora, RePág/AvPág o un clic; `Inicio`/`Fin` van a la
+primera y la última página, `N` muestra las notas del orador y `G` la vista de todas las páginas
+en miniatura. `#n` en la URL abre la página n. Para exportarla a PDF, imprime desde Chrome
+(`Cmd + P`), elige "Guardar como PDF", márgenes "Ninguno" y activa "Gráficos de fondo": sale una
+diapositiva por página en 16:9. Las figuras de `docs/presentacion/assets/` se generan desde las
+tablas de `reports/` con `uv run python -m geonegocio_cdmx.utils.figuras_presentacion`; las
+páginas marcadas como PENDIENTE esperan los resultados del modelado. Al final, el apéndice (A1–A6)
+respalda las preguntas y los anexos (R1–R5) reúnen fuentes, código, evidencia, referencias y glosario.
+
+## Mapas de los salones
+Hay dos formas de verlos. **Mapas estáticos** (para el reporte y la presentación, sin internet):
+`uv run python -m geonegocio_cdmx.utils.figuras_presentacion` genera, junto con las demás
+figuras, `mapa_tasa_ageb.png` (salones por cada 10 mil habitantes por AGEB; en dorado las AGEB
+habitadas sin salones y en gris las de menos de 100 habitantes) y `mapa_h3_salones.png` (salones
+por hexágono H3 de resolución 8) en `docs/presentacion/assets/`. **Exploración interactiva en
+Kepler.gl**: `uv run python -m geonegocio_cdmx.utils.exportar_mapas` escribe en
+`data/processed/mapas/` (no se versiona) `salones_<edicion>.csv` (un punto por salón con `lat`,
+`lng`, nombre, tamaño, alcaldía y celdas H3 de resolución 8 y 9), `agebs_<edicion>.geojson`
+(polígonos simplificados con salones, población y tasa) y `limite_cdmx.geojson`. Ábrelos en
+https://kepler.gl/demo arrastrando los archivos: Kepler procesa los datos en el navegador sin
+subirlos, crea una capa de puntos con `lat`/`lng` y permite agregar por H3 o colorear las AGEB
+por `salones_10mil`. Para compartir una vista, exporta su configuración desde Kepler (JSON) y
+guárdala junto a los demás resultados.
 
 ## Estructura
 - `src/geonegocio_cdmx/`: código del proyecto como paquete instalable; se importa como `geonegocio_cdmx.<módulo>` desde notebooks, scripts y tests (`config`, `etl`, `features`, `training`, `evaluation`, `inference`, `utils`).
