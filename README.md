@@ -16,6 +16,22 @@ cfg["paths"]["raw"]  # Path absoluto a data/raw
 cfg["seed"]
 ```
 
+## ETL completo: orden de ejecución
+Las tres fuentes se unen por `agebkey` (entidad + municipio + localidad + AGEB, 13 caracteres).
+Cada paso usa la salida del anterior, así que se corren en este orden desde la raíz del repo:
+
+```bash
+uv sync --frozen
+uv run python -m geonegocio_cdmx.etl.download   # 1. descarga la DENUE (todas las ediciones)
+uv run python -m geonegocio_cdmx.etl.denue      # 2. DENUE homologada y salones por AGEB
+uv run python -m geonegocio_cdmx.etl.censo      # 3. Censo 2020 por AGEB + cruce con la DENUE
+uv run python -m geonegocio_cdmx.etl.ageb       # 4. polígonos de las AGEB + cruce con todo
+uv run python -m geonegocio_cdmx.etl.universo   # 5. tabla por AGEB: universo del modelo
+```
+
+Las descargas se registran en un `manifest.json` y no se repiten si ya existen; para forzarlas
+usa `--force` en el paso correspondiente.
+
 ## Descarga y preparación de los datos (DENUE)
 Fuente: INEGI, DENUE, descarga masiva de la CDMX completa (todos los sectores, un archivo por
 edición). Ediciones, edición de referencia, entidad y límites de la CDMX se configuran en la
@@ -38,6 +54,64 @@ sección `denue` de `config.yaml`.
 3. **Cifras control**: registros, fallas DQ, salones y AGEBs con salones por edición, en
    `reports/tablas/cifras_control_denue_cdmx.csv`.
 
+## Censo 2020 por AGEB
+Fuente: INEGI, Censo de Población y Vivienda 2020, principales resultados por AGEB y manzana
+urbana de la CDMX. Año, URL e indicadores se configuran en la sección `censo` de `config.yaml`.
+
+```bash
+uv run python -m geonegocio_cdmx.etl.censo                 # descarga (si falta), procesa y cruza
+```
+
+Descarga el CSV en `data/raw/censo/2020/` (URL, fecha y hash en `data/raw/censo/manifest.json`)
+y escribe una fila por AGEB urbana con `agebkey` (la misma clave que el DENUE) y los
+indicadores en `data/processed/censo_ageb_2020.parquet`. Si el archivo no trae AGEBs, trae otra
+entidad o `agebkey` duplicadas o incompletas, el ETL se detiene. Los valores suprimidos por
+confidencialidad (`*`) quedan nulos y se cuentan. Cifras control (AGEBs, población cubierta
+frente al total de la CDMX, valores suprimidos, AGEBs sin población) en
+`reports/tablas/cifras_control_censo_ageb.csv`.
+
+Al final cruza el Censo con la edición de referencia de la DENUE (`denue.edicion_referencia`)
+por `agebkey` y guarda la completitud en ambos sentidos en
+`reports/tablas/cifras_control_cruce_denue_censo.csv`: AGEBs en una fuente y no en la otra, y
+establecimientos y salones en AGEBs sin datos del Censo.
+
+## Marco geoestadístico (AGEB urbanas)
+Fuente: INEGI, Marco Geoestadístico, Censo de Población y Vivienda 2020 (CDMX). Versión, URL y
+capa se configuran en la sección `marco` de `config.yaml`. Requiere haber corrido antes
+`etl.denue` y `etl.censo`.
+
+```bash
+uv run python -m geonegocio_cdmx.etl.ageb                  # descarga (si falta), procesa y cruza
+```
+
+Descarga el marco, extrae solo las capas de AGEB urbanas (`09a`) y del límite estatal (`09ent`)
+en `data/raw/marco/2020/` (URL, fecha y hash en `data/raw/marco/manifest.json`) y escribe un
+GeoParquet en WGS84 (`EPSG:4326`) con `agebkey`, `area_km2` (calculada en UTM 14N) y el
+polígono en `data/processed/marco_ageb_2020.parquet`, además del polígono de la CDMX en
+`data/processed/marco_entidad_2020.parquet` (para medir el efecto de borde). Si la capa no trae
+AGEBs o CRS, trae otra entidad, `agebkey` duplicadas o incompletas, o geometrías inválidas, el
+ETL se detiene. Las cifras control (área, cruce con el Censo y la DENUE, y cuántos
+establecimientos caen dentro de la AGEB que indica su clave) quedan en
+`reports/tablas/cifras_control_marco_ageb.csv`.
+
+## Tabla por AGEB (universo del modelo)
+Une por `agebkey` las salidas de los tres ETL para la edición de referencia de la DENUE
+(`denue.edicion_referencia`). Requiere haber corrido antes `etl.denue`, `etl.censo` y `etl.ageb`.
+
+```bash
+uv run python -m geonegocio_cdmx.etl.universo
+```
+
+Escribe un GeoParquet en WGS84 (`EPSG:4326`) en `data/processed/universo_agebs_<edicion>.parquet`
+con una fila por AGEB urbana que tiene Censo y polígono: `cve_mun` (alcaldía), `n_salones` y
+`n_micro` (0 si no hay salones: son ceros reales), `area_km2`, los indicadores del Censo, las
+marcas `sin_poblacion` y `con_suprimidos` (no se descartan: lo decide el modelado) y el
+polígono. Las variables derivadas (porcentajes, tasas) corresponden a `features`. Si hay
+`agebkey` duplicadas, `n_salones` nulos o los salones del universo más los que quedan fuera no
+suman los de la DENUE, el ETL se detiene. Las cifras control (AGEBs del universo y excluidas,
+AGEBs sin salones, sin población o con suprimidos, y salones dentro y fuera del universo)
+quedan en `reports/tablas/cifras_control_universo_agebs.csv`.
+
 ## Estado del proyecto
 
 | Etapa (CRISP-DM) | Entregable | Estado |
@@ -45,13 +119,71 @@ sección `denue` de `config.yaml`.
 | Comprensión de los datos | `notebooks/eda/01_calidad_denue`: qué mide el DENUE y qué no (`id` estable, CLEE reasignada, altas por lotes del Censo Económico) | Listo |
 | Comprensión de los datos | `notebooks/eda/02_eleccion_giro`: planteamiento (brecha de oferta por AGEB) y elección del giro (salones de belleza) | Listo |
 | Comprensión de los datos | `notebooks/eda/03_salones_por_ageb`: variable respuesta (sobredispersión, ceros estructurales, grupos por alcaldía) | Listo |
+| Comprensión de los datos | `notebooks/eda/04_validacion_datos`: de las descargas a la tabla por AGEB (inventario, cifras control de cada fuente, validación visual de los polígonos, cruce, universo, semejanza entre AGEBs, AGEB contra población, salones por habitante por alcaldía, coordenadas repetidas, efecto de borde y propuesta de H3) | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.download` y `geonegocio_cdmx.etl.denue`, con reglas DQ y cifras control | Listo |
-| Preparación de los datos | Censo 2020 por AGEB y marco geoestadístico (universo de AGEBs, demanda) | Pendiente |
+| Preparación de los datos | `geonegocio_cdmx.etl.censo`: Censo 2020 por AGEB (demanda), con reglas DQ y cifras control | Listo |
+| Preparación de los datos | `geonegocio_cdmx.etl.ageb`: marco geoestadístico (polígonos de las AGEB urbanas), con reglas DQ y cifras control | Listo |
+| Preparación de los datos | `geonegocio_cdmx.etl.universo`: tabla por AGEB, universo del modelo (DENUE + Censo + marco), con reglas DQ y cifras control | Listo |
 | Modelado y evaluación | Línea base, binomial negativa y árboles con validación espacial | Pendiente |
 
 Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el reporte en
 `reports/tablas/eda/`. Los notebooks se versionan ejecutados (los datos no se versionan) y se
 regeneran con `uv run jupytext --to ipynb --execute notebooks/eda/<nombre>.py`.
+
+## Modelo de datos
+Las tres fuentes se unen por `agebkey` (entidad + municipio + localidad + AGEB, 13 caracteres):
+la DENUE aporta la oferta, el Censo 2020 la demanda y el marco geoestadístico el polígono.
+
+![Las tres fuentes se unen por la clave del AGEB](docs/img/conexion_fuentes_ageb.png)
+
+```mermaid
+erDiagram
+    ESTABLECIMIENTO_DENUE }o--o| AGEB_MARCO : "se ubica en"
+    AGEB_CENSO |o--o| AGEB_MARCO : "describe"
+    AGEB_MARCO ||--o| UNIVERSO_AGEB : "aporta polígono y área"
+    AGEB_CENSO ||--o| UNIVERSO_AGEB : "aporta la demanda"
+    ESTABLECIMIENTO_DENUE }o--o| UNIVERSO_AGEB : "se cuenta en n_salones"
+
+    ESTABLECIMIENTO_DENUE {
+        string id PK "estable entre ediciones"
+        string edicion PK "AAAA-MM"
+        string agebkey FK "13 caracteres"
+        string codigo_act "clase SCIAN; 812110 = salones"
+        string per_ocu "personal ocupado"
+        float latitud
+        float longitud
+    }
+    AGEB_CENSO {
+        string agebkey PK
+        int pobtot "población total"
+        float indicadores "edad, escolaridad, empleo, vivienda"
+    }
+    AGEB_MARCO {
+        string agebkey PK
+        float area_km2
+        geometry poligono "EPSG:4326"
+    }
+    UNIVERSO_AGEB {
+        string agebkey PK
+        string cve_mun "alcaldía"
+        int n_salones "variable respuesta"
+        int n_micro
+        float area_km2
+        float indicadores "del Censo"
+        geometry poligono
+    }
+```
+
+| Entidad | Módulo | Salida | Un renglón por |
+|---|---|---|---|
+| `ESTABLECIMIENTO_DENUE` | `etl.denue` | `data/interim/denue_cdmx_completo_<edicion>.parquet` | establecimiento y edición |
+| `AGEB_CENSO` | `etl.censo` | `data/processed/censo_ageb_2020.parquet` | AGEB urbana del Censo |
+| `AGEB_MARCO` | `etl.ageb` | `data/processed/marco_ageb_2020.parquet` | AGEB urbana con polígono |
+| `UNIVERSO_AGEB` | `etl.universo` | `data/processed/universo_agebs_<edicion>.parquet` | AGEB urbana con Censo y polígono |
+
+Las relaciones son opcionales porque no todas las claves tienen pareja: hay establecimientos en
+AGEBs rurales sin Censo ni polígono urbano, y AGEBs del Censo sin polígono. Cada ETL cuenta
+esos casos en sus cifras control (`reports/tablas/`).
 
 ## Estructura
 - `src/geonegocio_cdmx/`: código del proyecto como paquete instalable; se importa como `geonegocio_cdmx.<módulo>` desde notebooks, scripts y tests (`config`, `etl`, `features`, `training`, `evaluation`, `inference`, `utils`).
