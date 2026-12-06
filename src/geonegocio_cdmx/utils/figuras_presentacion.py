@@ -3,7 +3,8 @@
 Genera, desde las tablas versionadas de ``reports/tablas/`` y la tabla por AGEB de
 ``etl.universo``, las figuras que usa ``docs/presentacion/index.html`` y las escribe en
 ``<paths.presentacion>`` (``docs/presentacion/assets/``). También copia ahí el diagrama de fuentes
-de ``docs/img/``. Así, al regenerar una tabla, la presentación se actualiza con un comando::
+de ``docs/img/``. Incluye mapas estáticos de los salones: tasa por cada 10 mil habitantes por
+AGEB y conteo por hexágono H3. Al regenerar una tabla, la presentación se actualiza con::
 
     uv run python -m geonegocio_cdmx.utils.figuras_presentacion
 
@@ -21,11 +22,15 @@ import shutil
 from pathlib import Path
 
 import geopandas as gpd
+import h3
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
+from shapely.geometry import Polygon
 
 from geonegocio_cdmx.config import PROJECT_ROOT, load_config
+from geonegocio_cdmx.etl.denue import SCIAN_SALONES, cargar_edicion
 
 logger = logging.getLogger(__name__)
 
@@ -35,8 +40,15 @@ TEXTO = "#1F2A24"
 GRIS_OSCURO = "#5F6B66"
 GRIS = "#B8C0BC"
 GRIS_CLARO = "#E6EAE8"
+ACENTO = "#B08D3C"  # dorado apagado: AGEBs habitadas sin salones
 DPI = 150
 LIMITE_KB = 1_000
+# Escala secuencial de verdes (de claro al verde ITAM) para los mapas.
+VERDES = ["#9FCBBB", "#5EA488", "#2C7F62", VERDE]  # se distinguen del blanco
+POBLACION_MINIMA = 100  # debajo de esto la tasa por habitante es inestable (EDA 04)
+RESOLUCION_H3 = 8  # hexágonos de ~0.74 km²
+CLASES_TASA = ["0", "Hasta 15", "15 a 25", "25 a 40", "Más de 40"]
+CLASES_H3 = ["1 a 10", "11 a 25", "26 a 50", "Más de 50"]
 
 NOMBRES_VARIABLES = {
     "area_km2": "Área",
@@ -169,12 +181,7 @@ def figura_moran(cfg: dict, destino: Path) -> Path:
 
 def figura_mapa_universo(cfg: dict, destino: Path) -> Path:
     """Mapa del universo: AGEBs con salones, sin salones y sin población."""
-    edicion = cfg["denue"]["edicion_referencia"]
-    ruta = cfg["paths"]["processed"] / f"universo_agebs_{edicion}.parquet"
-    if not ruta.exists():
-        logger.error("No existe %s", ruta)
-        raise FileNotFoundError(f"No existe {ruta}; corre antes etl.universo")
-    universo = gpd.read_parquet(ruta)
+    universo = _universo(cfg)
     grupos = {
         "Con salones": (universo["n_salones"].gt(0) & ~universo["sin_poblacion"], GRIS_CLARO),
         "Sin salones": (universo["n_salones"].eq(0) & ~universo["sin_poblacion"], VERDE),
@@ -187,6 +194,126 @@ def figura_mapa_universo(cfg: dict, destino: Path) -> Path:
         logger.info("Mapa del universo: %s = %d AGEBs", nombre, int(filtro.sum()))
     ax.set_axis_off()  # la leyenda va en el HTML, con letra de 24 px o más
     return _guardar(fig, destino, "mapa_universo")
+
+
+def clasificar_tasa(universo: pd.DataFrame) -> pd.Series:
+    """Clase de la tasa de salones por cada 10 mil habitantes de cada AGEB.
+
+    Args:
+        universo: Tabla por AGEB con ``n_salones`` y ``pobtot``.
+
+    Returns:
+        Una de ``CLASES_TASA``, o ``"Sin dato"`` si la AGEB tiene menos de
+        ``POBLACION_MINIMA`` habitantes.
+    """
+    poblada = universo["pobtot"].ge(POBLACION_MINIMA)
+    tasa = 1e4 * universo["n_salones"] / universo["pobtot"].where(poblada)
+    condiciones = [
+        ~poblada,
+        tasa.eq(0),
+        tasa.le(15),
+        tasa.le(25),
+        tasa.le(40),
+    ]
+    return pd.Series(
+        np.select(condiciones, ["Sin dato", *CLASES_TASA[:4]], default=CLASES_TASA[4]),
+        index=universo.index,
+    )
+
+
+def contar_por_h3(latitud: pd.Series, longitud: pd.Series, resolucion: int) -> pd.Series:
+    """Cuenta puntos por celda H3.
+
+    Args:
+        latitud: Latitudes en WGS84.
+        longitud: Longitudes en WGS84.
+        resolucion: Resolución H3.
+
+    Returns:
+        Conteo por celda, indexado por el identificador H3.
+    """
+    celdas = [
+        h3.latlng_to_cell(lat, lon, resolucion) for lat, lon in zip(latitud, longitud, strict=True)
+    ]
+    return pd.Series(celdas, dtype=str).value_counts()
+
+
+def _leyenda(ax, etiquetas_colores: list[tuple[str, str]]) -> None:
+    """Leyenda de cuadros de color a la derecha del mapa, con letra grande."""
+    marcas = [plt.Rectangle((0, 0), 1, 1, color=color) for _, color in etiquetas_colores]
+    ax.legend(
+        marcas,
+        [etiqueta for etiqueta, _ in etiquetas_colores],
+        loc="center left",
+        bbox_to_anchor=(1.0, 0.5),
+        fontsize=19,
+        frameon=False,
+        handlelength=1.2,
+    )
+
+
+def figura_mapa_tasa(cfg: dict, destino: Path) -> Path:
+    """Mapa de salones por cada 10 mil habitantes por AGEB."""
+    universo = _universo(cfg)
+    clases = clasificar_tasa(universo)
+    colores = {"0": ACENTO} | dict(zip(CLASES_TASA[1:], VERDES, strict=True))
+    colores["Sin dato"] = GRIS_CLARO
+    fig, ax = plt.subplots(figsize=(6, 7))
+    for clase, color in colores.items():
+        universo[clases.eq(clase)].plot(ax=ax, color=color, edgecolor="white", linewidth=0.08)
+    nombres = {"0": "0: habitadas sin salones"}
+    etiquetas = [
+        (f"{nombres.get(c, c)} ({int(clases.eq(c).sum()):,})", colores[c]) for c in colores
+    ]
+    _leyenda(ax, etiquetas)
+    ax.set_axis_off()
+    return _guardar(fig, destino, "mapa_tasa_ageb")
+
+
+def figura_mapa_h3(cfg: dict, destino: Path) -> Path:
+    """Mapa de salones por hexágono H3 (resolución 8), con el contorno de la CDMX."""
+    edicion = cfg["denue"]["edicion_referencia"]
+    denue = cargar_edicion(edicion, ["codigo_act", "latitud", "longitud"], cfg)
+    salones = denue[denue["codigo_act"].eq(SCIAN_SALONES)].dropna(subset=["latitud", "longitud"])
+    conteo = contar_por_h3(salones["latitud"], salones["longitud"], RESOLUCION_H3)
+    hexagonos = gpd.GeoDataFrame(
+        {"celda": conteo.index, "salones": conteo.to_numpy()},
+        geometry=[
+            Polygon([(lon, lat) for lat, lon in h3.cell_to_boundary(c)]) for c in conteo.index
+        ],
+        crs="EPSG:4326",
+    )
+    cortes = [0, 10, 25, 50, np.inf]
+    clases = pd.cut(hexagonos["salones"], cortes, labels=CLASES_H3).astype(str)
+    limite = cfg["paths"]["processed"] / f"marco_entidad_{cfg['marco']['version']}.parquet"
+    fig, ax = plt.subplots(figsize=(6, 7))
+    if limite.exists():
+        gpd.read_parquet(limite).plot(ax=ax, color="white", edgecolor=GRIS, linewidth=0.8)
+    else:
+        logger.warning("No existe %s; el mapa va sin contorno de la CDMX", limite)
+    colores = dict(zip(CLASES_H3, VERDES, strict=True))
+    for clase, color in colores.items():
+        hexagonos[clases.eq(clase)].plot(ax=ax, color=color, edgecolor="white", linewidth=0.15)
+    etiquetas = [(f"{c} ({int(clases.eq(c).sum()):,})", colores[c]) for c in colores]
+    _leyenda(ax, etiquetas)
+    ax.set_axis_off()
+    logger.info(
+        "Mapa H3: %d salones en %d hexágonos de resolución %d",
+        len(salones),
+        len(hexagonos),
+        RESOLUCION_H3,
+    )
+    return _guardar(fig, destino, "mapa_h3_salones")
+
+
+def _universo(cfg: dict) -> gpd.GeoDataFrame:
+    """Tabla por AGEB de la edición de referencia (salida de ``etl.universo``)."""
+    edicion = cfg["denue"]["edicion_referencia"]
+    ruta = cfg["paths"]["processed"] / f"universo_agebs_{edicion}.parquet"
+    if not ruta.exists():
+        logger.error("No existe %s", ruta)
+        raise FileNotFoundError(f"No existe {ruta}; corre antes etl.universo")
+    return gpd.read_parquet(ruta)
 
 
 def copiar_diagrama(destino: Path) -> Path:
@@ -220,6 +347,8 @@ def generar(cfg: dict | None = None) -> list[Path]:
         figura_ceros(cfg, destino),
         figura_tasa_tamano(cfg, destino),
         figura_moran(cfg, destino),
+        figura_mapa_tasa(cfg, destino),
+        figura_mapa_h3(cfg, destino),
     ]
 
 

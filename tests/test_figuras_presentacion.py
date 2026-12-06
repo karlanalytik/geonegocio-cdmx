@@ -52,3 +52,22 @@ def test_tabla_faltante_dice_que_la_genera(tmp_path):
 
     with pytest.raises(FileNotFoundError, match="EDA o el ETL"):
         fp.figura_ceros(cfg, tmp_path)
+
+
+def test_clasificar_tasa_por_cada_10_mil_habitantes():
+    universo = pd.DataFrame(
+        {"n_salones": [0, 1, 3, 5, 10, 2], "pobtot": [1000, 1000, 1500, 2000, 1000, 50]}
+    )
+
+    clases = fp.clasificar_tasa(universo)
+
+    assert clases.tolist() == ["0", "Hasta 15", "15 a 25", "15 a 25", "Más de 40", "Sin dato"]
+
+
+def test_contar_por_h3_agrupa_puntos_de_la_misma_celda():
+    latitud = pd.Series([19.4326, 19.4326, 19.30])
+    longitud = pd.Series([-99.1332, -99.1332, -99.00])
+
+    conteo = fp.contar_por_h3(latitud, longitud, resolucion=8)
+
+    assert sorted(conteo.tolist()) == [1, 2]

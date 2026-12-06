@@ -5,6 +5,7 @@ description = "Add your description here"
 requires-python = ">=3.12"
 dependencies = [
     "geopandas>=1.2.1",
+    "h3>=4.5.1",
     "numpy>=2.5.4",
     "pandas>=3.1.1",
     "pyarrow>=26.0.1",
@@ -18,7 +19,6 @@ build-backend = "hatchling.build"
 
 [dependency-groups]
 dev = [
-    "h3>=4.5.1",
     "ipykernel>=7.4.0",
     "jupyterlab>=4.6.6",
     "jupytext>=1.19.6",
