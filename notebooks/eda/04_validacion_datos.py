@@ -52,7 +52,7 @@
 # 3. Censo 2020: cobertura y valores suprimidos
 # 4. Marco geoestadístico: polígonos y punto en polígono (incluye la validación visual)
 # 5. Cruce entre fuentes: qué tiene pareja
-# 6. Tabla por AGEB: el universo del modelo (y qué tan semejantes son las AGEBs)
+# 6. Tabla por AGEB: el universo del modelo, semejanza entre AGEBs y AGEB contra población
 # 7. Propuesta: H3 como malla complementaria
 # 8. Conclusiones e implicaciones para el modelo
 
@@ -67,6 +67,7 @@ import pandas as pd
 from IPython.display import Markdown, display
 from matplotlib.ticker import MaxNLocator
 from shapely.geometry import Polygon
+from sklearn.linear_model import PoissonRegressor
 
 from geonegocio_cdmx.config import load_config
 from geonegocio_cdmx.etl.denue import SCIAN_SALONES, cargar_edicion
@@ -688,6 +689,145 @@ md(
 )
 
 # %% [markdown]
+# ### 6.2 AGEB contra población
+#
+# `pobtot` es la exposición del modelo: la cantidad de personas que pueden demandar el
+# servicio. Se valida en cuatro frentes: (1) la consistencia interna del Censo, (2) cuántos
+# habitantes hay por vivienda, (3) cómo se reparten población y salones por tamaño de AGEB y
+# (4) qué tan proporcionales son los salones a la población. Según el diccionario del INEGI,
+# `pobtot` cuenta a todas las personas que residen en la AGEB, incluidas las de viviendas
+# colectivas (asilos, reclusorios, cuarteles), que `tvivhab` incluye y `tvivparhab` no.
+
+# %%
+completos = universo.dropna(subset=["pobfem", "pobmas", "p_18ymas", "p_60ymas"])
+habitadas_viv = universo[universo["pobtot"].gt(0)].copy()
+habitadas_viv["hab_por_vivienda"] = habitadas_viv["pobtot"] / habitadas_viv["tvivparhab"].where(
+    habitadas_viv["tvivparhab"] > 0
+)
+consistencia = pd.Series(
+    {
+        "mujeres + hombres ≠ población total": int(
+            (completos["pobfem"] + completos["pobmas"]).ne(completos["pobtot"]).sum()
+        ),
+        "18 años y más > población total": int(completos["p_18ymas"].gt(completos["pobtot"]).sum()),
+        "60 años y más > 18 años y más": int(completos["p_60ymas"].gt(completos["p_18ymas"]).sum()),
+        "viviendas particulares > viviendas habitadas": int(
+            universo["tvivparhab"].gt(universo["tvivhab"]).sum()
+        ),
+        "con población y 0 viviendas particulares": int(habitadas_viv["tvivparhab"].eq(0).sum()),
+        "con viviendas particulares suprimidas": int(habitadas_viv["tvivparhab"].isna().sum()),
+        "más de 6 habitantes por vivienda particular": int(
+            habitadas_viv["hab_por_vivienda"].gt(6).sum()
+        ),
+    },
+    name="agebs",
+).rename_axis("prueba")
+guardar_tabla(consistencia.to_frame(), "04_poblacion_consistencia")
+md(
+    f"Pruebas sobre {len(completos):,} AGEBs sin valores suprimidos (las de vivienda, sobre las "
+    f"{len(universo):,}). Habitantes por vivienda particular: mediana "
+    f"{habitadas_viv['hab_por_vivienda'].median():.1f}, el 98 % entre "
+    f"{habitadas_viv['hab_por_vivienda'].quantile(0.01):.1f} y "
+    f"{habitadas_viv['hab_por_vivienda'].quantile(0.99):.1f}."
+)
+consistencia.to_frame()
+
+# %%
+extremos = (
+    habitadas_viv[habitadas_viv["tvivparhab"].eq(0) | habitadas_viv["hab_por_vivienda"].gt(6)]
+    .assign(
+        alcaldia=lambda d: d["cve_mun"].map(ALCALDIAS),
+        viviendas_colectivas=lambda d: d["tvivhab"] - d["tvivparhab"],
+    )[
+        [
+            "agebkey",
+            "alcaldia",
+            "pobtot",
+            "tvivhab",
+            "tvivparhab",
+            "viviendas_colectivas",
+            "hab_por_vivienda",
+            "n_salones",
+        ]
+    ]
+    .sort_values("pobtot", ascending=False)
+)
+guardar_tabla(extremos, "04_poblacion_casos_extremos")
+con_miles(extremos.set_index("agebkey"), decimales=1)
+
+# %%
+cortes = [-1, 0, 99, 999, 4_999, 9_999, np.inf]
+etiquetas = ["0", "1 a 99", "100 a 999", "1,000 a 4,999", "5,000 a 9,999", "10,000 o más"]
+por_tamano = (
+    universo.assign(rango=pd.cut(universo["pobtot"], cortes, labels=etiquetas))
+    .groupby("rango", observed=False)
+    .agg(
+        agebs=("agebkey", "size"),
+        poblacion=("pobtot", "sum"),
+        salones=("n_salones", "sum"),
+        agebs_sin_salones=("n_salones", lambda x: int(x.eq(0).sum())),
+    )
+)
+por_tamano["pct_poblacion"] = 100 * por_tamano["poblacion"] / por_tamano["poblacion"].sum()
+por_tamano["pct_salones"] = 100 * por_tamano["salones"] / por_tamano["salones"].sum()
+por_tamano["salones_por_10mil_hab"] = (
+    1e4 * por_tamano["salones"] / por_tamano["poblacion"].where(por_tamano["poblacion"] > 0)
+)
+guardar_tabla(por_tamano.rename_axis("habitantes_en_la_ageb"), "04_poblacion_por_tamano")
+con_miles(por_tamano, decimales=1)
+
+# %%
+con_pob = universo[universo["pobtot"].gt(0)]
+poisson = PoissonRegressor(alpha=0, max_iter=1000).fit(
+    np.log(con_pob[["pobtot"]]), con_pob["n_salones"]
+)
+elasticidad = poisson.coef_[0]
+spearman = con_pob["pobtot"].corr(con_pob["n_salones"], method="spearman")
+
+fig, ax = plt.subplots(1, 2, figsize=(14, 4.5), gridspec_kw={"width_ratios": [1.2, 1]})
+ax[0].scatter(con_pob["pobtot"], con_pob["n_salones"], s=6, alpha=0.35, color=COLORES["gris"])
+malla_pob = np.logspace(np.log10(con_pob["pobtot"].min()), np.log10(con_pob["pobtot"].max()), 100)
+ax[0].plot(
+    malla_pob,
+    poisson.predict(np.log(malla_pob).reshape(-1, 1)),
+    color=COLORES["acento"],
+    label=f"Poisson: salones ∝ población^{elasticidad:.2f}",
+)
+ax[0].plot(
+    malla_pob,
+    malla_pob * con_pob["n_salones"].sum() / con_pob["pobtot"].sum(),
+    color=COLORES["tinta"],
+    linestyle="--",
+    label="Proporcional (tasa de la ciudad)",
+)
+ax[0].set_xscale("log")
+ax[0].set_xlabel("Habitantes en la AGEB (escala logarítmica)")
+ax[0].set_ylabel("Salones")
+ax[0].set_ylim(0, con_pob["n_salones"].quantile(0.995))
+ax[0].legend(loc="upper left")
+ax[0].set_title("Salones contra población por AGEB")
+# Sin las AGEBs de menos de 100 habitantes: su tasa sale de muy poca población (ver la tabla).
+tasas = por_tamano["salones_por_10mil_hab"].drop(["0", "1 a 99"])
+ax[1].bar(tasas.index.astype(str), tasas.values, color=COLORES["secundario"])
+for i, v in enumerate(tasas.values):
+    ax[1].text(i, v, f"{v:.0f}", ha="center", va="bottom", fontsize=9)
+ax[1].set_title("Salones por cada 10 mil habitantes (AGEBs con 100 o más)")
+ax[1].set_xlabel("Habitantes en la AGEB")
+ax[1].tick_params(axis="x", rotation=20)
+plt.tight_layout()
+guardar_figura(fig, "04_salones_vs_poblacion")
+plt.show()
+
+md(
+    f"La población y los salones se relacionan (Spearman **{spearman:.2f}**), pero no en "
+    f"proporción: en una regresión Poisson con todas las AGEBs habitadas, los salones crecen "
+    f"como la población elevada a **{elasticidad:.2f}**. Duplicar la población se asocia con "
+    f"{100 * (2**elasticidad - 1):.0f} % más salones, no con el doble. Por eso la tasa por cada "
+    f"10 mil habitantes cae de {tasas['100 a 999']:.0f} en las AGEBs de 100 a 999 habitantes a "
+    f"{tasas['10,000 o más']:.0f} en las de 10 mil o más."
+)
+
+# %% [markdown]
 # **Conclusión 6.** La tabla final pasa todas sus reglas DQ y cuadra con la DENUE salón por
 # salón. Hay AGEBs sin salones en 15 de las 16 alcaldías: pesan más en las del sur (Milpa
 # Alta, Xochimilco, Tlalpan), pero también en zonas céntricas como Miguel Hidalgo, y no hay
@@ -701,6 +841,13 @@ md(
 # Moran significativo en todas las variables): la dependencia espacial es local. Eso pide validación cruzada por bloques pequeños (por ejemplo, los H3 de
 # la sección 7), no solo por alcaldía. Los porcentajes de vivienda deben dividirse entre
 # `tvivparhab`, no entre `vivpar_hab`.
+#
+# La población del Censo es **internamente consistente** y sirve como exposición, con dos
+# matices. (1) Los salones no son proporcionales a los residentes (elasticidad menor a 1):
+# conviene usar `log(pobtot)` como variable con coeficiente libre, no como *offset* fijo. (2) En
+# unas pocas AGEBs la población vive sobre todo en viviendas colectivas o hay más de 6
+# habitantes por vivienda particular: ahí `pobtot` sobrestima la demanda y deben marcarse en el
+# modelado.
 #
 # ## 7. Propuesta: H3 como malla complementaria
 #
@@ -882,7 +1029,8 @@ md(
 # 4. **Consistencia espacial.** El 99.86 % de los establecimientos cae dentro de la AGEB de su
 #    clave: `agebkey` es una llave confiable para contar oferta por AGEB.
 # 5. **Para el modelado.** La variable respuesta (`n_salones`) es un conteo sobredisperso con
-#    ceros reales; `pobtot` sirve como exposición; las AGEBs `sin_poblacion` y
+#    ceros reales; `log(pobtot)` entra como variable (elasticidad ≈ 0.76, no 1); las AGEBs
+#    `sin_poblacion`, las de viviendas colectivas y las
 #    `con_suprimidos` necesitan una decisión explícita (excluir, imputar o modelar aparte);
 #    `cve_mun` permite la validación cruzada por alcaldía.
 # 6. **Semejanza.** Las AGEBs difieren mucho en tamaño y población (exposición necesaria) y

@@ -49,6 +49,7 @@ censo:
     - pocupada    # población ocupada
     - vivpar_hab  # viviendas particulares habitadas (excluye las sin información de ocupantes)
     - tvivparhab  # total de viviendas particulares habitadas: denominador de los vph_*
+    - tvivhab     # total de viviendas habitadas, particulares y colectivas (asilos, reclusorios...)
     - vph_autom   # viviendas con automóvil o camioneta
     - vph_inter   # viviendas con internet
 
