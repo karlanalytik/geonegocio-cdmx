@@ -38,6 +38,22 @@ sección `denue` de `config.yaml`.
 3. **Cifras control**: registros, fallas DQ, salones y AGEBs con salones por edición, en
    `reports/tablas/cifras_control_denue_cdmx.csv`.
 
+## Censo 2020 por AGEB
+Fuente: INEGI, Censo de Población y Vivienda 2020, principales resultados por AGEB y manzana
+urbana de la CDMX. Año, URL e indicadores se configuran en la sección `censo` de `config.yaml`.
+
+```bash
+uv run python -m geonegocio_cdmx.etl.censo                 # descarga (si falta) y procesa
+```
+
+Descarga el CSV en `data/raw/censo/2020/` (URL, fecha y hash en `data/raw/censo/manifest.json`)
+y escribe una fila por AGEB urbana con `agebkey` (la misma clave que el DENUE) y los
+indicadores en `data/processed/censo_ageb_2020.parquet`. Si el archivo no trae AGEBs, trae otra
+entidad o `agebkey` duplicadas o incompletas, el ETL se detiene. Los valores suprimidos por
+confidencialidad (`*`) quedan nulos y se cuentan. Cifras control (AGEBs, población cubierta
+frente al total de la CDMX, valores suprimidos, AGEBs sin población) en
+`reports/tablas/cifras_control_censo_ageb.csv`.
+
 ## Estado del proyecto
 
 | Etapa (CRISP-DM) | Entregable | Estado |
@@ -46,7 +62,8 @@ sección `denue` de `config.yaml`.
 | Comprensión de los datos | `notebooks/eda/02_eleccion_giro`: planteamiento (brecha de oferta por AGEB) y elección del giro (salones de belleza) | Listo |
 | Comprensión de los datos | `notebooks/eda/03_salones_por_ageb`: variable respuesta (sobredispersión, ceros estructurales, grupos por alcaldía) | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.download` y `geonegocio_cdmx.etl.denue`, con reglas DQ y cifras control | Listo |
-| Preparación de los datos | Censo 2020 por AGEB y marco geoestadístico (universo de AGEBs, demanda) | Pendiente |
+| Preparación de los datos | `geonegocio_cdmx.etl.censo`: Censo 2020 por AGEB (demanda), con reglas DQ y cifras control | Listo |
+| Preparación de los datos | Marco geoestadístico (universo y geometría de las AGEBs) | Pendiente |
 | Modelado y evaluación | Línea base, binomial negativa y árboles con validación espacial | Pendiente |
 
 Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el reporte en
