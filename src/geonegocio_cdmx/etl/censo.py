@@ -6,11 +6,13 @@ escribe:
 
 - ``<paths.processed>/censo_ageb_<anio>.parquet``: una fila por AGEB urbana con ``agebkey``
   (misma clave de 13 caracteres que ``etl.denue``) y los indicadores de ``censo.indicadores``.
-- ``<paths.reports>/tablas/cifras_control_censo_ageb.csv``: cifras control.
+- ``<paths.reports>/tablas/cifras_control_censo_ageb.csv``: cifras control del Censo.
+- ``<paths.reports>/tablas/cifras_control_cruce_denue_censo.csv``: completitud del cruce con
+  la edición de referencia de la DENUE (``denue.edicion_referencia``), en ambos sentidos.
 
 Uso (desde la raíz del repo)::
 
-    uv run python -m geonegocio_cdmx.etl.censo            # descarga (si falta) y procesa
+    uv run python -m geonegocio_cdmx.etl.censo            # descarga (si falta), procesa y cruza
     uv run python -m geonegocio_cdmx.etl.censo --force    # vuelve a descargar
 
 El CSV trae una fila por manzana, una fila resumen por AGEB (``nom_loc`` = "Total AGEB
@@ -34,7 +36,7 @@ from pathlib import Path
 import pandas as pd
 
 from geonegocio_cdmx.config import load_config
-from geonegocio_cdmx.etl.denue import LONGITUD_AGEBKEY
+from geonegocio_cdmx.etl.denue import LONGITUD_AGEBKEY, SCIAN_SALONES, cargar_edicion
 from geonegocio_cdmx.etl.download import MANIFEST, _download, _extract_csv, _load_manifest
 
 logger = logging.getLogger(__name__)
@@ -43,6 +45,7 @@ SUBCARPETA_RAW = "censo"
 FILA_AGEB = "total ageb urbana"  # valor de nom_loc en la fila resumen de cada AGEB
 FILA_ENTIDAD = "total de la entidad"
 ARCHIVO_CIFRAS = "cifras_control_censo_ageb.csv"
+ARCHIVO_CRUCE = "cifras_control_cruce_denue_censo.csv"
 
 
 def descargar_censo(
@@ -227,8 +230,91 @@ def procesar_censo(cfg: dict) -> dict[str, int | float | None]:
     return cifras
 
 
+def _pct(parte: int, total: int) -> float:
+    return round(100 * parte / total, 2) if total else 0.0
+
+
+def cruzar_con_denue(agebs: pd.DataFrame, df_denue: pd.DataFrame) -> dict[str, int | float]:
+    """Cifras control de completitud del cruce DENUE–Censo por ``agebkey``, en ambos sentidos.
+
+    - DENUE → Censo: establecimientos (y salones) en AGEBs que no tienen datos del Censo; el
+      modelo no podrá explicarlos con variables de demanda.
+    - Censo → DENUE: AGEBs del Censo con población que no tienen ningún establecimiento en la
+      DENUE; son ceros reales del universo, no faltantes.
+
+    Args:
+        agebs: Salida de ``extraer_agebs`` (``agebkey`` y ``pobtot``).
+        df_denue: Una edición de la DENUE con ``agebkey`` y ``codigo_act``.
+
+    Returns:
+        Una fila de cifras control.
+    """
+    claves_censo = set(agebs["agebkey"])
+    claves_denue = set(df_denue["agebkey"])
+    solo_censo = agebs[~agebs["agebkey"].isin(claves_denue)]
+    sin_censo = ~df_denue["agebkey"].isin(claves_censo)
+    salones = df_denue["codigo_act"].eq(SCIAN_SALONES)
+    claves_salones = set(df_denue.loc[salones, "agebkey"])
+    return {
+        "agebs_denue": len(claves_denue),
+        "agebs_censo": len(claves_censo),
+        "agebs_en_ambos": len(claves_denue & claves_censo),
+        "agebs_solo_denue": len(claves_denue - claves_censo),
+        "agebs_solo_censo": len(solo_censo),
+        "agebs_solo_censo_con_poblacion": int(solo_censo["pobtot"].gt(0).sum()),
+        "establecimientos": len(df_denue),
+        "establecimientos_sin_censo": int(sin_censo.sum()),
+        "establecimientos_sin_censo_pct": _pct(int(sin_censo.sum()), len(df_denue)),
+        "agebs_con_salones": len(claves_salones),
+        "agebs_con_salones_sin_censo": len(claves_salones - claves_censo),
+        "salones": int(salones.sum()),
+        "salones_sin_censo": int((salones & sin_censo).sum()),
+        "salones_sin_censo_pct": _pct(int((salones & sin_censo).sum()), int(salones.sum())),
+    }
+
+
+def procesar_cruce(cfg: dict) -> dict[str, int | float]:
+    """Cruza el Censo procesado con la edición de referencia de la DENUE y guarda las cifras.
+
+    Args:
+        cfg: Configuración del proyecto, como la devuelve ``load_config()``.
+
+    Returns:
+        Las cifras control del cruce.
+
+    Raises:
+        FileNotFoundError: Si falta el parquet del Censo o los CSV de la edición de la DENUE.
+    """
+    anio = cfg["censo"]["anio"]
+    edicion = cfg["denue"]["edicion_referencia"]
+    ruta_censo = cfg["paths"]["processed"] / f"censo_ageb_{anio}.parquet"
+    if not ruta_censo.exists():
+        logger.error("No existe %s", ruta_censo)
+        raise FileNotFoundError(f"No existe {ruta_censo}; corre antes procesar_censo")
+    agebs = pd.read_parquet(ruta_censo, columns=["agebkey", "pobtot"])
+    df_denue = cargar_edicion(edicion, columnas=["agebkey", "codigo_act"], cfg=cfg)
+
+    cifras = cruzar_con_denue(agebs, df_denue)
+    if cifras["agebs_solo_denue"]:
+        logger.warning(
+            "%d AGEBs de la DENUE %s sin Censo: %d establecimientos (%.2f %%), %d salones",
+            cifras["agebs_solo_denue"],
+            edicion,
+            cifras["establecimientos_sin_censo"],
+            cifras["establecimientos_sin_censo_pct"],
+            cifras["salones_sin_censo"],
+        )
+    ruta = cfg["paths"]["reports"] / "tablas" / ARCHIVO_CRUCE
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([{"edicion_denue": edicion, "anio_censo": anio, **cifras}]).to_csv(
+        ruta, index=False
+    )
+    logger.info("Cruce DENUE %s – Censo %s: %s", edicion, anio, cifras)
+    return cifras
+
+
 def main(argv: list[str] | None = None) -> None:
-    """Descarga el Censo (si falta) y construye la tabla por AGEB con sus cifras control."""
+    """Descarga el Censo (si falta), construye la tabla por AGEB y la cruza con la DENUE."""
     parser = argparse.ArgumentParser(description="ETL del Censo 2020 por AGEB de la CDMX.")
     parser.add_argument("--force", action="store_true", help="Vuelve a descargar el Censo")
     parser.add_argument("--keep-zip", action="store_true", help="Conserva el .zip original")
@@ -244,6 +330,7 @@ def main(argv: list[str] | None = None) -> None:
         keep_zip=args.keep_zip,
     )
     procesar_censo(cfg)
+    procesar_cruce(cfg)
 
 
 if __name__ == "__main__":

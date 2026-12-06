@@ -149,6 +149,61 @@ def test_procesar_censo_escribe_parquet_y_cifras_control(tmp_path):
     assert tabla.loc[0, "anio"] == 2020 and tabla.loc[0, "pobtot_entidad"] == 2000
 
 
+def _agebs_censo():
+    return pd.DataFrame(
+        {"agebkey": ["0900700010123", "0900700010456", "0900700010789"], "pobtot": [1500, 0, 800]}
+    )
+
+
+def _denue():
+    """Cuatro establecimientos: tres salones (uno en una AGEB sin Censo) y una tienda."""
+    return pd.DataFrame(
+        {
+            "agebkey": ["0900700010123", "0900700010123", "0900700019999", "0900700010456"],
+            "codigo_act": ["812110", "461110", "812110", "812110"],
+        }
+    )
+
+
+def test_cruzar_con_denue_mide_completitud_en_ambos_sentidos():
+    assert censo.cruzar_con_denue(_agebs_censo(), _denue()) == {
+        "agebs_denue": 3,
+        "agebs_censo": 3,
+        "agebs_en_ambos": 2,
+        "agebs_solo_denue": 1,
+        "agebs_solo_censo": 1,
+        "agebs_solo_censo_con_poblacion": 1,
+        "establecimientos": 4,
+        "establecimientos_sin_censo": 1,
+        "establecimientos_sin_censo_pct": 25.0,
+        "agebs_con_salones": 3,
+        "agebs_con_salones_sin_censo": 1,
+        "salones": 3,
+        "salones_sin_censo": 1,
+        "salones_sin_censo_pct": 33.33,
+    }
+
+
+def test_procesar_cruce_lee_la_edicion_de_referencia_y_escribe_la_tabla(tmp_path):
+    cfg = {
+        "paths": {n: tmp_path / n for n in ("raw", "interim", "processed", "reports")},
+        "denue": {"edicion_referencia": "2026-05", "clave_entidad_cdmx": "09"},
+        "censo": {"anio": "2020"},
+    }
+    cfg["paths"]["interim"].mkdir()
+    cfg["paths"]["processed"].mkdir()
+    _denue().to_parquet(cfg["paths"]["interim"] / "denue_cdmx_completo_2026-05.parquet")
+    _agebs_censo().to_parquet(cfg["paths"]["processed"] / "censo_ageb_2020.parquet")
+
+    cifras = censo.procesar_cruce(cfg)
+
+    tabla = pd.read_csv(
+        tmp_path / "reports" / "tablas" / "cifras_control_cruce_denue_censo.csv", dtype=str
+    )
+    assert tabla.loc[0, "edicion_denue"] == "2026-05" and tabla.loc[0, "anio_censo"] == "2020"
+    assert cifras["agebs_en_ambos"] == 2
+
+
 def test_procesar_censo_falla_si_no_hay_csv(tmp_path):
     cfg = {
         "paths": {n: tmp_path / n for n in ("raw", "processed", "reports")},

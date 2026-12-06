@@ -43,7 +43,7 @@ Fuente: INEGI, Censo de Población y Vivienda 2020, principales resultados por A
 urbana de la CDMX. Año, URL e indicadores se configuran en la sección `censo` de `config.yaml`.
 
 ```bash
-uv run python -m geonegocio_cdmx.etl.censo                 # descarga (si falta) y procesa
+uv run python -m geonegocio_cdmx.etl.censo                 # descarga (si falta), procesa y cruza
 ```
 
 Descarga el CSV en `data/raw/censo/2020/` (URL, fecha y hash en `data/raw/censo/manifest.json`)
@@ -53,6 +53,11 @@ entidad o `agebkey` duplicadas o incompletas, el ETL se detiene. Los valores sup
 confidencialidad (`*`) quedan nulos y se cuentan. Cifras control (AGEBs, población cubierta
 frente al total de la CDMX, valores suprimidos, AGEBs sin población) en
 `reports/tablas/cifras_control_censo_ageb.csv`.
+
+Al final cruza el Censo con la edición de referencia de la DENUE (`denue.edicion_referencia`)
+por `agebkey` y guarda la completitud en ambos sentidos en
+`reports/tablas/cifras_control_cruce_denue_censo.csv`: AGEBs en una fuente y no en la otra, y
+establecimientos y salones en AGEBs sin datos del Censo.
 
 ## Estado del proyecto
 
