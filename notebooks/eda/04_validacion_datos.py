@@ -828,6 +828,49 @@ md(
 )
 
 # %% [markdown]
+# **Salones por población en cada alcaldía.** Misma tasa, agregada por alcaldía: salones del
+# universo entre la población urbana del Censo 2020. No incluye población ni salones rurales.
+
+# %%
+por_alcaldia = (
+    universo.assign(alcaldia=universo["cve_mun"].map(ALCALDIAS))
+    .groupby("alcaldia")
+    .agg(agebs=("agebkey", "size"), poblacion=("pobtot", "sum"), salones=("n_salones", "sum"))
+)
+por_alcaldia["salones_por_10mil_hab"] = 1e4 * por_alcaldia["salones"] / por_alcaldia["poblacion"]
+por_alcaldia["habitantes_por_salon"] = por_alcaldia["poblacion"] / por_alcaldia["salones"]
+por_alcaldia = por_alcaldia.sort_values("salones_por_10mil_hab", ascending=False)
+tasa_cdmx = 1e4 * por_alcaldia["salones"].sum() / por_alcaldia["poblacion"].sum()
+guardar_tabla(por_alcaldia, "04_salones_por_alcaldia_poblacion")
+display(con_miles(por_alcaldia, decimales=1))
+
+fig, ax = plt.subplots(figsize=(9, 5.5))
+orden = por_alcaldia["salones_por_10mil_hab"].sort_values()
+ax.barh(orden.index, orden.values, color=COLORES["secundario"])
+for i, v in enumerate(orden.values):
+    ax.text(v, i, f" {v:.1f}", va="center", fontsize=9)
+ax.axvline(tasa_cdmx, color=COLORES["acento"], linestyle="--", linewidth=1.2)
+ax.text(tasa_cdmx, len(orden) - 0.4, f" CDMX: {tasa_cdmx:.1f}", color=COLORES["acento"], fontsize=9)
+ax.set_title(f"Salones por cada 10 mil habitantes, por alcaldía (DENUE {REF}, Censo {ANIO_CENSO})")
+ax.set_xlabel("Salones por cada 10 mil habitantes")
+ax.grid(axis="y", visible=False)
+plt.tight_layout()
+guardar_figura(fig, "04_salones_por_alcaldia_poblacion")
+plt.show()
+
+alta, baja = por_alcaldia.iloc[0], por_alcaldia.iloc[-1]
+md(
+    f"En la CDMX hay **{tasa_cdmx:.1f} salones por cada 10 mil habitantes** (uno por cada "
+    f"{1e4 / tasa_cdmx:,.0f} personas). La tasa va de **{baja['salones_por_10mil_hab']:.1f}** "
+    f"en {baja.name} a **{alta['salones_por_10mil_hab']:.1f}** en {alta.name} "
+    f"({alta['salones_por_10mil_hab'] / baja['salones_por_10mil_hab']:.1f} veces). Cuauhtémoc "
+    "y Benito Juárez encabezan la lista; una hipótesis por probar es que reciben población que "
+    "trabaja o transita ahí y que el Censo, que cuenta residentes, no registra. La ubicación "
+    "no lo explica todo: Iztapalapa y Tláhuac también quedan arriba del promedio y Miguel "
+    "Hidalgo, céntrica, queda abajo."
+)
+
+# %% [markdown]
 # **Conclusión 6.** La tabla final pasa todas sus reglas DQ y cuadra con la DENUE salón por
 # salón. Hay AGEBs sin salones en 15 de las 16 alcaldías: pesan más en las del sur (Milpa
 # Alta, Xochimilco, Tlalpan), pero también en zonas céntricas como Miguel Hidalgo, y no hay
