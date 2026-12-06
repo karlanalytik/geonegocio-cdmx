@@ -194,7 +194,8 @@ en miniatura. `#n` en la URL abre la página n. Para exportarla a PDF, imprime d
 (`Cmd + P`), elige "Guardar como PDF", márgenes "Ninguno" y activa "Gráficos de fondo": sale una
 diapositiva por página en 16:9. Las figuras de `docs/presentacion/assets/` se generan desde las
 tablas de `reports/` con `uv run python -m geonegocio_cdmx.utils.figuras_presentacion`; las
-páginas marcadas como PENDIENTE esperan los resultados del modelado.
+páginas marcadas como PENDIENTE esperan los resultados del modelado. Al final, el apéndice (A1–A6)
+respalda las preguntas y los anexos (R1–R5) reúnen fuentes, código, evidencia, referencias y glosario.
 
 ## Estructura
 - `src/geonegocio_cdmx/`: código del proyecto como paquete instalable; se importa como `geonegocio_cdmx.<módulo>` desde notebooks, scripts y tests (`config`, `etl`, `features`, `training`, `evaluation`, `inference`, `utils`).

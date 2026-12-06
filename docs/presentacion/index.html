@@ -46,66 +46,65 @@
   }
   .slide.activa { display: block; }
 
-  /* ---------- Rejilla común de las páginas de contenido ---------- */
-  .indicador {
-    position: absolute;
-    top: 40px;
-    left: 80px;
-    right: 80px;
-    display: flex;
-    gap: 34px;
-    font-size: 19px;
-    color: var(--gris);
-    white-space: nowrap;
-  }
-  .indicador .actual { color: var(--verde); font-weight: 700; }
+  /* ---------- Rejilla común: título arriba; fuente, indicador y número abajo ---------- */
   .titulo {
     position: absolute;
-    top: 88px;
-    left: 80px;
-    right: 80px;
+    top: 64px;
+    left: 96px;
+    right: 96px;
     margin: 0;
     font-size: 50px;
     line-height: 1.16;
     font-weight: 600;
     color: var(--texto);
   }
+  /* Único elemento decorativo: un filete corto verde bajo el título. */
+  .titulo::after { content: ""; display: block; width: 72px; height: 5px; margin-top: 20px; background: var(--verde); }
   .subtitulo {
     position: absolute;
-    top: 222px;
-    left: 80px;
-    right: 80px;
+    top: 228px;
+    left: 96px;
+    right: 96px;
     margin: 0;
     font-size: 26px;
     color: var(--gris-oscuro);
   }
   .cuerpo {
     position: absolute;
-    top: 284px;
-    left: 80px;
-    right: 80px;
-    bottom: 118px;
+    top: 290px;
+    left: 96px;
+    right: 96px;
+    bottom: 150px;
     font-size: 28px;
     line-height: 1.35;
   }
-  .pie {
+  .fuente-nota {
     position: absolute;
-    left: 80px;
-    right: 80px;
-    bottom: 34px;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 40px;
-    padding-top: 14px;
-    border-top: 1px solid var(--gris-claro);
+    left: 96px;
+    right: 96px;
+    bottom: 84px;
+    margin: 0;
     font-size: 17px;
+    line-height: 1.35;
     color: var(--gris-oscuro);
   }
-  .pie .fuente { flex: 1 1 0; }
-  .pie .curso { flex: 0 0 auto; text-align: center; }
-  .pie .numero { flex: 1 1 0; text-align: right; font-weight: 600; }
-
+  .pie {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    bottom: 30px;
+    display: flex;
+    align-items: baseline;
+    gap: 32px;
+    padding-top: 12px;
+    border-top: 1px solid var(--gris-claro);
+    font-size: 16px;
+    color: var(--gris);
+  }
+  .pie .indicador { flex: 1 1 auto; display: flex; gap: 26px; white-space: nowrap; }
+  .pie .indicador .actual { color: var(--verde); font-weight: 600; }
+  .pie .curso { color: var(--gris-oscuro); white-space: nowrap; }
+  .pie .numero { color: var(--gris-oscuro); font-weight: 600; min-width: 84px; text-align: right; }
   /* ---------- Bloques reutilizables ---------- */
   .dos-col { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 72px; height: 100%; align-items: center; }
   .dos-col > .figura { min-height: 0; }
@@ -143,15 +142,33 @@
   table.datos tr.resaltada td { font-weight: 600; color: var(--verde); }
   .formula { font-size: 40px; font-weight: 600; color: var(--verde); margin: 8px 0 28px; }
 
-  /* ---------- Portada, separadores y cierre: verde con texto blanco ---------- */
+  /* ---------- Portada, separadores y cierre: verde ITAM con texto blanco ---------- */
   .slide.verde { background: var(--verde); color: var(--blanco); }
-  .slide.verde .pie { color: rgba(255, 255, 255, 0.75); border-top-color: rgba(255, 255, 255, 0.25); }
-  .portada-titulo { position: absolute; top: 300px; left: 120px; right: 200px; margin: 0; font-size: 78px; line-height: 1.1; font-weight: 600; }
-  .portada-sub { position: absolute; top: 520px; left: 120px; right: 300px; margin: 0; font-size: 32px; opacity: 0.9; }
-  .portada-equipo { position: absolute; top: 700px; left: 120px; font-size: 30px; line-height: 1.5; }
-  .portada-equipo .curso-fecha { opacity: 0.8; }
-  .sep-etiqueta { position: absolute; top: 180px; left: 120px; font-size: 26px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.8; }
-  .sep-titulo { position: absolute; top: 230px; left: 120px; right: 120px; margin: 0; font-size: 76px; font-weight: 600; }
+  .slide.verde .pie { border-top-color: rgba(255, 255, 255, 0.25); }
+  .slide.verde .pie .curso, .slide.verde .pie .numero { color: rgba(255, 255, 255, 0.8); }
+  .kicker { position: absolute; top: 150px; left: 120px; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
+  .portada-titulo { position: absolute; top: 205px; left: 120px; right: 260px; margin: 0; font-size: 80px; line-height: 1.08; font-weight: 600; }
+  .portada-sub { position: absolute; top: 410px; left: 120px; right: 420px; margin: 0; font-size: 32px; line-height: 1.35; opacity: 0.92; }
+  .portada-cifras { position: absolute; top: 565px; left: 120px; display: flex; }
+  .portada-cifras div { padding: 0 56px; border-left: 1px solid rgba(255, 255, 255, 0.35); }
+  .portada-cifras div:first-child { padding-left: 0; border-left: 0; }
+  .portada-cifras b { display: block; font-size: 60px; font-weight: 600; line-height: 1; }
+  .portada-cifras span { display: block; margin-top: 12px; font-size: 22px; opacity: 0.85; }
+  .portada-pie {
+    position: absolute;
+    left: 120px;
+    right: 120px;
+    bottom: 84px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .portada-pie .equipo { font-size: 28px; font-weight: 600; }
+  .portada-pie .curso-fecha { font-size: 24px; opacity: 0.85; }
+  .sep-etiqueta { position: absolute; top: 180px; left: 120px; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
+  .sep-titulo { position: absolute; top: 225px; left: 120px; right: 120px; margin: 0; font-size: 76px; font-weight: 600; }
   .agenda { position: absolute; top: 420px; left: 120px; right: 120px; list-style: none; margin: 0; padding: 0; font-size: 34px; line-height: 1.6; }
   .agenda li { opacity: 0.5; }
   .agenda li.actual { opacity: 1; font-weight: 700; }
@@ -159,6 +176,12 @@
   .slide:not(.verde) .agenda li { opacity: 1; color: var(--gris-oscuro); }
   .slide:not(.verde) .agenda li span { color: var(--verde); font-weight: 600; }
 
+  /* ---------- Anexos ---------- */
+  table.datos.compacta td, table.datos.compacta th { padding: 7px 14px; }
+  pre.comandos { margin: 0; padding: 20px 28px; background: #F3F6F4; border-left: 6px solid var(--verde); font-size: 24px; line-height: 1.5; white-space: pre-wrap; }
+  ol.referencias { margin: 0; padding-left: 34px; font-size: 24px; line-height: 1.4; }
+  ol.referencias li { margin-bottom: 18px; }
+  ol.referencias li::marker { color: var(--verde); font-weight: 600; }
   /* ---------- Notas del orador (tecla N) y cuadrícula (tecla G) ---------- */
   .notas { display: none; }
   #panel-notas {
@@ -217,16 +240,21 @@
 
 <!-- =============================== 1. Portada =============================== -->
 <section class="slide verde" data-tipo="portada">
+  <div class="kicker">Proyecto final · Aprendizaje de máquina</div>
   <h1 class="portada-titulo">¿Dónde faltan salones de belleza en la Ciudad de México?</h1>
-  <p class="portada-sub">Salones esperados contra observados por AGEB, con datos públicos del INEGI</p>
-  <div class="portada-equipo">
-    Karla Soto · Gustavo Pardo · Antonio Esparza<br>
+  <p class="portada-sub">Un modelo de conteo por AGEB que compara los salones esperados según la población con los que existen, para priorizar dónde abrir.</p>
+  <div class="portada-cifras">
+    <div><b>23,535</b><span>salones de belleza</span></div>
+    <div><b>2,431</b><span>AGEB urbanas analizadas</span></div>
+    <div><b>3</b><span>fuentes públicas del INEGI</span></div>
+  </div>
+  <div class="portada-pie">
+    <span class="equipo">Karla Soto · Gustavo Pardo · Antonio Esparza</span>
     <span class="curso-fecha">Aprendizaje de máquina – estadístico · ITAM · 15 de diciembre de 2026</span>
   </div>
-  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero" data-oculto="si"></span></footer>
   <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—">
-    <p>Presentarnos y el problema en una frase: dónde conviene abrir un salón de belleza en la CDMX.</p>
-    <p><b>Pregunta probable:</b> ¿por qué salones? <b>Respuesta:</b> es el giro de servicio local con más volumen y cobertura después de abarrotes, y su demanda es de residentes (apéndice y EDA 02).</p>
+    <p>Presentarnos y el problema en una frase: dónde conviene abrir un salón de belleza en la CDMX. Las tres cifras de la franja salen de reports/tablas/cifras_control_universo_agebs.csv.</p>
+    <p><b>Pregunta probable:</b> ¿por qué salones? <b>Respuesta:</b> es el giro de servicio local con más volumen y cobertura después de abarrotes, y su demanda es de residentes (EDA 02).</p>
   </aside>
 </section>
 
@@ -601,10 +629,15 @@
 
 <!-- =============================== 18. Cierre =============================== -->
 <section class="slide verde" data-tipo="cierre">
-  <h1 class="portada-titulo" style="top: 380px;">Gracias. Preguntas.</h1>
-  <p class="portada-sub" style="top: 520px;">Karla Soto · Gustavo Pardo · Antonio Esparza</p>
+  <div class="kicker">Proyecto final · Aprendizaje de máquina</div>
+  <h1 class="portada-titulo">Gracias. Preguntas.</h1>
+  <p class="portada-sub" style="top: 320px;">¿Dónde faltan salones de belleza en la Ciudad de México?</p>
+  <div class="portada-pie" style="bottom: 150px;">
+    <span class="equipo">Karla Soto · Gustavo Pardo · Antonio Esparza</span>
+    <span class="curso-fecha">Respaldo en el apéndice (A1–A6) y referencias en los anexos (R1–R5)</span>
+  </div>
   <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
-  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—"><p>Abrir preguntas. El apéndice tiene respaldo para cifras control, CLEE, ceros, validación y H2.</p></aside>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—"><p>Abrir preguntas. El apéndice tiene respaldo para cifras control, CLEE, ceros, validación y H2; los anexos, fuentes, código, evidencia, referencias y glosario.</p></aside>
 </section>
 
 <!-- =============================== Apéndice =============================== -->
@@ -703,6 +736,108 @@
   <aside class="notas" data-orador="Antonio Esparza" data-tiempo="—" data-rubrica="defensa"><p>Respaldo de la calidad de las coordenadas y del efecto de borde.</p></aside>
 </section>
 
+
+<!-- =============================== Anexos =============================== -->
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R1 · Fuentes de datos: diez descargas del INEGI, cada una con fecha y hash</h1>
+  <p class="subtitulo">Ruta base inegi.org.mx/contenidos/…; la URL completa está en config.yaml y en data/raw/*/manifest.json</p>
+  <div class="cuerpo">
+    <table class="datos compacta">
+      <tr><th>Fuente</th><th>Edición</th><th>Archivo</th><th>Descarga</th><th>sha256 (inicio)</th></tr>
+      <tr><td>DENUE, CDMX completa</td><td>05/2021</td><td>denue_09_0521_csv.zip</td><td>05/12/2026</td><td>d01083ea23ac</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>11/2021</td><td>denue_09_1121_csv.zip</td><td>05/12/2026</td><td>7c47a35f4064</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>05/2022</td><td>denue_09_0522_csv.zip</td><td>05/12/2026</td><td>7a877163ab34</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>11/2022</td><td>denue_09_1122_csv.zip</td><td>05/12/2026</td><td>eb9f543d3a6a</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>05/2024</td><td>denue_09_0524_csv.zip</td><td>06/12/2026</td><td>075e274d5b5c</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>05/2025</td><td>denue_09_0525_csv.zip</td><td>05/12/2026</td><td>3f885d7c5039</td></tr>
+      <tr class="resaltada"><td>DENUE, CDMX completa</td><td>05/2026</td><td>denue_09_0526_csv.zip</td><td>05/12/2026</td><td>83579cbd1375</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>11/2026</td><td>denue_09_csv.zip</td><td>06/12/2026</td><td>91a83d544606</td></tr>
+      <tr><td>Censo 2020, AGEB urbana</td><td>2020</td><td>ageb_mza_urbana_09_cpv2020_csv.zip</td><td>06/12/2026</td><td>1f5f123b8e9a</td></tr>
+      <tr><td>Marco Geoestadístico</td><td>2020</td><td>09_ciudaddemexico.zip</td><td>06/12/2026</td><td>685b912f5458</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI. reports/tablas/eda/04_inventario_descargas.csv; src/geonegocio_cdmx/config/config.yaml.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>Trazabilidad de cada archivo descargado: si el INEGI reemplaza uno, el hash deja de coincidir.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R2 · Código y reproducibilidad: el análisis completo se rehace con siete comandos</h1>
+  <p class="subtitulo">Repositorio github.com/karlanalytik/geonegocio-cdmx, rama develop; paquete src/geonegocio_cdmx/</p>
+  <div class="cuerpo">
+    <pre class="comandos">uv sync --frozen                                     # entorno exacto (uv.lock)
+uv run python -m geonegocio_cdmx.etl.download        # DENUE: descarga y manifiesto
+uv run python -m geonegocio_cdmx.etl.denue           # DENUE homologado, reglas DQ
+uv run python -m geonegocio_cdmx.etl.censo           # Censo 2020 por AGEB
+uv run python -m geonegocio_cdmx.etl.ageb            # marco geoestadístico
+uv run python -m geonegocio_cdmx.etl.universo        # tabla por AGEB del modelo
+uv run python -m geonegocio_cdmx.utils.figuras_presentacion   # figuras de esta presentación</pre>
+    <p style="margin: 28px 0 0;">Cada paso deja cifras control en reports/tablas/ y se detiene si falla una regla de calidad. Pruebas: <b>uv run pytest</b>.</p>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: README.md del repositorio.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>Respaldo de reproducibilidad: cualquier persona que clone el repositorio obtiene las mismas tablas.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R3 · Evidencia del análisis: cuatro EDA y cinco tablas de cifras control</h1>
+  <p class="subtitulo">Notebooks en notebooks/eda/ (ejecutados) y tablas en reports/tablas/</p>
+  <div class="cuerpo">
+    <div class="dos-col mitad" style="align-items: start;">
+      <table class="datos">
+        <tr><th>Notebook</th><th>Qué responde</th></tr>
+        <tr><td>01_calidad_denue</td><td>Qué mide el DENUE y qué no</td></tr>
+        <tr><td>02_eleccion_giro</td><td>Por qué salones de belleza</td></tr>
+        <tr><td>03_salones_por_ageb</td><td>Forma de la variable respuesta</td></tr>
+        <tr><td>04_validacion_datos</td><td>De las descargas al universo</td></tr>
+      </table>
+      <table class="datos">
+        <tr><th>Cifras control</th></tr>
+        <tr><td>cifras_control_denue_cdmx.csv</td></tr>
+        <tr><td>cifras_control_censo_ageb.csv</td></tr>
+        <tr><td>cifras_control_cruce_denue_censo.csv</td></tr>
+        <tr><td>cifras_control_marco_ageb.csv</td></tr>
+        <tr><td>cifras_control_universo_agebs.csv</td></tr>
+      </table>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: notebooks/eda/; reports/tablas/; reports/tablas/eda/.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>Dónde está cada cifra de la presentación: la nota de fuente de cada página apunta a una de estas tablas.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R4 · Referencias metodológicas</h1>
+  <p class="subtitulo">Modelos de conteo, validación espacial, autocorrelación y malla hexagonal</p>
+  <div class="cuerpo">
+    <ol class="referencias">
+      <li>Cameron, A. C. y Trivedi, P. K. (2013). <i>Regression Analysis of Count Data</i> (2.ª ed.). Cambridge University Press. ISBN 978-1-107-01416-9.</li>
+      <li>Mullahy, J. (1986). Specification and testing of some modified count data models. <i>Journal of Econometrics</i>, 33(3), 341–365. doi:10.1016/0304-4076(86)90002-3.</li>
+      <li>Roberts, D. R. et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <i>Ecography</i>, 40(8), 913–929. doi:10.1111/ecog.02881.</li>
+      <li>Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. <i>Biometrika</i>, 37(1–2), 17–23. doi:10.1093/biomet/37.1-2.17.</li>
+      <li>H3: Hexagonal hierarchical geospatial indexing system. h3geo.org (biblioteca h3 4.5.1).</li>
+    </ol>
+  </div>
+  <footer class="pie"><span class="fuente">Referencias verificadas en los sitios de los editores y en catálogos académicos.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>1: binomial negativa. 2: modelo de dos partes. 3: validación por bloques. 4: I de Moran. 5: H3.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R5 · Glosario</h1>
+  <p class="subtitulo">Términos que usa la presentación</p>
+  <div class="cuerpo">
+    <table class="datos compacta">
+      <tr><td><b>AGEB</b></td><td>Área geoestadística básica del INEGI; aquí, la unidad del modelo</td></tr>
+      <tr><td><b>DENUE</b></td><td>Directorio Estadístico Nacional de Unidades Económicas (la oferta)</td></tr>
+      <tr><td><b>SCIAN</b></td><td>Clasificación de actividades; 812110 = salones y clínicas de belleza</td></tr>
+      <tr><td><b>CLEE</b></td><td>Clave del establecimiento en el DENUE; cambia entre ediciones (usar <i>id</i>)</td></tr>
+      <tr><td><b>Brecha</b></td><td>Salones esperados menos observados en una AGEB</td></tr>
+      <tr><td><b>Sobredispersión</b></td><td>Varianza del conteo mayor que su media</td></tr>
+      <tr><td><b>Dos partes (<i>hurdle</i>)</b></td><td>Modelo que separa "¿hay salones?" de "¿cuántos?"</td></tr>
+      <tr><td><b>I de Moran</b></td><td>Medida de cuánto se parecen las zonas vecinas</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>Para preguntas de vocabulario.</p></aside>
+</section>
+
 </div>
 
 <div id="panel-notas"></div>
@@ -716,7 +851,7 @@
     "Contexto", "Objetivos", "Datos y metodología", "Modelos",
     "Evaluación", "Hallazgos", "Conclusiones"
   ];
-  var CURSO = "ITAM · Aprendizaje de máquina · Proyecto final";
+  var CURSO = "ITAM · Proyecto final de Aprendizaje de Máquina";
   var escenario = document.getElementById("escenario");
   var panel = document.getElementById("panel-notas");
   var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
@@ -726,13 +861,14 @@
   var seccion = 0;
   slides.forEach(function (s) {
     if (s.dataset.seccion) { seccion = Number(s.dataset.seccion); }
-    if (s.dataset.apendice || s.dataset.tipo === "cierre") { seccion = 0; }
+    if (s.dataset.apendice || s.dataset.anexo || s.dataset.tipo === "cierre") { seccion = 0; }
     s.dataset.vigente = String(seccion);
   });
 
-  // Numeración automática: principales "n / total" y apéndice "A1, A2…".
-  var principales = slides.filter(function (s) { return !s.dataset.apendice; });
+  // Numeración automática: principales "n / total", apéndice "A1…" y anexos "R1…".
+  var principales = slides.filter(function (s) { return !s.dataset.apendice && !s.dataset.anexo; });
   var apendice = slides.filter(function (s) { return s.dataset.apendice; });
+  var anexos = slides.filter(function (s) { return s.dataset.anexo; });
   principales.forEach(function (s, i) {
     var n = s.querySelector(".numero");
     if (n && n.dataset.oculto !== "si") { n.textContent = (i + 1) + " / " + principales.length; }
@@ -741,23 +877,41 @@
     var n = s.querySelector(".numero");
     if (n) { n.textContent = "A" + (i + 1) + " / A" + apendice.length; }
   });
+  anexos.forEach(function (s, i) {
+    var n = s.querySelector(".numero");
+    if (n) { n.textContent = "R" + (i + 1) + " / R" + anexos.length; }
+  });
 
-  // Pie común, indicador de sección y separadores con la agenda.
+  // Pie común: la fuente sube encima del pie y el indicador de sección va a la izquierda del
+  // pie, discreto. Los separadores muestran la agenda completa.
   slides.forEach(function (s) {
-    var curso = s.querySelector(".curso");
-    if (curso && s.dataset.tipo !== "portada") { curso.textContent = CURSO; }
     var vigente = Number(s.dataset.vigente);
-    if (s.dataset.tipo === "contenido") {
+    var pie = s.querySelector(".pie");
+    if (pie) {
+      var fuente = pie.querySelector(".fuente");
+      if (fuente && fuente.textContent.trim()) {
+        var nota = document.createElement("p");
+        nota.className = "fuente-nota";
+        nota.innerHTML = fuente.innerHTML;
+        s.insertBefore(nota, pie);
+      }
+      if (fuente) { fuente.remove(); }
+      var curso = pie.querySelector(".curso");
+      if (curso) { curso.textContent = CURSO; }
       var nav = document.createElement("nav");
       nav.className = "indicador";
-      if (s.dataset.apendice) {
-        nav.innerHTML = '<span class="actual">Apéndice</span>';
-      } else {
-        nav.innerHTML = SECCIONES.map(function (nombre, i) {
-          return '<span class="' + (i + 1 === vigente ? "actual" : "") + '">' + (i + 1) + " " + nombre + "</span>";
-        }).join("");
+      if (s.dataset.tipo === "contenido") {
+        if (s.dataset.apendice) {
+          nav.innerHTML = '<span class="actual">Apéndice</span>';
+        } else if (s.dataset.anexo) {
+          nav.innerHTML = '<span class="actual">Anexos: referencias</span>';
+        } else {
+          nav.innerHTML = SECCIONES.map(function (nombre, i) {
+            return '<span class="' + (i + 1 === vigente ? "actual" : "") + '">' + (i + 1) + " " + nombre + "</span>";
+          }).join("");
+        }
       }
-      s.insertBefore(nav, s.firstChild);
+      pie.insertBefore(nav, pie.firstChild);
     }
     var lista = s.querySelector("[data-agenda]");
     if (s.dataset.tipo === "separador") {
@@ -846,12 +1000,33 @@
       var titulo = s.querySelector(".titulo");
       if (titulo) {
         var linea = parseFloat(getComputedStyle(titulo).lineHeight);
-        if (titulo.getBoundingClientRect().height > linea * 2 + 2) {
+        // Altura del texto sin el filete decorativo (::after: 20 px de margen + 5 px).
+        if (titulo.getBoundingClientRect().height - 25 > linea * 2 + 2) {
           problemas.push({ pagina: i + 1, problema: "título de más de 2 líneas" });
         }
         var sub = s.querySelector(".subtitulo");
         if (sub && titulo.getBoundingClientRect().bottom > sub.getBoundingClientRect().top + 1) {
           problemas.push({ pagina: i + 1, problema: "el título invade el subtítulo" });
+        }
+        var cuerpoT = s.querySelector(".cuerpo");
+        if (sub && cuerpoT && sub.getBoundingClientRect().bottom > cuerpoT.getBoundingClientRect().top + 1) {
+          problemas.push({ pagina: i + 1, problema: "el subtítulo invade el cuerpo" });
+        }
+      }
+      var notaFuente = s.querySelector(".fuente-nota");
+      var pieV = s.querySelector(".pie");
+      var cuerpoF = s.querySelector(".cuerpo");
+      if (notaFuente && cuerpoF && notaFuente.getBoundingClientRect().top < cuerpoF.getBoundingClientRect().bottom - 1) {
+        problemas.push({ pagina: i + 1, problema: "la fuente invade el cuerpo" });
+      }
+      if (notaFuente && pieV && notaFuente.getBoundingClientRect().bottom > pieV.getBoundingClientRect().top + 1) {
+        problemas.push({ pagina: i + 1, problema: "la fuente invade el pie" });
+      }
+      if (pieV) {
+        var ind = pieV.querySelector(".indicador");
+        var der = pieV.querySelector(".curso");
+        if (ind && der && ind.getBoundingClientRect().right > der.getBoundingClientRect().left + 1) {
+          problemas.push({ pagina: i + 1, problema: "el indicador choca con el pie" });
         }
       }
       var cuerpo = s.querySelector(".cuerpo");
