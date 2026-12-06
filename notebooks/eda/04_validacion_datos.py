@@ -53,7 +53,8 @@
 # 4. Marco geoestadístico: punto en polígono, validación visual, coordenadas repetidas y
 #    efecto de borde
 # 5. Cruce entre fuentes: qué tiene pareja
-# 6. Tabla por AGEB: el universo del modelo, semejanza entre AGEBs y AGEB contra población
+# 6. Tabla por AGEB: el universo del modelo, semejanza entre AGEBs, AGEB contra población y
+#    ceros y dispersión
 # 7. Propuesta: H3 como malla complementaria
 # 8. Conclusiones e implicaciones para el modelo
 
@@ -65,6 +66,7 @@ import h3
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 from IPython.display import Markdown, display
 from matplotlib.ticker import MaxNLocator
 from shapely.geometry import Polygon
@@ -1058,6 +1060,124 @@ md(
 )
 
 # %% [markdown]
+# ### 6.3 Ceros y dispersión del universo
+#
+# Resumen de la variable respuesta en el universo vigente (2,431 AGEBs del Censo con polígono)
+# y prueba de si sus ceros son más de los que explica una binomial negativa. Los ceros esperados
+# se calculan con tres modelos ajustados sobre las mismas AGEBs (habitadas y con datos
+# completos): Poisson con `log(pobtot)`, binomial negativa con `log(pobtot)` y binomial negativa
+# con población, área y perfil del Censo. Se cuenta también la actividad comercial de las AGEBs
+# sin salones (negocios de otros giros en la DENUE), que distingue zonas sin vida comercial de
+# zonas con demanda y sin oferta.
+
+# %%
+otros_negocios = denue_ref.loc[~denue_ref["codigo_act"].eq(SCIAN_SALONES), "agebkey"].value_counts()
+uni = universo.assign(otros_negocios=universo["agebkey"].map(otros_negocios).fillna(0).astype(int))
+sin_salon = uni[uni["n_salones"].eq(0)]
+muestra = uni[uni["pobtot"].gt(0) & uni["tvivparhab"].gt(0)].dropna(
+    subset=["graproes", "vph_autom", "p_60ymas"]
+)
+explicativas = pd.DataFrame(
+    {
+        "log_pob": np.log(muestra["pobtot"]),
+        "log_area": np.log(muestra["area_km2"]),
+        "graproes": muestra["graproes"],
+        "pct_auto": muestra["vph_autom"] / muestra["tvivparhab"],
+        "pct_60ymas": muestra["p_60ymas"] / muestra["pobtot"],
+    }
+)
+y_conteo = muestra["n_salones"]
+
+
+def ceros_esperados_bn(columnas: list[str]) -> float:
+    """Ceros esperados por una binomial negativa (NB2) con las columnas dadas."""
+    x = sm.add_constant(explicativas[columnas])
+    ajuste = sm.NegativeBinomial(y_conteo, x).fit(disp=0, maxiter=200)
+    r = 1 / ajuste.params["alpha"]
+    return float(((r / (r + ajuste.predict(x))) ** r).sum())
+
+
+poisson_glm = sm.GLM(
+    y_conteo, sm.add_constant(explicativas[["log_pob"]]), family=sm.families.Poisson()
+).fit()
+n_resp = uni["n_salones"]
+ceros_dispersion = pd.Series(
+    {
+        "AGEBs en el universo": len(uni),
+        "Salones por AGEB: media": n_resp.mean(),
+        "Salones por AGEB: varianza": n_resp.var(),
+        "Salones por AGEB: varianza / media": n_resp.var() / n_resp.mean(),
+        "Salones por AGEB: mediana": n_resp.median(),
+        "Salones por AGEB: máximo": n_resp.max(),
+        "AGEBs sin salones": len(sin_salon),
+        "AGEBs sin salones (%)": 100 * len(sin_salon) / len(uni),
+        "Sin salones y sin población": int(sin_salon["sin_poblacion"].sum()),
+        "Sin salones con menos de 20 negocios de otros giros": int(
+            sin_salon["otros_negocios"].lt(20).sum()
+        ),
+        "Sin salones con menos de 20 negocios de otros giros (%)": 100
+        * sin_salon["otros_negocios"].lt(20).mean(),
+        "Sin salones con 100 o más negocios de otros giros": int(
+            sin_salon["otros_negocios"].ge(100).sum()
+        ),
+        "Sin salones con 1,000 habitantes o más": int(sin_salon["pobtot"].ge(1_000).sum()),
+        "Sin salones con 1,000 habitantes o más y 50 o más negocios de otros giros": int(
+            (sin_salon["pobtot"].ge(1_000) & sin_salon["otros_negocios"].ge(50)).sum()
+        ),
+        "Muestra del ajuste (AGEBs habitadas con datos completos)": len(muestra),
+        "Ceros observados en la muestra": int(y_conteo.eq(0).sum()),
+        "Ceros esperados: Poisson con población": float(np.exp(-poisson_glm.mu).sum()),
+        "Ceros esperados: binomial negativa con población": ceros_esperados_bn(["log_pob"]),
+        "Ceros esperados: binomial negativa con población, área y perfil": ceros_esperados_bn(
+            list(explicativas.columns)
+        ),
+    },
+    name="valor",
+).rename_axis("indicador")
+guardar_tabla(ceros_dispersion.round(2).to_frame(), "04_ceros_y_dispersion")
+display(ceros_dispersion.round(2).to_frame())
+
+esperados = ceros_dispersion[
+    [
+        "Ceros observados en la muestra",
+        "Ceros esperados: Poisson con población",
+        "Ceros esperados: binomial negativa con población",
+        "Ceros esperados: binomial negativa con población, área y perfil",
+    ]
+]
+etiquetas_ceros = [
+    "Observados",
+    "Poisson\n(población)",
+    "Binomial negativa\n(población)",
+    "Binomial negativa\n(población, área y perfil)",
+]
+fig, ax = plt.subplots(figsize=(10, 4))
+colores_ceros = [COLORES["acento"], COLORES["gris"], COLORES["gris"], COLORES["gris"]]
+ax.bar(etiquetas_ceros, esperados.values, color=colores_ceros)
+for i, v in enumerate(esperados.values):
+    ax.text(i, v, f"{v:,.0f}", ha="center", va="bottom", fontsize=10)
+ax.set_title(f"AGEBs sin salones: observadas contra esperadas ({len(muestra):,} AGEBs habitadas)")
+ax.set_ylabel("AGEBs sin salones")
+plt.tight_layout()
+guardar_figura(fig, "04_ceros_esperados")
+plt.show()
+
+cd = ceros_dispersion
+observados = ceros_dispersion["Ceros observados en la muestra"]
+bn_completa = ceros_dispersion["Ceros esperados: binomial negativa con población, área y perfil"]
+md(
+    f"La varianza de los salones por AGEB es **{cd['Salones por AGEB: varianza / media']:.1f} veces la media**. "
+    f"Hay {observados:,.0f} AGEBs habitadas sin salones; una Poisson espera "
+    f"{cd['Ceros esperados: Poisson con población']:,.0f} y una binomial negativa entre "
+    f"{cd['Ceros esperados: binomial negativa con población']:,.0f} y {bn_completa:,.0f}: faltan unos "
+    f"**{observados - bn_completa:,.0f} ceros** que ni la población ni el perfil del Censo "
+    f"explican. De las {len(sin_salon)} AGEBs sin salones, el "
+    f"{cd['Sin salones con menos de 20 negocios de otros giros (%)']:.0f} % tiene menos de 20 negocios de otros giros (zonas casi "
+    f"sin vida comercial) y {cd['Sin salones con 1,000 habitantes o más y 50 o más negocios de otros giros']:,.0f} tienen 1,000 habitantes o más y "
+    "50 o más negocios: esas son las candidatas reales a falta de oferta."
+)
+
+# %% [markdown]
 # **Conclusión 6.** La tabla final pasa todas sus reglas DQ y cuadra con la DENUE salón por
 # salón. Hay AGEBs sin salones en 15 de las 16 alcaldías: pesan más en las del sur (Milpa
 # Alta, Xochimilco, Tlalpan), pero también en zonas céntricas como Miguel Hidalgo, y no hay
@@ -1078,6 +1198,11 @@ md(
 # unas pocas AGEBs la población vive sobre todo en viviendas colectivas o hay más de 6
 # habitantes por vivienda particular: ahí `pobtot` sobrestima la demanda y deben marcarse en el
 # modelado.
+#
+# Los conteos tienen **más ceros de los que explica una binomial negativa**, aun con el perfil
+# del Censo (sección 6.3): hay que compararla contra un modelo de dos partes (*hurdle*), que
+# separa "¿hay salones?" de "¿cuántos?". La mayoría de esos ceros está en zonas casi sin vida
+# comercial; solo unas decenas son AGEBs pobladas y comerciales sin salones.
 #
 # ## 7. Propuesta: H3 como malla complementaria
 #
@@ -1264,7 +1389,8 @@ md(
 #    ceros reales; `log(pobtot)` entra como variable (elasticidad ≈ 0.76, no 1); las AGEBs
 #    `sin_poblacion`, las de viviendas colectivas y las
 #    `con_suprimidos` necesitan una decisión explícita (excluir, imputar o modelar aparte);
-#    `cve_mun` permite la validación cruzada por alcaldía.
+#    `cve_mun` permite la validación cruzada por alcaldía. Hay exceso de ceros respecto a la
+#    binomial negativa: comparar contra un modelo de dos partes (*hurdle*).
 # 6. **Semejanza.** Las AGEBs difieren mucho en tamaño y población (exposición necesaria) y
 #    las vecinas se parecen entre sí (I de Moran significativo): validar por bloques espaciales
 #    y usar `tvivparhab` como denominador de los porcentajes de vivienda.

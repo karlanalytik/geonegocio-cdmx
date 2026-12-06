@@ -28,6 +28,7 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.5",
     "seaborn>=0.13.2",
+    "statsmodels>=0.14.4",
 ]
 
 [tool.ruff]
