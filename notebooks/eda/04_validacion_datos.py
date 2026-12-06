@@ -50,19 +50,23 @@
 # 1. Inventario de descargas
 # 2. DENUE: cifras control por edición
 # 3. Censo 2020: cobertura y valores suprimidos
-# 4. Marco geoestadístico: polígonos y punto en polígono
+# 4. Marco geoestadístico: polígonos y punto en polígono (incluye la validación visual)
 # 5. Cruce entre fuentes: qué tiene pareja
 # 6. Tabla por AGEB: el universo del modelo
-# 7. Conclusiones e implicaciones para el modelo
+# 7. Propuesta: H3 como malla complementaria
+# 8. Conclusiones e implicaciones para el modelo
 
 # %%
 import json
 
 import geopandas as gpd
+import h3
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from IPython.display import Markdown, display
 from matplotlib.ticker import MaxNLocator
+from shapely.geometry import Polygon
 
 from geonegocio_cdmx.config import load_config
 from geonegocio_cdmx.etl.denue import SCIAN_SALONES, cargar_edicion
@@ -311,9 +315,85 @@ md(
 )
 
 # %% [markdown]
+# ### 4.1 Validación visual de los polígonos
+#
+# Las reglas DQ de `etl.ageb` revisan cada polígono por separado (clave y geometría válida).
+# Aquí se revisa la capa completa: que los polígonos no se traslapen, que no tengan huecos ni
+# varias partes, cómo se distribuye su área y cómo se ven contra los puntos de la DENUE.
+
+# %%
+metrico = marco.to_crs("EPSG:32614")
+area_km2 = metrico.area / 1e6
+partes = metrico.geometry.apply(lambda g: len(getattr(g, "geoms", [g])))
+huecos = metrico.geometry.apply(lambda g: sum(len(p.interiors) for p in getattr(g, "geoms", [g])))
+traslape_m2 = max(0.0, metrico.area.sum() - metrico.union_all().area)
+topologia = pd.Series(
+    {
+        "polígonos": len(metrico),
+        "polígonos con varias partes": int(partes.gt(1).sum()),
+        "polígonos con huecos": int(huecos.gt(0).sum()),
+        "área traslapada entre polígonos (m²)": round(traslape_m2, 1),
+        "área mínima (km²)": round(area_km2.min(), 4),
+        "área mediana (km²)": round(area_km2.median(), 3),
+        "área máxima (km²)": round(area_km2.max(), 2),
+        "coeficiente de variación del área": round(area_km2.std() / area_km2.mean(), 2),
+    },
+    name="valor",
+).rename_axis("prueba")
+guardar_tabla(topologia.to_frame(), "04_topologia_marco")
+topologia.to_frame()
+
+# %%
+# Acercamiento: la AGEB que recibe más puntos de otras AGEBs, con 700 m alrededor.
+foco = en_otra["agebkey_right"].value_counts().index[0]
+centro = metrico.loc[marco["agebkey"].eq(foco)].centroid.iloc[0]
+xmin, ymin, xmax, ymax = (
+    gpd.GeoSeries([centro.buffer(700)], crs="EPSG:32614").to_crs("EPSG:4326").total_bounds
+)
+alcaldias_contorno = marco.assign(cve_mun=marco["agebkey"].str[2:5]).dissolve("cve_mun").boundary
+
+fig, ax = plt.subplots(1, 3, figsize=(16, 6), gridspec_kw={"width_ratios": [1, 1, 0.9]})
+marco.plot(ax=ax[0], facecolor=COLORES["gris_claro"], edgecolor="white", linewidth=0.15)
+alcaldias_contorno.plot(ax=ax[0], color=COLORES["tinta"], linewidth=0.5)
+ax[0].add_patch(
+    plt.Rectangle((xmin, ymin), xmax - xmin, ymax - ymin, fill=False, color=COLORES["acento"])
+)
+ax[0].set_title(f"{len(marco):,} AGEBs urbanas y alcaldías")
+ax[0].set_axis_off()
+
+marco.cx[xmin:xmax, ymin:ymax].boundary.plot(ax=ax[1], color=COLORES["gris"], linewidth=0.8)
+cerca = puntos.cx[xmin:xmax, ymin:ymax]
+ax[1].scatter(cerca.geometry.x, cerca.geometry.y, s=2, color=COLORES["secundario"], alpha=0.5)
+otros = en_otra.cx[xmin:xmax, ymin:ymax]
+ax[1].scatter(otros.geometry.x, otros.geometry.y, s=25, color=COLORES["terciario"], zorder=3)
+ax[1].set_xlim(xmin, xmax)
+ax[1].set_ylim(ymin, ymax)
+ax[1].set_title(f"Acercamiento: {len(cerca):,} establecimientos, {len(otros)} en otra AGEB")
+ax[1].set_axis_off()
+
+limites = np.logspace(np.log10(area_km2.min()), np.log10(area_km2.max()), 40)
+ax[2].hist(area_km2, bins=limites, color=COLORES["secundario"])
+ax[2].set_xscale("log")
+ax[2].set_title("Área de las AGEBs (km², escala logarítmica)")
+ax[2].set_ylabel("AGEBs")
+plt.tight_layout()
+guardar_figura(fig, "04_poligonos_ageb")
+plt.show()
+
+md(
+    f"Los {len(marco):,} polígonos son simples (sin varias partes ni huecos) y no se traslapan: "
+    f"la suma de sus áreas es igual al área de su unión. El área va de "
+    f"{area_km2.min():.3f} a {area_km2.max():.1f} km² (**{area_km2.max() / area_km2.min():,.0f} "
+    f"veces**) con una mediana de {area_km2.median():.2f} km². En el acercamiento, los puntos "
+    "en otra AGEB (naranja) quedan justo sobre los límites entre AGEBs."
+)
+
+# %% [markdown]
 # **Conclusión 4.** Clave y coordenadas del DENUE son consistentes: casi todos los pocos
-# puntos en otra AGEB están en el borde con su propia AGEB. Como el conteo por AGEB usa `agebkey` y no las
-# coordenadas, esos casos no cambian la variable respuesta.
+# puntos en otra AGEB están en el borde con su propia AGEB. Como el conteo por AGEB usa
+# `agebkey` y no las coordenadas, esos casos no cambian la variable respuesta. La capa del
+# marco es topológicamente limpia, pero las AGEBs tienen tamaños muy distintos: el conteo de
+# salones depende en parte del área, y eso motiva la propuesta de H3 (sección 7).
 #
 # ## 5. Cruce entre fuentes: qué tiene pareja
 #
@@ -484,7 +564,176 @@ md(
 # ninguna en Benito Juárez. Son parte del fenómeno que hay que modelar, no un defecto de los
 # datos. Las AGEBs sin población son pocas y deben tratarse aparte (exposición cero).
 #
-# ## 7. Conclusiones e implicaciones para el modelo
+# ## 7. Propuesta: H3 como malla complementaria
+#
+# [H3](https://h3geo.org) divide el mapa en hexágonos de área casi igual, en niveles de
+# resolución (la 8 tiene celdas de ~0.74 km²; la 9, de ~0.1 km²). La pregunta es si conviene
+# sumarla al proyecto y para qué. Se prueba con los salones del universo, sin cambiar nada del
+# pipeline: `h3` está instalada solo como dependencia de desarrollo (`uv add --dev h3`).
+#
+# Se comparan tres cosas: (1) la AGEB contra celdas H3 como unidad de conteo, (2) cuánto
+# habría que repartir el Censo si la unidad fuera H3 y (3) bloques H3 contra alcaldías como
+# grupos para la validación cruzada espacial.
+
+# %%
+RESOLUCIONES_H3 = (8, 9)
+salones_pts = denue_ref[
+    denue_ref["codigo_act"].eq(SCIAN_SALONES) & denue_ref["agebkey"].isin(universo["agebkey"])
+].dropna(subset=["latitud", "longitud"])
+
+
+def celdas_del_universo(resolucion: int) -> list[str]:
+    """Celdas H3 cuyo centro cae dentro de alguna AGEB del universo."""
+    celdas = set()
+    for geometria in universo.geometry:
+        celdas |= set(h3.geo_to_cells(geometria.__geo_interface__, resolucion))
+    return sorted(celdas)
+
+
+def hexagonos(celdas: list[str]) -> gpd.GeoDataFrame:
+    """Polígonos de las celdas H3 en EPSG:4326."""
+    poligonos = [Polygon([(lon, lat) for lat, lon in h3.cell_to_boundary(c)]) for c in celdas]
+    return gpd.GeoDataFrame({"h3": celdas}, geometry=poligonos, crs="EPSG:4326")
+
+
+area_ageb = universo.to_crs("EPSG:32614").area / 1e6
+n = universo["n_salones"]
+filas = [
+    {
+        "unidad": "AGEB",
+        "unidades": len(universo),
+        "area_media_km2": area_ageb.mean(),
+        "cv_area": area_ageb.std() / area_ageb.mean(),
+        "salones_por_unidad": n.mean(),
+        "varianza_entre_media": n.var() / n.mean(),
+        "pct_ceros": 100 * n.eq(0).mean(),
+        "pct_salones_cubiertos": 100.0,
+        "agebs_por_unidad_mediana": 1,
+    }
+]
+malla = {}
+for res in RESOLUCIONES_H3:
+    celdas = celdas_del_universo(res)
+    celda_salon = [
+        h3.latlng_to_cell(lat, lon, res)
+        for lat, lon in zip(salones_pts["latitud"], salones_pts["longitud"], strict=True)
+    ]
+    conteo = pd.Series(celda_salon).value_counts().reindex(celdas, fill_value=0)
+    hx = hexagonos(celdas).assign(n_salones=conteo.to_numpy())
+    area_hx = hx.to_crs("EPSG:32614").area / 1e6
+    agebs_por_celda = (
+        gpd.sjoin(hx, universo[["agebkey", "geometry"]], predicate="intersects")
+        .groupby("h3")["agebkey"]
+        .nunique()
+    )
+    malla[res] = hx
+    filas.append(
+        {
+            "unidad": f"H3 resolución {res}",
+            "unidades": len(hx),
+            "area_media_km2": area_hx.mean(),
+            "cv_area": area_hx.std() / area_hx.mean(),
+            "salones_por_unidad": conteo.mean(),
+            "varianza_entre_media": conteo.var() / conteo.mean(),
+            "pct_ceros": 100 * conteo.eq(0).mean(),
+            "pct_salones_cubiertos": 100 * conteo.sum() / len(salones_pts),
+            "agebs_por_unidad_mediana": agebs_por_celda.median(),
+        }
+    )
+comparacion = pd.DataFrame(filas).set_index("unidad")
+guardar_tabla(comparacion, "04_h3_comparacion_unidades")
+con_miles(comparacion, decimales=2)
+
+# %%
+centroides = universo.to_crs("EPSG:32614").centroid.to_crs("EPSG:4326")
+agrupaciones = {"Alcaldía (cve_mun)": universo["cve_mun"]}
+for res in (5, 6):
+    agrupaciones[f"Bloque H3 resolución {res}"] = pd.Series(
+        [h3.latlng_to_cell(p.y, p.x, res) for p in centroides], index=universo.index
+    )
+bloques = pd.DataFrame(
+    [
+        {
+            "agrupacion": nombre,
+            "grupos": grupo.nunique(),
+            "agebs_min": grupo.value_counts().min(),
+            "agebs_mediana": grupo.value_counts().median(),
+            "agebs_max": grupo.value_counts().max(),
+        }
+        for nombre, grupo in agrupaciones.items()
+    ]
+).set_index("agrupacion")
+guardar_tabla(bloques, "04_h3_bloques_validacion")
+display(bloques)
+
+# %%
+universo["salones_km2"] = universo["n_salones"] / area_ageb
+bloque6 = agrupaciones["Bloque H3 resolución 6"]
+hx6 = hexagonos(sorted(bloque6.unique()))
+fig, ax = plt.subplots(1, 3, figsize=(17, 6.5))
+tope = universo["salones_km2"].quantile(0.95)
+escala = {"legend": True, "legend_kwds": {"shrink": 0.6, "orientation": "horizontal"}}
+universo.plot(ax=ax[0], column="salones_km2", cmap="RdPu", vmin=0, vmax=tope, linewidth=0, **escala)
+ax[0].set_title("AGEB: salones por km²")
+r8 = malla[8]
+r8.plot(
+    ax=ax[1], column="n_salones", cmap="RdPu", vmin=0, vmax=r8["n_salones"].quantile(0.95), **escala
+)
+ax[1].set_title("H3 res 8: salones por celda")
+universo.plot(ax=ax[2], facecolor=COLORES["gris_claro"], edgecolor="white", linewidth=0.1)
+hx6.boundary.plot(ax=ax[2], color=COLORES["acento"], linewidth=0.8)
+alcaldias_contorno.plot(ax=ax[2], color=COLORES["tinta"], linewidth=0.5)
+ax[2].set_title(f"{len(hx6)} bloques H3 res 6 y 16 alcaldías")
+for a in ax:
+    a.set_axis_off()
+plt.tight_layout()
+guardar_figura(fig, "04_h3_comparacion")
+plt.show()
+
+r8_fila, r9_fila = comparacion.loc["H3 resolución 8"], comparacion.loc["H3 resolución 9"]
+md(
+    f"Las celdas H3 tienen área casi constante (CV de {r8_fila['cv_area']:.3f} contra "
+    f"{comparacion.loc['AGEB', 'cv_area']:.2f} de las AGEBs). Pero cada celda de resolución 8 "
+    f"toca una mediana de **{r8_fila['agebs_por_unidad_mediana']:.0f} AGEBs** y cada una de "
+    f"resolución 9, **{r9_fila['agebs_por_unidad_mediana']:.0f}**: para usar H3 como unidad "
+    "habría que repartir el Censo entre celdas en casi todos los casos. La resolución 9 deja "
+    f"{r9_fila['pct_ceros']:.0f} % de celdas sin salones. Los bloques de resolución 6 dan "
+    f"{int(bloques.iloc[2]['grupos'])} grupos para la validación cruzada, contra "
+    f"{int(bloques.iloc[0]['grupos'])} alcaldías; algunos bloques de la orilla tienen muy "
+    f"pocas AGEBs (mínimo {int(bloques.iloc[2]['agebs_min'])}). En los mapas, la escala de "
+    "color se corta en el percentil 95; en el tercero, los bloques H3 van en rojo y las "
+    "alcaldías en negro."
+)
+
+# %% [markdown]
+# **Propuesta.**
+#
+# 1. **La AGEB sigue siendo la unidad del modelo.** Es la unidad en la que el INEGI publica la
+#    demanda (Censo); pasar a H3 obliga a repartir la población entre celdas y mete error justo
+#    en las variables explicativas.
+# 2. **H3 se suma donde aporta:**
+#    - *Validación cruzada espacial:* bloques de resolución 6 como alternativa a las alcaldías
+#      (más grupos y de tamaño más parejo). Los bloques con muy pocas AGEBs se fusionan con un
+#      vecino antes de usarlos.
+#    - *Variables de competencia* (`features`): salones en el anillo de celdas de resolución 9
+#      (`h3.grid_disk`) alrededor de cada AGEB, una medida que no depende de la forma ni del
+#      tamaño de la AGEB.
+#    - *Mapas y robustez:* presentar el mapa de oportunidad también en resolución 8 y comprobar
+#      que las zonas de oportunidad no cambian por cómo se trazaron las AGEBs.
+# 3. **Cómo se valida antes de adoptarla:**
+#    - Mientras solo la use este EDA, `h3` se queda como dependencia de desarrollo.
+#    - Pasa a dependencia del paquete cuando un módulo de `src/` la use, con pruebas.
+#    - Bloques H3: se adoptan si, con la misma línea base, la métrica por pliegue varía menos
+#      que con alcaldías; ambas se reportan en `reports/`.
+#    - Variables de competencia: se adoptan si mejoran la devianza fuera de muestra frente al
+#      modelo sin ellas.
+#
+# **Conclusión 7.** H3 no reemplaza a la AGEB, pero resuelve dos problemas que la AGEB sí
+# tiene: tamaños muy distintos (para medir competencia y presentar mapas) y pocos grupos
+# desiguales para validar (las 16 alcaldías). Vale la pena sumarla, de forma gradual y con los
+# criterios de arriba.
+#
+# ## 8. Conclusiones e implicaciones para el modelo
 #
 # 1. **Trazabilidad.** Cada fuente tiene URL, fecha y hash registrados; el pipeline completo se
 #    reproduce con cinco comandos y cada paso deja cifras control en `reports/tablas/`.
@@ -498,3 +747,5 @@ md(
 #    ceros reales; `pobtot` sirve como exposición; las AGEBs `sin_poblacion` y
 #    `con_suprimidos` necesitan una decisión explícita (excluir, imputar o modelar aparte);
 #    `cve_mun` permite la validación cruzada por alcaldía.
+# 6. **H3.** Se propone como complemento (bloques de validación, competencia y mapas), no como
+#    unidad del modelo; su adopción se valida con los criterios de la sección 7.
