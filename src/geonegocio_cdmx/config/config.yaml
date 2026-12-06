@@ -60,3 +60,4 @@ marco:
   version: "2020"
   url: "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/09_ciudaddemexico.zip"
   capa: "09a"  # AGEB urbanas; 09ar son las rurales y 09m las manzanas
+  capa_entidad: "09ent"  # límite estatal de la CDMX (para medir el efecto de borde)

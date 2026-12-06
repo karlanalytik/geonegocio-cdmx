@@ -1,12 +1,15 @@
 """ETL del Marco Geoestadístico (INEGI): polígonos de las AGEB urbanas de la CDMX.
 
 Descarga el marco de la entidad 09 (versión ``marco.version`` de config.yaml), extrae solo la
-capa de AGEB urbanas (``marco.capa``, ``09a``) a ``<paths.raw>/marco/<version>/`` con el mismo
-manifiesto que la DENUE y el Censo (URL, fecha, sha256) y escribe:
+capa de AGEB urbanas (``marco.capa``, ``09a``) y la del límite estatal (``marco.capa_entidad``,
+``09ent``) a ``<paths.raw>/marco/<version>/`` con el mismo manifiesto que la DENUE y el Censo
+(URL, fecha, sha256) y escribe:
 
 - ``<paths.processed>/marco_ageb_<version>.parquet``: GeoParquet en WGS84 (``EPSG:4326``) con
   ``agebkey`` (la clave de 13 caracteres de ``etl.denue`` y ``etl.censo``), ``area_km2`` y la
   geometría.
+- ``<paths.processed>/marco_entidad_<version>.parquet``: el polígono de la CDMX en
+  ``EPSG:4326``, para medir la distancia de cada AGEB al límite estatal.
 - ``<paths.reports>/tablas/cifras_control_marco_ageb.csv``: área total y el cruce con el Censo
   y con la edición de referencia de la DENUE, incluida la verificación de que el punto de cada
   establecimiento cae dentro de la AGEB que indica su clave.
@@ -82,17 +85,17 @@ def descargar_marco(
     destino: Path,
     url: str,
     version: str,
-    capa: str,
+    capas: list[str],
     force: bool = False,
     keep_zip: bool = False,
 ) -> list[dict]:
-    """Descarga el marco de la entidad y extrae la capa en ``destino/<version>/``.
+    """Descarga el marco de la entidad y extrae las capas pedidas en ``destino/<version>/``.
 
     Args:
         destino: Carpeta de salida (``<paths.raw>/marco``).
         url: URL del zip del INEGI (``marco.url`` en config.yaml).
         version: Versión del marco; nombra la subcarpeta y la entrada del manifiesto.
-        capa: Nombre de la capa a extraer (``"09a"``: AGEB urbanas de la CDMX).
+        capas: Capas a extraer (``"09a"``: AGEB urbanas; ``"09ent"``: límite estatal).
         force: Si es ``True``, vuelve a descargar aunque ya esté registrado.
         keep_zip: Si es ``True``, conserva el zip original.
 
@@ -110,7 +113,7 @@ def descargar_marco(
     zip_path = out_dir / Path(url).name
     logger.info("Descargando %s", url)
     sha = _download(url, zip_path)
-    archivos = _extraer_capa(zip_path, out_dir, capa)
+    archivos = [a for capa in capas for a in _extraer_capa(zip_path, out_dir, capa)]
     if not keep_zip:
         zip_path.unlink()
     manifest = [e for e in manifest if e["edicion"] != version]
@@ -144,6 +147,28 @@ def leer_marco(ruta_shp: Path) -> gpd.GeoDataFrame:
         return gdf  # validar() lo rechaza: no se puede reproyectar sin CRS
     gdf["area_km2"] = gdf.to_crs(CRS_METRICO).area / 1e6
     return gdf.to_crs(CRS_GUARDADO)[["agebkey", "area_km2", "geometry"]]
+
+
+def leer_limite_estatal(entidad: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Valida la capa del límite estatal y la reproyecta a WGS84.
+
+    Args:
+        entidad: Capa ``09ent`` del marco, tal como la lee ``geopandas.read_file``.
+
+    Returns:
+        ``cve_ent`` y el polígono de la entidad en ``CRS_GUARDADO``.
+
+    Raises:
+        ValueError: Si la capa no tiene CRS, no trae un solo polígono o es inválido.
+    """
+    if entidad.crs is None:
+        raise ValueError("La capa del límite estatal no declara su CRS")
+    if len(entidad) != 1:
+        raise ValueError(f"La capa del límite estatal debe traer un solo polígono: {len(entidad)}")
+    if not entidad.is_valid.all():
+        raise ValueError("El polígono del límite estatal no es válido")
+    limite = entidad.rename(columns={"CVE_ENT": "cve_ent"})[["cve_ent", "geometry"]]
+    return limite.to_crs(CRS_GUARDADO).reset_index(drop=True)
 
 
 def validar(gdf: gpd.GeoDataFrame, clave_entidad: str) -> None:
@@ -241,7 +266,7 @@ def procesar_marco(cfg: dict) -> dict[str, int | float]:
         Las cifras control (área total y cruce con el Censo y la DENUE).
 
     Raises:
-        FileNotFoundError: Si falta la capa, el parquet del Censo o la edición de la DENUE.
+        FileNotFoundError: Si falta una capa, el parquet del Censo o la edición de la DENUE.
         ValueError: Si la capa no pasa las reglas DQ.
     """
     version, capa = cfg["marco"]["version"], cfg["marco"]["capa"]
@@ -251,6 +276,18 @@ def procesar_marco(cfg: dict) -> dict[str, int | float]:
         raise FileNotFoundError(f"No existe la capa {ruta_shp}; corre etl.ageb")
     gdf = leer_marco(ruta_shp)
     validar(gdf, cfg["denue"]["clave_entidad_cdmx"])
+
+    ruta_entidad = ruta_shp.with_name(f"{cfg['marco']['capa_entidad']}.shp")
+    if not ruta_entidad.exists():
+        logger.error("No existe la capa del límite estatal %s", ruta_entidad)
+        raise FileNotFoundError(
+            f"No existe {ruta_entidad}; corre etl.ageb --force para extraer el límite estatal"
+        )
+    limite = leer_limite_estatal(gpd.read_file(ruta_entidad))
+    ruta_limite = cfg["paths"]["processed"] / f"marco_entidad_{version}.parquet"
+    ruta_limite.parent.mkdir(parents=True, exist_ok=True)
+    limite.to_parquet(ruta_limite, index=False)
+    logger.info("Límite estatal en %s", ruta_limite)
 
     ruta_salida = cfg["paths"]["processed"] / f"marco_ageb_{version}.parquet"
     ruta_salida.parent.mkdir(parents=True, exist_ok=True)
@@ -297,7 +334,7 @@ def main(argv: list[str] | None = None) -> None:
         cfg["paths"]["raw"] / SUBCARPETA_RAW,
         marco["url"],
         marco["version"],
-        marco["capa"],
+        [marco["capa"], marco["capa_entidad"]],
         force=args.force,
         keep_zip=args.keep_zip,
     )

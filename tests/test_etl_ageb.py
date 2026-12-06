@@ -117,6 +117,15 @@ def test_cruzar_mide_pareja_entre_fuentes_y_punto_en_poligono(tmp_path):
     }
 
 
+def _entidad() -> gpd.GeoDataFrame:
+    """Polígono estatal sintético que contiene a las AGEBs de prueba."""
+    return gpd.GeoDataFrame(
+        {"CVEGEO": ["09"], "CVE_ENT": ["09"], "NOMGEO": ["Ciudad de México"]},
+        geometry=[box(X0 - 5_000, Y0 - 5_000, X0 + 7_000, Y0 + 6_000)],
+        crs=CRS_INEGI,
+    )
+
+
 def _zip_marco(ruta, carpeta_shp):
     with zipfile.ZipFile(ruta, "w") as zf:
         for archivo in carpeta_shp.iterdir():
@@ -125,8 +134,9 @@ def _zip_marco(ruta, carpeta_shp):
         zf.writestr("catalogos/municipios.csv", "a\n")
 
 
-def test_descargar_marco_extrae_solo_la_capa_y_es_idempotente(tmp_path, monkeypatch):
+def test_descargar_marco_extrae_solo_las_capas_pedidas_y_es_idempotente(tmp_path, monkeypatch):
     shp = _shp(tmp_path / "origen", _capa(CLAVES))
+    _shp(tmp_path / "origen", _entidad(), nombre="09ent")
     llamadas = []
 
     def fake_download(url, dest):
@@ -137,8 +147,9 @@ def test_descargar_marco_extrae_solo_la_capa_y_es_idempotente(tmp_path, monkeypa
     monkeypatch.setattr(ageb, "_download", fake_download)
     destino = tmp_path / "raw" / "marco"
 
-    ageb.descargar_marco(destino, "https://x/09_ciudaddemexico.zip", version="2020", capa="09a")
-    ageb.descargar_marco(destino, "https://x/09_ciudaddemexico.zip", version="2020", capa="09a")
+    url = "https://x/09_ciudaddemexico.zip"
+    ageb.descargar_marco(destino, url, version="2020", capas=["09a", "09ent"])
+    ageb.descargar_marco(destino, url, version="2020", capas=["09a", "09ent"])
 
     assert len(llamadas) == 1
     extraidos = sorted(p.name for p in (destino / "2020").iterdir())
@@ -152,9 +163,10 @@ def test_procesar_marco_escribe_geoparquet_y_cifras(tmp_path):
         "paths": {n: tmp_path / n for n in ("raw", "interim", "processed", "reports")},
         "denue": {"edicion_referencia": "2026-05", "clave_entidad_cdmx": "09"},
         "censo": {"anio": "2020"},
-        "marco": {"version": "2020", "capa": "09a"},
+        "marco": {"version": "2020", "capa": "09a", "capa_entidad": "09ent"},
     }
     _shp(tmp_path / "raw" / "marco" / "2020", _capa(CLAVES))
+    _shp(tmp_path / "raw" / "marco" / "2020", _entidad(), nombre="09ent")
     gdf = ageb.leer_marco(tmp_path / "raw" / "marco" / "2020" / "09a.shp")
     cfg["paths"]["interim"].mkdir()
     cfg["paths"]["processed"].mkdir()
@@ -170,13 +182,24 @@ def test_procesar_marco_escribe_geoparquet_y_cifras(tmp_path):
     tabla = pd.read_csv(tmp_path / "reports" / "tablas" / "cifras_control_marco_ageb.csv")
     assert tabla.loc[0, "agebs_marco"] == 2 and tabla.loc[0, "punto_en_su_ageb"] == 1
     assert cifras["area_km2"] == pytest.approx(2.0, rel=0.01)
+    limite = gpd.read_parquet(cfg["paths"]["processed"] / "marco_entidad_2020.parquet")
+    assert limite.crs.to_epsg() == 4326 and len(limite) == 1
+    assert list(limite.columns) == ["cve_ent", "geometry"]
 
 
 def test_procesar_marco_falla_si_no_esta_la_capa(tmp_path):
     cfg = {
         "paths": {n: tmp_path / n for n in ("raw", "interim", "processed", "reports")},
-        "marco": {"version": "2020", "capa": "09a"},
+        "marco": {"version": "2020", "capa": "09a", "capa_entidad": "09ent"},
     }
 
     with pytest.raises(FileNotFoundError, match="09a"):
         ageb.procesar_marco(cfg)
+
+
+def test_leer_limite_estatal_reproyecta_y_valida():
+    limite = ageb.leer_limite_estatal(_entidad())
+
+    assert limite.crs.to_epsg() == 4326 and limite["cve_ent"].tolist() == ["09"]
+    with pytest.raises(ValueError, match="un solo polígono"):
+        ageb.leer_limite_estatal(pd.concat([_entidad(), _entidad()]))
