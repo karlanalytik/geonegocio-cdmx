@@ -25,7 +25,10 @@ en el DENUE 05/2026. Brecha = esperados − observados.
   commit si se pasa.
 - Las figuras se generan con un **script reproducible** (no a mano):
   `uv run python -m geonegocio_cdmx.utils.figuras_presentacion`, que las escribe en
-  `docs/presentacion/assets/` desde las tablas de `reports/`.
+  `docs/presentacion/assets/` desde las tablas de `reports/` y la tabla por AGEB. Incluye dos
+  **mapas estáticos de los salones** que deben aparecer en la presentación:
+  `mapa_h3_salones.png` (salones por hexágono H3 de resolución 8) y `mapa_tasa_ageb.png`
+  (salones por cada 10 mil habitantes por AGEB, con las AGEB habitadas sin salones resaltadas).
 - Cada diapositiva es un `<section class="slide">` con **lienzo fijo de 1920×1080 (16:9)**,
   escalado completo a la ventana con `transform: scale()`. Se ve **una sola página a la vez**,
   como en PowerPoint.
@@ -96,6 +99,9 @@ parte superior queda limpia: solo el título.
   muy claro.
 - **Figuras a la medida.** Se generan con el tamaño del espacio que ocupan, para que su texto
   quede en 24 px o más al proyectar.
+- **Mapas.** Escala secuencial de verdes del ITAM; el acento dorado solo para las AGEB habitadas
+  sin salones; gris claro para "sin dato". Leyenda directa y legible, sin norte ni escala
+  decorativos. El futuro mapa de brecha usa el mismo estilo.
 
 ### 4.1 Portada ejecutiva
 - Fondo verde ITAM a sangre completa, con mucho aire y sin imágenes decorativas.
@@ -118,7 +124,7 @@ que no se exponen. Las 7 secciones del indicador son las del **contenido sugerid
 | 1 | — | Portada ejecutiva (ver §4.1) | — |
 | 2 | — | Resumen ejecutivo (SCR + recomendación) | 3.7 |
 | 3 | — | Agenda (las 7 secciones) | — |
-| 4 | 1 Contexto | Abrir un salón hoy se decide por intuición; los datos públicos permiten priorizar zonas | 3.1 contexto y relevancia |
+| 4 | 1 Contexto | Abrir un salón hoy se decide por intuición; los datos públicos permiten priorizar zonas. Evidencia: **mapa H3 de salones** y 3 cifras | 3.1 contexto y relevancia |
 | 5 | 2 Objetivos | Objetivo general, objetivos específicos y pregunta; definición de brecha; por qué ML | 3.1 |
 | 6 | 3 Datos y metodología | Tres fuentes del INEGI unidas por la clave AGEB cubren 99.8 % de los salones | 3.2 fuentes y variables |
 | 7 | 3 | El DENUE se actualiza por lotes: sus altas no miden aperturas (y qué hicimos al respecto) | 3.2 calidad, inconsistencias |
@@ -128,11 +134,12 @@ que no se exponen. Las 7 secciones del indicador son las del **contenido sugerid
 | 11 | 4 Modelos | Línea base → binomial negativa → dos partes → árboles: por qué cada uno e hiperparámetros | 3.4 |
 | 12 | 5 Evaluación | Las AGEB vecinas se parecen: validación por bloques espaciales y brecha fuera de muestra | 3.5 partición, validación, leakage |
 | 13 | 5 | Comparación de modelos con la métrica elegida; generalización por bloque y por alcaldía | 3.5 |
-| 14 | 6 Hallazgos | Mapa y ranking de AGEB con mayor brecha, con intervalo | 3.6 |
-| 15 | 6 | Qué variables explican la oferta y dónde falla el modelo (equidad) | 3.6 |
-| 16 | 6 | Limitaciones: qué *no* dice la brecha | 3.6 / 6 |
-| 17 | 7 Conclusiones | Recomendaciones de negocio respaldadas por la evidencia + extensiones | 3.7 |
-| 18 | — | Cierre / preguntas | — |
+| 14 | 6 Hallazgos | Antes del modelo, la oferta por habitante ya varía mucho: cuántas AGEB habitadas no tienen salones. Evidencia: **mapa de tasa por AGEB** | 3.6 |
+| 15 | 6 | Mapa y ranking de AGEB con mayor brecha, con intervalo | 3.6 |
+| 16 | 6 | Qué variables explican la oferta y dónde falla el modelo (equidad) | 3.6 |
+| 17 | 6 | Limitaciones: qué *no* dice la brecha | 3.6 / 6 |
+| 18 | 7 Conclusiones | Recomendaciones de negocio respaldadas por la evidencia + extensiones | 3.7 |
+| 19 | — | Cierre / preguntas | — |
 | A1… | Apéndice | Respaldo para preguntas: cifras control del ETL, `id` vs CLEE, tratamiento de ceros, detalle de la validación, H2 reformulada, calidad geoespacial | defensa |
 | R1… | Anexos | Referencias de todo lo que cita la presentación (ver §5.1) | evidencia |
 

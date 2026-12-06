@@ -119,6 +119,9 @@
   ul.vinetas li { margin-bottom: 22px; }
   ul.vinetas li::marker { color: var(--verde); }
   .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px; height: 100%; align-content: center; }
+  .cifras-col { display: grid; grid-template-rows: repeat(3, auto); gap: 40px; align-content: center; height: 100%; }
+  .cifras-col .cifra { font-size: 76px; }
+  .cifras-col .cifra-texto { margin-top: 10px; }
   .cifra { font-size: 92px; font-weight: 600; color: var(--verde); line-height: 1; }
   .cifra-texto { margin-top: 18px; font-size: 28px; color: var(--texto); }
   .cifra-detalle { margin-top: 10px; font-size: 24px; color: var(--gris-oscuro); }
@@ -300,17 +303,20 @@
 <!-- =============================== 4. Contexto =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="1">
   <h1 class="titulo">La CDMX tiene 23,535 salones, 97 % micronegocios: decidir dónde abrir uno requiere datos</h1>
-  <p class="subtitulo">Salones de belleza (SCIAN 812110), DENUE 05/2026</p>
+  <p class="subtitulo">Salones de belleza (SCIAN 812110) por hexágono de ~0.74 km², DENUE 05/2026</p>
   <div class="cuerpo">
-    <div class="cifras">
-      <div><div class="cifra">23,535</div><div class="cifra-texto">salones de belleza en la CDMX</div><div class="cifra-detalle">segundo giro en volumen después de abarrotes</div></div>
-      <div><div class="cifra">97 %</div><div class="cifra-texto">son micronegocios de 0 a 5 personas</div><div class="cifra-detalle">sin cadenas que decidan la ubicación</div></div>
-      <div><div class="cifra">1 : 389</div><div class="cifra-texto">un salón por cada 389 habitantes</div><div class="cifra-detalle">de 19 a 32 por cada 10 mil, según la alcaldía</div></div>
+    <div class="dos-col" style="grid-template-columns: 1.15fr 1fr;">
+      <div class="figura"><img src="assets/mapa_h3_salones.png" alt="Salones por hexágono H3 en la CDMX"></div>
+      <div class="cifras-col">
+        <div><div class="cifra">23,535</div><div class="cifra-texto">salones, segundo giro en volumen después de abarrotes</div></div>
+        <div><div class="cifra">97 %</div><div class="cifra-texto">son micronegocios de 0 a 5 personas, sin cadenas</div></div>
+        <div><div class="cifra">1 : 389</div><div class="cifra-texto">un salón por cada 389 habitantes; de 19 a 32 por cada 10 mil, según la alcaldía</div></div>
+      </div>
     </div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/02_finalistas.csv; eda/04_salones_por_alcaldia_poblacion.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/02_finalistas.csv; eda/04_salones_por_alcaldia_poblacion.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Karla Soto" data-tiempo="0:45" data-rubrica="3.1 contexto y relevancia">
-    <p>Es un mercado grande y atomizado: miles de micronegocios que deciden su ubicación sin información de demanda.</p>
+    <p>Es un mercado grande y atomizado: miles de micronegocios que deciden su ubicación sin información de demanda. El mapa muestra dónde están: se concentran en el centro y el oriente.</p>
     <p>La oferta por habitante cambia casi al doble entre alcaldías: hay espacio para priorizar zonas con datos.</p>
     <p><b>Pregunta probable:</b> ¿quién usaría esto? <b>Respuesta:</b> emprendedores, franquicias de servicios personales y programas públicos de apoyo a micronegocios.</p>
   </aside>
@@ -546,6 +552,28 @@
 <section class="slide verde" data-tipo="separador" data-seccion="6">
   <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:05" data-rubrica="—"><p>Transición a hallazgos.</p></aside>
+</section>
+
+<!-- =============================== 14a. Mapa de tasa =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="6">
+  <h1 class="titulo">Antes del modelo, la oferta por habitante ya varía mucho: 221 AGEB habitadas no tienen salones</h1>
+  <p class="subtitulo">Salones por cada 10 mil habitantes por AGEB (AGEB con 100 habitantes o más), DENUE 05/2026 y Censo 2020</p>
+  <div class="cuerpo">
+    <div class="dos-col" style="grid-template-columns: 1.3fr 1fr;">
+      <div class="figura"><img src="assets/mapa_tasa_ageb.png" alt="Salones por cada 10 mil habitantes por AGEB"></div>
+      <ul class="vinetas">
+        <li>La ciudad tiene <span class="dato">25.7 salones por cada 10 mil habitantes</span>.</li>
+        <li>En dorado, <span class="dato">221 AGEB</span> con 100 habitantes o más y ningún salón.</li>
+        <li>La tasa no separa demanda de oferta: el modelo estima cuántos salones debería tener cada AGEB (página siguiente).</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv; eda/04_poblacion_por_tamano.csv; eda/04_salones_por_alcaldia_poblacion.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.6 hallazgos (descriptivo)">
+    <p>Primer hallazgo, sin modelo: la oferta por habitante cambia mucho entre AGEB vecinas, y hay zonas habitadas sin ningún salón.</p>
+    <p>Las 221 AGEB doradas son las 262 sin salones menos las 12 sin población y las 29 con menos de 100 habitantes.</p>
+    <p><b>Pregunta probable:</b> ¿entonces las doradas son las oportunidades? <b>Respuesta:</b> no todavía: muchas son zonas casi sin comercio; el modelo dice cuáles tienen demanda para tener salones.</p>
+  </aside>
 </section>
 
 <!-- =============================== 14. Ranking =============================== -->
