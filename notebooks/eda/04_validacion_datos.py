@@ -50,7 +50,8 @@
 # 1. Inventario de descargas
 # 2. DENUE: cifras control por edición
 # 3. Censo 2020: cobertura y valores suprimidos
-# 4. Marco geoestadístico: polígonos y punto en polígono (incluye la validación visual)
+# 4. Marco geoestadístico: punto en polígono, validación visual, coordenadas repetidas y
+#    efecto de borde
 # 5. Cruce entre fuentes: qué tiene pareja
 # 6. Tabla por AGEB: el universo del modelo, semejanza entre AGEBs y AGEB contra población
 # 7. Propuesta: H3 como malla complementaria
@@ -291,7 +292,9 @@ md(
 
 # %%
 marco = gpd.read_parquet(PROCESADOS / f"marco_ageb_{VERSION_MARCO}.parquet")
-denue_ref = cargar_edicion(REF, ["agebkey", "codigo_act", "latitud", "longitud"], cfg)
+denue_ref = cargar_edicion(
+    REF, ["agebkey", "codigo_act", "latitud", "longitud", "tipocencom", "nom_cencom"], cfg
+)
 urbanos = denue_ref[denue_ref["agebkey"].isin(marco["agebkey"])].dropna(
     subset=["latitud", "longitud"]
 )
@@ -390,11 +393,195 @@ md(
 )
 
 # %% [markdown]
+# ### 4.2 Coordenadas repetidas
+#
+# Varias unidades económicas pueden compartir exactamente la misma coordenada. Es legítimo en
+# mercados y plazas comerciales (varios locales en un mismo predio), pero también puede indicar
+# que el INEGI ubicó el negocio en un punto de referencia y no en su local. Importa para las
+# variables de competencia por distancia y para H3 en resolución fina: puntos repetidos se
+# tratan como si estuvieran exactamente en el mismo lugar. La columna `tipocencom` de la DENUE
+# indica si el establecimiento está en un mercado, plaza o centro comercial.
+
+# %%
+coords = denue_ref.dropna(subset=["latitud", "longitud"]).copy()
+coords["punto"] = (
+    coords["latitud"].round(6).astype(str) + "," + coords["longitud"].round(6).astype(str)
+)
+coords["en_el_punto"] = coords.groupby("punto")["punto"].transform("size")
+coords["compartido"] = coords["en_el_punto"].gt(1)
+coords["en_centro_comercial"] = coords["tipocencom"].notna()
+
+
+def resumen_coordenadas(df: pd.DataFrame) -> dict[str, float]:
+    """Cuántos registros comparten coordenada y cuántos de ellos están en centros comerciales."""
+    compartidos = df[df["compartido"]]
+    return {
+        "registros": len(df),
+        "puntos_distintos": df["punto"].nunique(),
+        "pct_en_coordenada_compartida": 100 * df["compartido"].mean(),
+        "pct_compartidos_en_centro_comercial": 100 * compartidos["en_centro_comercial"].mean(),
+        "compartidos_fuera_de_centro_comercial": int((~compartidos["en_centro_comercial"]).sum()),
+        "max_en_un_punto": int(df["en_el_punto"].max()),
+    }
+
+
+es_salon = coords["codigo_act"].eq(SCIAN_SALONES)
+# Para competencia importa si un salón comparte punto con otro salón (no con cualquier negocio).
+solo_salones = coords[es_salon].copy()
+solo_salones["en_el_punto"] = solo_salones.groupby("punto")["punto"].transform("size")
+solo_salones["compartido"] = solo_salones["en_el_punto"].gt(1)
+repetidas = pd.DataFrame(
+    {
+        "Todos los establecimientos": resumen_coordenadas(coords),
+        "Salones (con cualquier establecimiento)": resumen_coordenadas(coords[es_salon]),
+        "Salones (con otro salón)": resumen_coordenadas(solo_salones),
+    }
+).T.rename_axis("conjunto")
+guardar_tabla(repetidas, "04_coordenadas_repetidas")
+display(con_miles(repetidas, decimales=1))
+
+mas_poblados = (
+    coords.groupby("punto")
+    .agg(
+        establecimientos=("punto", "size"),
+        salones=("codigo_act", lambda x: int(x.eq(SCIAN_SALONES).sum())),
+        pct_en_centro_comercial=("en_centro_comercial", lambda x: 100 * x.mean()),
+        tipo=("tipocencom", lambda x: x.mode().iat[0] if x.notna().any() else "(sin dato)"),
+        nombre=("nom_cencom", lambda x: x.mode().iat[0] if x.notna().any() else "(sin dato)"),
+    )
+    .nlargest(10, "establecimientos")
+)
+guardar_tabla(mas_poblados, "04_coordenadas_mas_repetidas")
+con_miles(mas_poblados, decimales=1)
+
+# %%
+por_punto = coords.drop_duplicates("punto")["en_el_punto"]
+salones_coord = coords[es_salon]
+partes_salones = pd.Series(
+    {
+        "Coordenada propia": int((~salones_coord["compartido"]).sum()),
+        "Compartida, en centro comercial o mercado": int(
+            (salones_coord["compartido"] & salones_coord["en_centro_comercial"]).sum()
+        ),
+        "Compartida, fuera de centros comerciales": int(
+            (salones_coord["compartido"] & ~salones_coord["en_centro_comercial"]).sum()
+        ),
+    }
+)
+fig, ax = plt.subplots(1, 2, figsize=(14, 3.8), gridspec_kw={"width_ratios": [1, 1.1]})
+limites = np.logspace(0, np.log10(por_punto.max() + 1), 30)
+ax[0].hist(por_punto[por_punto > 1], bins=limites, color=COLORES["secundario"])
+ax[0].set_xscale("log")
+ax[0].set_yscale("log")
+ax[0].set_title("Establecimientos por coordenada compartida")
+ax[0].set_xlabel("Establecimientos en el mismo punto (escala logarítmica)")
+ax[0].set_ylabel("Puntos (escala logarítmica)")
+colores_partes = [COLORES["gris_claro"], COLORES["secundario"], COLORES["terciario"]]
+ax[1].barh(partes_salones.index[::-1], partes_salones.values[::-1], color=colores_partes[::-1])
+for i, v in enumerate(partes_salones.values[::-1]):
+    ax[1].text(v, i, f" {v:,} ({100 * v / partes_salones.sum():.1f} %)", va="center", fontsize=9)
+ax[1].set_xlim(0, partes_salones.max() * 1.3)
+ax[1].set_title(f"Salones: ¿comparten coordenada con algún negocio? (DENUE {REF})")
+ax[1].grid(axis="y", visible=False)
+plt.tight_layout()
+guardar_figura(fig, "04_coordenadas_repetidas")
+plt.show()
+
+todos = repetidas.loc["Todos los establecimientos"]
+sal = repetidas.loc["Salones (con cualquier establecimiento)"]
+entre_salones = repetidas.loc["Salones (con otro salón)"]
+md(
+    f"El **{todos['pct_en_coordenada_compartida']:.1f} %** de los establecimientos comparte "
+    f"coordenada con otro (hasta {todos['max_en_un_punto']:,.0f} en un mismo punto); de ellos, "
+    f"el {todos['pct_compartidos_en_centro_comercial']:.0f} % está en un centro comercial o "
+    f"mercado, y los diez puntos con más registros son mercados, plazas comerciales y la Central "
+    "de Abasto. De los "
+    f"salones, el {sal['pct_en_coordenada_compartida']:.1f} % comparte coordenada con algún "
+    f"negocio y **{sal['compartidos_fuera_de_centro_comercial']:,.0f}** lo hacen fuera de "
+    "centros comerciales: son candidatos a una ubicación aproximada. Para la competencia importa "
+    f"otra cifra: solo el **{entre_salones['pct_en_coordenada_compartida']:.1f} %** de los salones "
+    f"comparte punto con otro salón (hasta {entre_salones['max_en_un_punto']:.0f} en un mismo "
+    "punto)."
+)
+
+# %% [markdown]
+# ### 4.3 Efecto de borde con los estados vecinos
+#
+# La DENUE del proyecto solo cubre la CDMX, pero la competencia y la clientela de una AGEB
+# cercana al límite estatal (Estado de México y, al sur, Morelos) cruzan ese límite. Para cada
+# AGEB se mide la distancia al límite estatal y qué parte de su entorno a 1 km queda fuera de la
+# CDMX: esa parte es competencia que el proyecto no observa.
+
+# %%
+limite_estatal = gpd.read_parquet(PROCESADOS / f"marco_entidad_{VERSION_MARCO}.parquet")
+limite_metrico = limite_estatal.to_crs("EPSG:32614").geometry.iloc[0]
+RADIO_ENTORNO_M = 1_000
+entorno = metrico.geometry.buffer(RADIO_ENTORNO_M)
+borde = pd.DataFrame(
+    {
+        "agebkey": marco["agebkey"],
+        "distancia_km": metrico.geometry.distance(limite_metrico.boundary) / 1000,
+        "pct_entorno_fuera": 100 * entorno.difference(limite_metrico).area / entorno.area,
+    }
+)
+salones_por_ageb = denue_ref.loc[
+    denue_ref["codigo_act"].eq(SCIAN_SALONES), "agebkey"
+].value_counts()
+borde["n_salones"] = borde["agebkey"].map(salones_por_ageb).fillna(0).astype(int)
+bandas_km = [-0.001, 0.5, 1, 2, np.inf]
+nombres_bandas = ["0 a 0.5 km", "0.5 a 1 km", "1 a 2 km", "más de 2 km"]
+borde["banda"] = pd.cut(borde["distancia_km"], bandas_km, labels=nombres_bandas)
+por_banda = borde.groupby("banda", observed=False).agg(
+    agebs=("agebkey", "size"),
+    salones=("n_salones", "sum"),
+    pct_entorno_fuera_promedio=("pct_entorno_fuera", "mean"),
+    agebs_con_25pct_o_mas_fuera=("pct_entorno_fuera", lambda x: int(x.ge(25).sum())),
+)
+por_banda["pct_salones"] = 100 * por_banda["salones"] / por_banda["salones"].sum()
+guardar_tabla(por_banda.rename_axis("distancia_al_limite_estatal"), "04_efecto_borde")
+display(con_miles(por_banda, decimales=1))
+
+mapa_borde = marco.merge(borde[["agebkey", "pct_entorno_fuera"]], on="agebkey")
+fig, ax = plt.subplots(figsize=(8, 8.5))
+mapa_borde.plot(
+    ax=ax,
+    column="pct_entorno_fuera",
+    cmap="RdPu",
+    vmin=0,
+    vmax=50,
+    linewidth=0,
+    legend=True,
+    legend_kwds={"shrink": 0.6, "label": "% del entorno a 1 km fuera de la CDMX"},
+)
+limite_estatal.boundary.plot(ax=ax, color=COLORES["tinta"], linewidth=0.8)
+ax.set_title("Efecto de borde: entorno de cada AGEB fuera de la CDMX")
+ax.set_axis_off()
+plt.tight_layout()
+guardar_figura(fig, "04_efecto_borde")
+plt.show()
+
+cerca = borde["distancia_km"].le(1)
+md(
+    f"**{int(cerca.sum()):,} AGEBs ({100 * cerca.mean():.0f} %)** están a 1 km o menos del límite "
+    f"estatal y concentran **{int(borde.loc[cerca, 'n_salones'].sum()):,} salones** "
+    f"({100 * borde.loc[cerca, 'n_salones'].sum() / borde['n_salones'].sum():.0f} %). En "
+    f"**{int(borde['pct_entorno_fuera'].ge(25).sum())} AGEBs** al menos una cuarta parte del "
+    "entorno a 1 km queda fuera de la CDMX: ahí la competencia observada subestima la real."
+)
+
+# %% [markdown]
 # **Conclusión 4.** Clave y coordenadas del DENUE son consistentes: casi todos los pocos
 # puntos en otra AGEB están en el borde con su propia AGEB. Como el conteo por AGEB usa
 # `agebkey` y no las coordenadas, esos casos no cambian la variable respuesta. La capa del
 # marco es topológicamente limpia, pero las AGEBs tienen tamaños muy distintos: el conteo de
 # salones depende en parte del área, y eso motiva la propuesta de H3 (sección 7).
+#
+# Dos cuidados antes de construir variables de competencia: (1) los establecimientos con
+# coordenada compartida fuera de centros comerciales pueden tener una ubicación aproximada y
+# conviene marcarlos o contarlos por punto, no por distancia exacta; (2) en las AGEBs cercanas
+# al límite estatal la competencia observada está incompleta: hay que marcarlas (por ejemplo
+# con `pct_entorno_fuera`) o sumar la DENUE del Estado de México en una franja alrededor del
+# límite, y comprobar si cambia el ranking de oportunidad ahí.
 #
 # ## 5. Cruce entre fuentes: qué tiene pareja
 #
@@ -1070,7 +1257,9 @@ md(
 # 3. **Cobertura.** El universo conserva el 99.84 % de los salones y el 99.3 % de la población
 #    del Censo vive en AGEBs urbanas. Lo que queda fuera es rural y se declara como límite.
 # 4. **Consistencia espacial.** El 99.86 % de los establecimientos cae dentro de la AGEB de su
-#    clave: `agebkey` es una llave confiable para contar oferta por AGEB.
+#    clave: `agebkey` es una llave confiable para contar oferta por AGEB. Para medir
+#    competencia por distancia hay que cuidar las coordenadas compartidas y el efecto de borde
+#    con los estados vecinos (secciones 4.2 y 4.3).
 # 5. **Para el modelado.** La variable respuesta (`n_salones`) es un conteo sobredisperso con
 #    ceros reales; `log(pobtot)` entra como variable (elasticidad ≈ 0.76, no 1); las AGEBs
 #    `sin_poblacion`, las de viviendas colectivas y las

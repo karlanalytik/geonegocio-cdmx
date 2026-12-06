@@ -84,13 +84,15 @@ capa se configuran en la sección `marco` de `config.yaml`. Requiere haber corri
 uv run python -m geonegocio_cdmx.etl.ageb                  # descarga (si falta), procesa y cruza
 ```
 
-Descarga el marco, extrae solo la capa de AGEB urbanas (`09a`) en `data/raw/marco/2020/`
-(URL, fecha y hash en `data/raw/marco/manifest.json`) y escribe un GeoParquet en WGS84
-(`EPSG:4326`) con `agebkey`, `area_km2` (calculada en UTM 14N) y el polígono en
-`data/processed/marco_ageb_2020.parquet`. Si la capa no trae AGEBs o CRS, trae otra entidad,
-`agebkey` duplicadas o incompletas, o geometrías inválidas, el ETL se detiene. Las cifras
-control (área, cruce con el Censo y la DENUE, y cuántos establecimientos caen dentro de la AGEB
-que indica su clave) quedan en `reports/tablas/cifras_control_marco_ageb.csv`.
+Descarga el marco, extrae solo las capas de AGEB urbanas (`09a`) y del límite estatal (`09ent`)
+en `data/raw/marco/2020/` (URL, fecha y hash en `data/raw/marco/manifest.json`) y escribe un
+GeoParquet en WGS84 (`EPSG:4326`) con `agebkey`, `area_km2` (calculada en UTM 14N) y el
+polígono en `data/processed/marco_ageb_2020.parquet`, además del polígono de la CDMX en
+`data/processed/marco_entidad_2020.parquet` (para medir el efecto de borde). Si la capa no trae
+AGEBs o CRS, trae otra entidad, `agebkey` duplicadas o incompletas, o geometrías inválidas, el
+ETL se detiene. Las cifras control (área, cruce con el Censo y la DENUE, y cuántos
+establecimientos caen dentro de la AGEB que indica su clave) quedan en
+`reports/tablas/cifras_control_marco_ageb.csv`.
 
 ## Tabla por AGEB (universo del modelo)
 Une por `agebkey` las salidas de los tres ETL para la edición de referencia de la DENUE
@@ -117,7 +119,7 @@ quedan en `reports/tablas/cifras_control_universo_agebs.csv`.
 | Comprensión de los datos | `notebooks/eda/01_calidad_denue`: qué mide el DENUE y qué no (`id` estable, CLEE reasignada, altas por lotes del Censo Económico) | Listo |
 | Comprensión de los datos | `notebooks/eda/02_eleccion_giro`: planteamiento (brecha de oferta por AGEB) y elección del giro (salones de belleza) | Listo |
 | Comprensión de los datos | `notebooks/eda/03_salones_por_ageb`: variable respuesta (sobredispersión, ceros estructurales, grupos por alcaldía) | Listo |
-| Comprensión de los datos | `notebooks/eda/04_validacion_datos`: de las descargas a la tabla por AGEB (inventario, cifras control de cada fuente, validación visual de los polígonos, cruce, universo, semejanza entre AGEBs, AGEB contra población, salones por habitante por alcaldía y propuesta de H3) | Listo |
+| Comprensión de los datos | `notebooks/eda/04_validacion_datos`: de las descargas a la tabla por AGEB (inventario, cifras control de cada fuente, validación visual de los polígonos, cruce, universo, semejanza entre AGEBs, AGEB contra población, salones por habitante por alcaldía, coordenadas repetidas, efecto de borde y propuesta de H3) | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.download` y `geonegocio_cdmx.etl.denue`, con reglas DQ y cifras control | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.censo`: Censo 2020 por AGEB (demanda), con reglas DQ y cifras control | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.ageb`: marco geoestadístico (polígonos de las AGEB urbanas), con reglas DQ y cifras control | Listo |
