@@ -50,3 +50,11 @@ censo:
     - vivpar_hab  # viviendas particulares habitadas
     - vph_autom   # viviendas con automóvil o camioneta
     - vph_inter   # viviendas con internet
+
+# Marco Geoestadístico (INEGI): polígonos de las AGEB urbanas de la CDMX. Lo usa
+# geonegocio_cdmx.etl.ageb. Versión 2020 (la del Censo 2020): cruza con 2,431 de sus 2,433
+# AGEBs; la 2024 (upc 794551132173) tiene 2,430 y no agrega cobertura.
+marco:
+  version: "2020"
+  url: "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/09_ciudaddemexico.zip"
+  capa: "09a"  # AGEB urbanas; 09ar son las rurales y 09m las manzanas

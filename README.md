@@ -59,6 +59,23 @@ por `agebkey` y guarda la completitud en ambos sentidos en
 `reports/tablas/cifras_control_cruce_denue_censo.csv`: AGEBs en una fuente y no en la otra, y
 establecimientos y salones en AGEBs sin datos del Censo.
 
+## Marco geoestadístico (AGEB urbanas)
+Fuente: INEGI, Marco Geoestadístico, Censo de Población y Vivienda 2020 (CDMX). Versión, URL y
+capa se configuran en la sección `marco` de `config.yaml`. Requiere haber corrido antes
+`etl.denue` y `etl.censo`.
+
+```bash
+uv run python -m geonegocio_cdmx.etl.ageb                  # descarga (si falta), procesa y cruza
+```
+
+Descarga el marco, extrae solo la capa de AGEB urbanas (`09a`) en `data/raw/marco/2020/`
+(URL, fecha y hash en `data/raw/marco/manifest.json`) y escribe un GeoParquet en WGS84
+(`EPSG:4326`) con `agebkey`, `area_km2` (calculada en UTM 14N) y el polígono en
+`data/processed/marco_ageb_2020.parquet`. Si la capa no trae AGEBs o CRS, trae otra entidad,
+`agebkey` duplicadas o incompletas, o geometrías inválidas, el ETL se detiene. Las cifras
+control (área, cruce con el Censo y la DENUE, y cuántos establecimientos caen dentro de la AGEB
+que indica su clave) quedan en `reports/tablas/cifras_control_marco_ageb.csv`.
+
 ## Estado del proyecto
 
 | Etapa (CRISP-DM) | Entregable | Estado |
@@ -68,7 +85,8 @@ establecimientos y salones en AGEBs sin datos del Censo.
 | Comprensión de los datos | `notebooks/eda/03_salones_por_ageb`: variable respuesta (sobredispersión, ceros estructurales, grupos por alcaldía) | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.download` y `geonegocio_cdmx.etl.denue`, con reglas DQ y cifras control | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.censo`: Censo 2020 por AGEB (demanda), con reglas DQ y cifras control | Listo |
-| Preparación de los datos | Marco geoestadístico (universo y geometría de las AGEBs) | Pendiente |
+| Preparación de los datos | `geonegocio_cdmx.etl.ageb`: marco geoestadístico (polígonos de las AGEB urbanas), con reglas DQ y cifras control | Listo |
+| Preparación de los datos | Tabla por AGEB: universo del modelo (DENUE + Censo + marco) | Pendiente |
 | Modelado y evaluación | Línea base, binomial negativa y árboles con validación espacial | Pendiente |
 
 Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el reporte en
