@@ -47,7 +47,8 @@ censo:
     - graproes    # grado promedio de escolaridad
     - pea         # población económicamente activa
     - pocupada    # población ocupada
-    - vivpar_hab  # viviendas particulares habitadas
+    - vivpar_hab  # viviendas particulares habitadas (excluye las sin información de ocupantes)
+    - tvivparhab  # total de viviendas particulares habitadas: denominador de los vph_*
     - vph_autom   # viviendas con automóvil o camioneta
     - vph_inter   # viviendas con internet
 

@@ -52,7 +52,7 @@
 # 3. Censo 2020: cobertura y valores suprimidos
 # 4. Marco geoestadístico: polígonos y punto en polígono (incluye la validación visual)
 # 5. Cruce entre fuentes: qué tiene pareja
-# 6. Tabla por AGEB: el universo del modelo
+# 6. Tabla por AGEB: el universo del modelo (y qué tan semejantes son las AGEBs)
 # 7. Propuesta: H3 como malla complementaria
 # 8. Conclusiones e implicaciones para el modelo
 
@@ -558,11 +558,149 @@ md(
 )
 
 # %% [markdown]
+# ### 6.1 ¿Qué tan semejantes son las AGEBs?
+#
+# Dos preguntas para el modelado: (1) ¿las AGEBs son unidades comparables entre sí? y (2) ¿las
+# AGEBs vecinas se parecen más que las lejanas? Si son muy distintas, el conteo de salones
+# necesita una exposición (población) y variables de perfil; si las vecinas se parecen, la
+# validación cruzada al azar daría métricas optimistas y hay que validar por bloques.
+#
+# Se excluyen las AGEBs sin población. Los porcentajes de vivienda (`vph_*`) se dividen entre
+# `tvivparhab`, el total de viviendas particulares habitadas: según el diccionario del INEGI,
+# los `vph_*` incluyen las viviendas sin información de ocupantes, que `vivpar_hab` excluye.
+
+# %%
+habitadas = universo[~universo["sin_poblacion"]].copy()
+area_hab = habitadas.to_crs("EPSG:32614").area / 1e6
+perfil = pd.DataFrame(
+    {
+        "area_km2": area_hab,
+        "pobtot": habitadas["pobtot"],
+        "hab_por_km2": habitadas["pobtot"] / area_hab,
+        "tvivparhab": habitadas["tvivparhab"],
+        "pct_60ymas": 100 * habitadas["p_60ymas"] / habitadas["pobtot"],
+        "graproes": habitadas["graproes"],
+        "pct_auto": 100 * habitadas["vph_autom"] / habitadas["tvivparhab"],
+        "pct_internet": 100 * habitadas["vph_inter"] / habitadas["tvivparhab"],
+        "n_salones": habitadas["n_salones"],
+    }
+)
+semejanza = pd.DataFrame(
+    {
+        "p5": perfil.quantile(0.05),
+        "mediana": perfil.median(),
+        "p95": perfil.quantile(0.95),
+        "cv": perfil.std() / perfil.mean(),
+    }
+)
+semejanza["p95_entre_p5"] = semejanza["p95"] / semejanza["p5"].where(semejanza["p5"] > 0)
+mal_denominador = int((habitadas["vph_inter"] > habitadas["vivpar_hab"]).sum())
+
+# Vecindad: AGEBs cuyos polígonos se tocan; pesos estandarizados por fila.
+pares = gpd.sjoin(habitadas[["geometry"]], habitadas[["geometry"]], predicate="intersects")
+pares = pares[pares.index != pares["index_right"]]
+posicion = pd.Series(range(len(habitadas)), index=habitadas.index)
+i_ = posicion[pares.index].to_numpy()
+j_ = posicion[pares["index_right"]].to_numpy()
+generador = np.random.default_rng(cfg["seed"])
+
+
+def moran(valores: pd.Series, permutaciones: int = 499) -> tuple[float, float]:
+    """I de Moran con pesos estandarizados por fila y valor p por permutaciones."""
+    x = valores.to_numpy(dtype=float)
+    validos = ~np.isnan(x)
+    z = np.where(validos, x - np.nanmean(x), 0.0)
+    usar = validos[i_] & validos[j_]
+    i, j = i_[usar], j_[usar]
+    peso = 1 / np.bincount(i, minlength=len(x))[i]
+
+    def indice(zz: np.ndarray) -> float:
+        return validos.sum() / peso.sum() * (peso * zz[i] * zz[j]).sum() / (zz[validos] ** 2).sum()
+
+    observado = indice(z)
+    simulados = []
+    for _ in range(permutaciones):
+        zz = z.copy()
+        zz[validos] = generador.permutation(z[validos])
+        simulados.append(indice(zz))
+    return observado, (1 + np.sum(np.array(simulados) >= observado)) / (permutaciones + 1)
+
+
+alcaldia = habitadas["cve_mun"]
+for columna in perfil.columns:
+    datos = perfil[columna].dropna()
+    grupos = alcaldia[datos.index]
+    entre = datos.groupby(grupos).agg(["size", "mean"])
+    semejanza.loc[columna, "pct_varianza_por_alcaldia"] = (
+        100
+        * (entre["size"] * (entre["mean"] - datos.mean()) ** 2).sum()
+        / ((datos - datos.mean()) ** 2).sum()
+    )
+    semejanza.loc[columna, "moran_vecinos"], semejanza.loc[columna, "moran_p"] = moran(
+        perfil[columna]
+    )
+semejanza = semejanza.rename_axis("variable")
+guardar_tabla(semejanza.round(3), "04_semejanza_agebs")
+con_miles(semejanza, decimales=2)
+
+# %%
+graficas = {
+    "area_km2": ("Área (km²)", True),
+    "pobtot": ("Población", True),
+    "hab_por_km2": ("Habitantes por km²", True),
+    "graproes": ("Grado promedio de escolaridad", False),
+    "pct_auto": ("% de viviendas con automóvil", False),
+    "n_salones": ("Salones", False),
+}
+fig, ax = plt.subplots(2, 3, figsize=(14, 6.5))
+for a, (columna, (titulo, logaritmica)) in zip(ax.flat, graficas.items(), strict=True):
+    datos = perfil[columna].dropna()
+    datos = datos[datos > 0] if logaritmica else datos
+    if logaritmica:
+        limites = np.logspace(np.log10(datos.min()), np.log10(datos.max()), 40)
+    elif columna == "n_salones":
+        limites = np.arange(0, datos.max() + 2) - 0.5  # un intervalo por conteo entero
+    else:
+        limites = 40
+    a.hist(datos, bins=limites, color=COLORES["secundario"])
+    if logaritmica:
+        a.set_xscale("log")
+    fila = semejanza.loc[columna]
+    a.set_title(f"{titulo}\nI de Moran = {fila['moran_vecinos']:.2f}", fontsize=10)
+    a.set_ylabel("AGEBs")
+plt.tight_layout()
+guardar_figura(fig, "04_semejanza_agebs")
+plt.show()
+
+md(
+    f"Entre AGEBs habitadas, el área varía **{semejanza.loc['area_km2', 'p95_entre_p5']:.0f} "
+    f"veces** entre el percentil 5 y el 95 y la población **"
+    f"{semejanza.loc['pobtot', 'p95_entre_p5']:.0f} veces**; el perfil (escolaridad, % con "
+    f"automóvil) varía mucho menos ({semejanza.loc['graproes', 'p95_entre_p5']:.1f} y "
+    f"{semejanza.loc['pct_auto', 'p95_entre_p5']:.1f} veces). Las alcaldías explican poco de "
+    f"esas diferencias (entre {semejanza['pct_varianza_por_alcaldia'].min():.0f} % y "
+    f"{semejanza['pct_varianza_por_alcaldia'].max():.0f} % de la varianza), pero las AGEBs "
+    f"vecinas sí se parecen: el I de Moran va de "
+    f"{semejanza.loc['n_salones', 'moran_vecinos']:.2f} (salones) a "
+    f"{semejanza['moran_vecinos'].max():.2f}, todos con p ≤ "
+    f"{semejanza['moran_p'].max():.3f}. Con `vivpar_hab` como denominador, {mal_denominador} "
+    "AGEBs tendrían más del 100 % de viviendas con internet."
+)
+
+# %% [markdown]
 # **Conclusión 6.** La tabla final pasa todas sus reglas DQ y cuadra con la DENUE salón por
 # salón. Hay AGEBs sin salones en 15 de las 16 alcaldías: pesan más en las del sur (Milpa
 # Alta, Xochimilco, Tlalpan), pero también en zonas céntricas como Miguel Hidalgo, y no hay
 # ninguna en Benito Juárez. Son parte del fenómeno que hay que modelar, no un defecto de los
 # datos. Las AGEBs sin población son pocas y deben tratarse aparte (exposición cero).
+#
+# Las AGEBs **no son unidades semejantes en tamaño**: área y población varían más de diez
+# veces entre los percentiles 5 y 95, así que el conteo de salones debe modelarse con la
+# población como exposición, no compararse en bruto. En perfil se parecen más. La alcaldía
+# explica poco de sus diferencias, pero **las AGEBs vecinas sí se parecen entre sí** (I de
+# Moran significativo en todas las variables): la dependencia espacial es local. Eso pide validación cruzada por bloques pequeños (por ejemplo, los H3 de
+# la sección 7), no solo por alcaldía. Los porcentajes de vivienda deben dividirse entre
+# `tvivparhab`, no entre `vivpar_hab`.
 #
 # ## 7. Propuesta: H3 como malla complementaria
 #
@@ -747,5 +885,8 @@ md(
 #    ceros reales; `pobtot` sirve como exposición; las AGEBs `sin_poblacion` y
 #    `con_suprimidos` necesitan una decisión explícita (excluir, imputar o modelar aparte);
 #    `cve_mun` permite la validación cruzada por alcaldía.
-# 6. **H3.** Se propone como complemento (bloques de validación, competencia y mapas), no como
+# 6. **Semejanza.** Las AGEBs difieren mucho en tamaño y población (exposición necesaria) y
+#    las vecinas se parecen entre sí (I de Moran significativo): validar por bloques espaciales
+#    y usar `tvivparhab` como denominador de los porcentajes de vivienda.
+# 7. **H3.** Se propone como complemento (bloques de validación, competencia y mapas), no como
 #    unidad del modelo; su adopción se valida con los criterios de la sección 7.

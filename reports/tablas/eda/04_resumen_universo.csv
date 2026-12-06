@@ -14,6 +14,7 @@ pobmas,float64,10,0.0,1616.0,10616.0
 pobtot,int64,0,0.0,3396.0,21198.0
 pocupada,float64,10,0.0,1820.0,13335.0
 sin_poblacion,bool,0,,,
+tvivparhab,float64,11,0.0,1006.5,8070.0
 vivpar_hab,float64,12,0.0,964.0,6297.0
 vph_autom,float64,20,0.0,455.0,6072.0
 vph_inter,float64,15,0.0,750.0,7512.0
