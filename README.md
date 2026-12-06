@@ -185,6 +185,17 @@ Las relaciones son opcionales porque no todas las claves tienen pareja: hay esta
 AGEBs rurales sin Censo ni polígono urbano, y AGEBs del Censo sin polígono. Cada ETL cuenta
 esos casos en sus cifras control (`reports/tablas/`).
 
+## Presentación ejecutiva
+La presentación del proyecto final está en `docs/presentacion/index.html`: un solo archivo HTML,
+sin dependencias externas, que funciona sin internet. Ábrelo con doble clic (o arrástralo a Chrome)
+y navega con las flechas, la barra espaciadora, RePág/AvPág o un clic; `Inicio`/`Fin` van a la
+primera y la última página, `N` muestra las notas del orador y `G` la vista de todas las páginas
+en miniatura. `#n` en la URL abre la página n. Para exportarla a PDF, imprime desde Chrome
+(`Cmd + P`), elige "Guardar como PDF", márgenes "Ninguno" y activa "Gráficos de fondo": sale una
+diapositiva por página en 16:9. Las figuras de `docs/presentacion/assets/` se generan desde las
+tablas de `reports/` con `uv run python -m geonegocio_cdmx.utils.figuras_presentacion`; las
+páginas marcadas como PENDIENTE esperan los resultados del modelado.
+
 ## Estructura
 - `src/geonegocio_cdmx/`: código del proyecto como paquete instalable; se importa como `geonegocio_cdmx.<módulo>` desde notebooks, scripts y tests (`config`, `etl`, `features`, `training`, `evaluation`, `inference`, `utils`).
 - `notebooks/eda/`: notebooks numerados por etapa (`01_calidad_denue`, ...), cada uno emparejado con un `.py` vía jupytext para revisar diffs; sincroniza con `uv run jupytext --sync notebooks/eda/<nombre>.py`.

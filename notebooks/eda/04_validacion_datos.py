@@ -972,6 +972,16 @@ log_pob = np.log(con_pob["pobtot"].to_numpy()).reshape(-1, 1)
 poisson = PoissonRegressor(alpha=0, max_iter=1000).fit(log_pob, con_pob["n_salones"])
 elasticidad = poisson.coef_[0]
 spearman = con_pob["pobtot"].corr(con_pob["n_salones"], method="spearman")
+relacion_poblacion = pd.Series(
+    {
+        "AGEBs habitadas": len(con_pob),
+        "Correlación de Spearman (población, salones)": spearman,
+        "Elasticidad de los salones a la población (Poisson)": elasticidad,
+        "Aumento de salones al duplicar la población (%)": 100 * (2**elasticidad - 1),
+    },
+    name="valor",
+).rename_axis("indicador")
+guardar_tabla(relacion_poblacion.round(3).to_frame(), "04_salones_vs_poblacion")
 
 fig, ax = plt.subplots(1, 2, figsize=(14, 4.5), gridspec_kw={"width_ratios": [1.2, 1]})
 ax[0].scatter(con_pob["pobtot"], con_pob["n_salones"], s=6, alpha=0.35, color=COLORES["gris"])
