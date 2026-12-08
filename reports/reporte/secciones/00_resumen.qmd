@@ -1,0 +1,6 @@
+# Resumen ejecutivo {.unnumbered}
+
+::: {.callout-warning title="Pendiente"}
+Se escribe al final, con los resultados del modelado: problema, datos, método, desempeño contra
+la línea base, número y ubicación de las AGEB con mayor brecha, y recomendación.
+:::

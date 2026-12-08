@@ -1,0 +1,141 @@
+```{python}
+suprimidos = tabla("eda/04_censo_suprimidos")
+consistencia = tabla("eda/04_poblacion_consistencia").set_index("prueba")["agebs"]
+cruce_salones = tabla("eda/04_cruce_salones").set_index("concepto")["salones"]
+```
+
+# Preparación e ingeniería de variables {#sec-preparacion}
+
+## Flujo de preparación
+
+Los datos se preparan con cinco procesos en Python que se ejecutan en orden. Cada uno deja sus
+cifras control en el repositorio (@sec-anexo-reproducibilidad):
+
+1. **Descarga** del DENUE de la Ciudad de México, un archivo por edición.
+2. **DENUE:** une el formato de las ediciones, aplica las reglas de calidad y cuenta los salones
+   por AGEB.
+3. **Censo 2020:** toma el renglón de totales de cada AGEB urbana con los indicadores elegidos y
+   lo cruza con el DENUE.
+4. **Marco Geoestadístico:** obtiene los polígonos de las AGEB urbanas y del límite de la ciudad,
+   calcula el área y verifica la ubicación de los establecimientos.
+5. **Universo:** une las tres fuentes en una tabla con una fila por AGEB.
+
+Cada descarga registra la URL, la fecha y el hash SHA-256 del archivo; así se puede comprobar
+que se usa exactamente la misma edición de cada fuente. Las rutas, las ediciones y los
+indicadores están en un solo archivo de configuración.
+
+## Reglas de calidad
+
+Hay dos tipos de reglas (@tbl-reglas). Las que **detienen el proceso** detectan un archivo mal
+formado. Las que **solo se registran** cuentan los casos sin borrar nada, porque no afectan el
+conteo de salones por AGEB. Todas las fuentes y las `{python} n_ediciones` ediciones del DENUE
+pasaron las reglas del primer tipo.
+
+| Fuente | Detienen el proceso | Se registran |
+|---|---|---|
+| DENUE | Sin registros; registros de otra entidad; `id` duplicados; clave de AGEB incompleta | Coordenadas fuera del rectángulo de la Ciudad de México; fecha de alta sin formato |
+| Censo 2020 | Sin AGEB; otra entidad; clave de AGEB duplicada o incompleta | Valores ocultos; AGEB sin población; cobertura de la población de la entidad |
+| Marco Geoestadístico | Sin AGEB; capa sin sistema de referencia; otra entidad; clave duplicada o incompleta; geometrías inválidas o vacías | Establecimientos fuera de la AGEB de su clave; AGEB del Censo sin polígono |
+| Tabla por AGEB | Clave duplicada; conteo de salones nulo; salones que no cuadran con el DENUE | AGEB y salones fuera del universo; AGEB sin salones, sin población o con valores ocultos |
+
+: Reglas de calidad por fuente. {#tbl-reglas}
+
+## Homologación del DENUE
+
+Las ediciones del DENUE no tienen exactamente las mismas columnas. Para que sean comparables,
+el proceso:
+
+- lee cada archivo con su codificación (Latin-1) y pasa los nombres de columna a minúsculas;
+- renombra las columnas de AGEB y manzana que cambiaron en la edición 11/2026 (`cve_ageb` y
+  `cve_mza`);
+- convierte la fecha de alta al formato año-mes y las coordenadas a número;
+- construye la clave de AGEB de 13 caracteres (entidad, municipio, localidad y AGEB).
+
+Cada edición se guarda en formato Parquet. Los salones son los registros de la clase SCIAN
+812110, y los micronegocios, los del estrato "0 a 5 personas" de personal ocupado.
+
+## Construcción del universo {#sec-preparacion-universo}
+
+El universo son las AGEB urbanas que tienen **a la vez** datos del Censo 2020 y polígono en el
+Marco Geoestadístico: el Censo mide la demanda, y la validación espacial y los mapas necesitan el
+polígono. A cada AGEB se le asigna el número de salones del DENUE `{python} EDICION` que tienen
+su misma clave. Las AGEB sin salones reciben cero: no son datos faltantes, sino zonas donde no
+hay salones.
+
+```{python}
+#| label: tbl-universo
+#| tbl-cap: "Cifras control de la construcción del universo."
+filas = [
+    ("AGEB urbanas en el Censo 2020", cc_univ.agebs_censo),
+    ("AGEB urbanas con polígono en el Marco 2020", cc_univ.agebs_marco),
+    ("AGEB del Censo sin polígono (excluidas)", cc_univ.agebs_censo_sin_poligono),
+    ("Universo: AGEB con Censo y polígono", cc_univ.agebs_universo),
+    ("AGEB con salones", cc_univ.agebs_con_salones),
+    ("AGEB sin salones (cero)", cc_univ.agebs_sin_salones),
+    ("AGEB sin población (marcadas)", cc_univ.agebs_sin_poblacion),
+    ("AGEB con valores ocultos (marcadas)", cc_univ.agebs_con_suprimidos),
+    (f"Salones en el DENUE {EDICION}", cc_univ.salones_denue),
+    ("Salones en AGEB sin Censo (rurales)", cruce_salones["En AGEBs sin Censo (rurales)"]),
+    ("Salones en AGEB del Censo sin polígono", cruce_salones["En AGEBs con Censo sin polígono"]),
+    ("Salones dentro del universo", cc_univ.salones_universo),
+]
+mostrar(pd.DataFrame(filas, columns=["Concepto", "Valor"]), {"Valor": "{:,.0f}"})
+```
+
+El universo conserva el `{python} miles(cc_univ.salones_universo_pct, 2)` % de los salones
+(@tbl-universo). Los que quedan fuera están en localidades rurales del sur y el poniente, que no
+tienen datos del Censo urbano, o en las dos AGEB del Censo que el Marco clasifica como rurales.
+Las AGEB sin población o con indicadores ocultos se marcan, pero no se descartan; qué hacer con
+ellas se decide en el modelado.
+
+## Valores faltantes e inconsistencias {#sec-preparacion-faltantes}
+
+**Valores ocultos por confidencialidad.** El Censo oculta `{python} miles(cc_censo.valores_suprimidos)`
+valores en `{python} miles(cc_censo.agebs_con_suprimidos)` AGEB, casi todas con muy pocos
+habitantes (@tbl-suprimidos); la población total nunca se oculta. Estos valores quedan como
+faltantes y no se imputan: son pocas AGEB, atípicas, y una imputación ahí sería poco confiable.
+
+```{python}
+#| label: tbl-suprimidos
+#| tbl-cap: "AGEB con valores ocultos por confidencialidad, por indicador del Censo 2020."
+mostrar(
+    suprimidos.assign(indicador=lambda d: d["indicador"].map(descripciones)).rename(
+        columns={"indicador": "Indicador", "agebs_con_valor_suprimido": "AGEB con valor oculto"}
+    )
+)
+```
+
+**Consistencia del Censo.** Las cifras de población cuadran entre sí: en ninguna AGEB mujeres
+más hombres difieren de la población total, ni la población adulta la supera. Hay dos casos
+atípicos: `{python} miles(consistencia["más de 6 habitantes por vivienda particular"])` AGEB con
+más de seis habitantes por vivienda particular y
+`{python} miles(consistencia["con población y 0 viviendas particulares"])` con población pero sin
+viviendas particulares, porque su población vive en viviendas colectivas (asilos, reclusorios,
+cuarteles). En ellas la población total exagera la demanda de salones, así que se marcan para el
+modelado.
+
+**Ubicación de los establecimientos.** `{python} miles(cc_marco.punto_en_otra_ageb)` establecimientos
+caen en una AGEB distinta de la que indica su clave y `{python} miles(cc_marco.punto_fuera_de_agebs_urbanas)`
+fuera de las AGEB urbanas (@sec-eda-geo). Como los salones se cuentan por clave, no se corrigen;
+solo se registran como cifra control.
+
+## Transformaciones e ingeniería de variables
+
+El análisis exploratorio ya fijó dos transformaciones:
+
+- **Población en logaritmo**, como variable con su propio coeficiente, porque los salones crecen
+  menos que la población (@sec-eda-demanda). Las AGEB sin población no pueden entrar con esta
+  variable.
+- **Porcentajes de vivienda calculados sobre `tvivparhab`**, el total de viviendas particulares
+  habitadas. Según el diccionario del INEGI, los indicadores de bienes de la vivienda (automóvil,
+  internet) cuentan también las viviendas sin información de ocupantes, que `vivpar_hab` no
+  incluye.
+
+Las coordenadas se guardan en WGS84 (EPSG:4326); las áreas y distancias se calculan en metros,
+con la proyección UTM zona 14 norte (EPSG:32614).
+
+::: {.callout-warning title="Pendiente"}
+Variables finales del modelo (módulo `features`): proporciones por edad y sexo, densidad de
+población, índice de bienes de la vivienda y su justificación; qué hacer con las AGEB sin
+población, con valores ocultos o con población en viviendas colectivas.
+:::

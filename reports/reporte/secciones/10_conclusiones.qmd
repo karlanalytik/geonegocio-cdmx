@@ -1,0 +1,6 @@
+# Conclusiones y recomendaciones {#sec-conclusiones}
+
+::: {.callout-warning title="Pendiente"}
+Se escribe con los resultados: respuesta a las preguntas de investigación y a las hipótesis,
+recomendaciones de negocio y uso del producto.
+:::

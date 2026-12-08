@@ -1,0 +1,290 @@
+```{python}
+altas = tabla("eda/01_altas_bajas_id_clee").set_index("ventana")
+reasignacion = altas.loc["2025-05 → 2026-05"]
+pct_reasignada = 100 * reasignacion.mismo_id_otra_clee / cc_denue.loc["2025-05", "registros"]
+mov_salones = tabla("eda/01_movimientos_salones").set_index("ventana")
+lote = mov_salones.loc["2024-05 → 2025-05"]
+quieto = mov_salones.loc["2025-05 → 2026-05"]
+
+ceros = indicadores("eda/04_ceros_y_dispersion")
+pob = indicadores("eda/04_salones_vs_poblacion")
+por_tamano = tabla("eda/04_poblacion_por_tamano").set_index("habitantes_en_la_ageb")
+alcaldias = tabla("eda/04_salones_por_alcaldia_poblacion")
+semejanza = tabla("eda/04_semejanza_agebs").set_index("variable")
+grupos = tabla("eda/04_h3_bloques_validacion").set_index("agrupacion")
+punto = tabla("eda/04_punto_en_poligono").set_index("resultado")["establecimientos"]
+coords = tabla("eda/04_coordenadas_repetidas").set_index("conjunto")
+borde = tabla("eda/04_efecto_borde").set_index("distancia_al_limite_estatal")
+```
+
+# Análisis exploratorio {#sec-eda}
+
+El análisis exploratorio está en cuatro cuadernos (`notebooks/eda/01` a `04`). Respondió, en
+orden, qué mide el DENUE y qué no, qué giro conviene modelar, cómo se distribuye la variable
+respuesta y qué tan confiable es la tabla que une las tres fuentes. Esta sección resume los
+hallazgos que definen el modelo.
+
+## El DENUE como fotografía de la oferta {#sec-eda-denue}
+
+**Cada edición es consistente.** Las `{python} n_ediciones` ediciones pasan las reglas de
+calidad que detienen el proceso (registros de la entidad correcta, `id` sin duplicados y clave
+de AGEB completa), y las fallas menores son muy pocas (@tbl-cifras-denue).
+
+```{python}
+#| label: tbl-cifras-denue
+#| tbl-cap: "Cifras control del DENUE de la Ciudad de México por edición."
+mostrar(
+    cc_denue.reset_index()[
+        ["edicion", "registros", "coordenadas_invalidas", "fecha_alta_invalida", "salones"]
+    ].rename(
+        columns={
+            "edicion": "Edición",
+            "registros": "Establecimientos",
+            "coordenadas_invalidas": "Coordenadas fuera de la CDMX",
+            "fecha_alta_invalida": "Fecha de alta inválida",
+            "salones": "Salones (812110)",
+        }
+    ),
+    {"Establecimientos": "{:,.0f}", "Salones (812110)": "{:,.0f}"},
+)
+```
+
+**La clave estable es `id`, no la CLEE.** Entre 05/2025 y 05/2026,
+`{python} miles(reasignacion.mismo_id_otra_clee)` registros
+(`{python} miles(pct_reasignada)` % del directorio) cambiaron de CLEE sin cambiar de `id`. Si se
+cuentan las altas por CLEE, en ese año hubo `{python} miles(reasignacion.altas_clee)`; por `id`,
+solo `{python} miles(reasignacion.altas_id)` (@fig-id-clee). Por eso toda comparación entre
+ediciones se hace por `id`, como indica el INEGI [@inegi_denue_metodologia_2026].
+
+![Altas y bajas entre ediciones consecutivas del DENUE de la Ciudad de México, contadas por `id` y por CLEE (escala logarítmica).](../figures/eda/01_altas_bajas_id_clee.png){#fig-id-clee}
+
+**El directorio se actualiza por lotes.** La fecha de alta (`fecha_alta`) indica cuándo entró
+el negocio al directorio, no cuándo abrió. Los registros se concentran en unos cuantos meses
+(@fig-lotes), y los más recientes corresponden a los Censos Económicos 2024: según el INEGI, las
+ediciones de noviembre de 2024 y mayo de 2025 se actualizaron con la base de esos censos
+[@inegi_denue_metodologia_2026]. En salones, entre 05/2024 y 05/2025 hubo
+`{python} miles(lote.altas)` altas (`{python} miles(lote.altas_con_fecha_alta_2024_11)` con fecha
+de alta de noviembre de 2024) y `{python} miles(lote.bajas)` bajas. Al año siguiente hubo
+`{python} miles(quieto.altas)` altas y `{python} miles(quieto.bajas)` bajas
+(@tbl-movimientos-salones). Entre un censo y otro, el directorio casi no registra aperturas ni
+cierres.
+
+![Establecimientos de la edición 2026-05 por mes de incorporación al directorio, para todo el DENUE de la Ciudad de México y para los salones (escala logarítmica).](../figures/eda/01_fecha_alta_lotes.png){#fig-lotes}
+
+```{python}
+#| label: tbl-movimientos-salones
+#| tbl-cap: "Movimientos de salones de belleza entre ediciones consecutivas, por `id`."
+mostrar(
+    mov_salones.reset_index().rename(
+        columns={
+            "ventana": "Ventana",
+            "salones_inicio": "Salones al inicio",
+            "altas": "Altas",
+            "altas_con_fecha_alta_2024_11": "Altas del lote 2024-11",
+            "bajas": "Bajas",
+            "salones_fin": "Salones al final",
+        }
+    ),
+    {c: "{:,.0f}" for c in ["Salones al inicio", "Altas", "Altas del lote 2024-11", "Bajas", "Salones al final"]},
+)
+```
+
+**Consecuencia.** El DENUE sirve como fotografía de una edición, pero no para medir aperturas
+y cierres. Por eso la variable respuesta es el número de salones por AGEB en una sola edición,
+la `{python} EDICION`. Usar varias ediciones no agregaría información: las recientes son casi
+idénticas.
+
+## Elección del giro {#sec-eda-giro}
+
+El giro se propuso antes de ver los datos y después se comparó con las 931 clases SCIAN del
+DENUE de la Ciudad de México. Para medir una brecha de oferta, el giro debe tener muchos
+establecimientos, estar en muchas AGEB y atender a clientes que viven cerca. Además, su número
+por AGEB debe seguir la actividad económica de la zona sin ser simplemente proporcional a la
+población, porque entonces la brecha no diría nada nuevo. Con estos criterios quedan 28 clases
+(@fig-embudo); salones de belleza pasa el filtro con las 25 combinaciones de umbrales probadas.
+
+![Clases SCIAN que pasan cada criterio del embudo, de forma acumulada (escala logarítmica).](../figures/eda/02_embudo.png){#fig-embudo width=80%}
+
+Entre los finalistas (@tbl-finalistas), salones de belleza es la segunda clase en número de
+establecimientos y en cobertura, después de abarrotes, y la que más sigue la actividad
+económica de la AGEB. Sus clientes viven cerca y cada negocio decide su ubicación por su cuenta:
+los nombres repetidos son genéricos y no hay cadenas que concentren la oferta. Los demás
+finalistas tienen problemas para este planteamiento: abarrotes es casi proporcional a la
+población; farmacias y minisúper dependen de decisiones de cadenas, y taquerías y restaurantes
+atienden a población de paso que el Censo no mide.
+
+```{python}
+#| label: tbl-finalistas
+#| tbl-cap: "Clases finalistas en el DENUE 2026-05. Cobertura: % de AGEB con al menos un establecimiento; entorno: correlación del conteo por AGEB con el resto de la actividad económica."
+mostrar(
+    finalistas.reset_index()[
+        ["codigo_act", "giro", "establecimientos", "cobertura_pct", "micro_pct", "lote_2024_11_pct", "corr_entorno"]
+    ].rename(
+        columns={
+            "codigo_act": "SCIAN",
+            "giro": "Giro",
+            "establecimientos": "Establecimientos",
+            "cobertura_pct": "Cobertura (%)",
+            "micro_pct": "Micro (%)",
+            "lote_2024_11_pct": "Lote 2024-11 (%)",
+            "corr_entorno": "Entorno",
+        }
+    ),
+    {
+        "Establecimientos": "{:,.0f}",
+        "Cobertura (%)": "{:.0f}",
+        "Micro (%)": "{:.0f}",
+        "Lote 2024-11 (%)": "{:.0f}",
+        "Entorno": "{:.2f}",
+    },
+)
+```
+
+El principal riesgo del giro es que el directorio no registre todos los salones. El
+`{python} miles(salones_giro.lote_2024_11_pct)` % de los salones actuales entró con el lote de
+los Censos Económicos 2024, la proporción más alta entre los finalistas, y casi todos son
+micronegocios, los que el directorio actualiza con menos frecuencia (@sec-limitaciones).
+
+## La variable respuesta en el universo del modelo {#sec-eda-respuesta}
+
+El universo son las `{python} miles(cc_univ.agebs_universo)` AGEB urbanas con datos del Censo y
+polígono (@sec-preparacion-universo). Contienen `{python} miles(cc_univ.salones_universo)` de los
+`{python} miles(cc_univ.salones_denue)` salones del DENUE (`{python} miles(cc_univ.salones_universo_pct, 2)` %).
+`{python} miles(cc_univ.agebs_sin_salones)` AGEB (`{python} miles(ceros["AGEBs sin salones (%)"], 1)` %)
+no tienen salones y entran al modelo con cero (@fig-universo).
+
+![Universo del modelo: AGEB urbanas con y sin salones, AGEB sin población y salones que quedan fuera del universo.](../figures/eda/04_mapa_universo.png){#fig-universo width=75%}
+
+**Sobredispersión.** En promedio hay `{python} miles(ceros["Salones por AGEB: media"], 1)`
+salones por AGEB, con una varianza de `{python} miles(ceros["Salones por AGEB: varianza"], 1)`:
+`{python} miles(ceros["Salones por AGEB: varianza / media"], 1)` veces la media. El modelo de
+Poisson supone que la varianza es igual a la media, así que no es adecuado; la binomial negativa
+agrega un parámetro para la dispersión [@cameron2013; @hilbe2011].
+
+**Exceso de ceros.** En las `{python} miles(ceros["Muestra del ajuste (AGEBs habitadas con datos completos)"])`
+AGEB habitadas y con datos completos hay `{python} miles(ceros["Ceros observados en la muestra"])`
+sin salones. Una Poisson con la población espera `{python} miles(ceros["Ceros esperados: Poisson con población"])`;
+una binomial negativa con población, área y perfil del Censo,
+`{python} miles(ceros["Ceros esperados: binomial negativa con población, área y perfil"])`
+(@fig-ceros). Ni la población ni sus características explican todos los ceros. Por eso la
+binomial negativa se comparará con un modelo de dos partes (*hurdle*), que estima por separado
+si hay salones y, cuando los hay, cuántos [@mullahy1986].
+
+![AGEB sin salones observadas y esperadas por tres modelos ajustados sobre las mismas AGEB habitadas.](../figures/eda/04_ceros_esperados.png){#fig-ceros width=85%}
+
+La mayoría de los ceros no son oportunidades. De las AGEB sin salones,
+`{python} miles(ceros["Sin salones con menos de 20 negocios de otros giros"])`
+(`{python} miles(ceros["Sin salones con menos de 20 negocios de otros giros (%)"])` %) tienen menos
+de 20 negocios de cualquier otro giro: son zonas casi sin vida comercial. Solo
+`{python} miles(ceros["Sin salones con 1,000 habitantes o más y 50 o más negocios de otros giros"])`
+tienen 1,000 habitantes o más y al menos 50 negocios de otros giros.
+
+## Población y oferta {#sec-eda-demanda}
+
+A más población, más salones, pero no en la misma proporción. En las `{python} miles(pob["AGEBs habitadas"])` AGEB habitadas, una regresión de Poisson
+estima una elasticidad de `{python} miles(pob["Elasticidad de los salones a la población (Poisson)"], 3)`:
+duplicar la población se asocia con `{python} miles(pob["Aumento de salones al duplicar la población (%)"])` %
+más salones, no con el doble (@fig-poblacion). La tasa baja de
+`{python} miles(por_tamano.loc["100 a 999", "salones_por_10mil_hab"])` salones por cada 10 mil
+habitantes en las AGEB de 100 a 999 habitantes a
+`{python} miles(por_tamano.loc["10,000 o más", "salones_por_10mil_hab"])` en las de 10 mil o más.
+Por eso el logaritmo de la población entra al modelo como una variable más, con su propio
+coeficiente, y no como término de exposición (*offset*), que fijaría ese coeficiente en uno.
+
+![Salones contra población por AGEB, con el ajuste de Poisson y la relación proporcional (izquierda), y salones por cada 10 mil habitantes según el tamaño de la AGEB (derecha).](../figures/eda/04_salones_vs_poblacion.png){#fig-poblacion}
+
+Agregada por alcaldía, la oferta va de `{python} miles(alcaldias.salones_por_10mil_hab.min(), 1)`
+salones por cada 10 mil habitantes en `{python} alcaldias.loc[alcaldias.salones_por_10mil_hab.idxmin(), "alcaldia"]`
+a `{python} miles(alcaldias.salones_por_10mil_hab.max(), 1)` en
+`{python} alcaldias.loc[alcaldias.salones_por_10mil_hab.idxmax(), "alcaldia"]`
+(@fig-alcaldias).
+
+![Salones por cada 10 mil habitantes en cada alcaldía (población urbana del Censo 2020).](../figures/eda/04_salones_por_alcaldia_poblacion.png){#fig-alcaldias width=85%}
+
+El número de salones también sigue de cerca la actividad económica del resto de la AGEB
+(correlación de 0.85 en escala logarítmica, EDA 03). Aun así, esa variable no entra al modelo
+principal, porque cambiaría la pregunta: de "faltan salones para la gente que vive ahí" a "faltan
+salones para la actividad comercial que hay ahí".
+
+## Semejanza y dependencia espacial {#sec-eda-espacial}
+
+Las AGEB tienen tamaños muy distintos: entre los percentiles 5 y 95, el área cambia
+`{python} miles(semejanza.loc["area_km2", "p95_entre_p5"])` veces y la población
+`{python} miles(semejanza.loc["pobtot", "p95_entre_p5"])` veces. En cambio, las AGEB vecinas se
+parecen entre sí. El índice de Moran, que mide cuánto se parecen las zonas vecinas
+[@moran1950], es positivo y significativo en todas las variables (@tbl-semejanza), sobre todo
+en escolaridad, automóvil e internet. La alcaldía, en cambio, explica una parte menor de las
+diferencias (@fig-semejanza).
+
+![Distribución por AGEB de seis variables, con su índice de Moran entre AGEB vecinas.](../figures/eda/04_semejanza_agebs.png){#fig-semejanza}
+
+```{python}
+#| label: tbl-semejanza
+#| tbl-cap: "Semejanza entre AGEB habitadas: dispersión, parte de la varianza explicada por la alcaldía e índice de Moran entre vecinas."
+nombres = {
+    "area_km2": "Área (km²)",
+    "pobtot": "Población",
+    "hab_por_km2": "Habitantes por km²",
+    "tvivparhab": "Viviendas particulares habitadas",
+    "pct_60ymas": "% de 60 años y más",
+    "graproes": "Grado promedio de escolaridad",
+    "pct_auto": "% de viviendas con automóvil",
+    "pct_internet": "% de viviendas con internet",
+    "n_salones": "Salones",
+}
+mostrar(
+    semejanza.reset_index()
+    .assign(variable=lambda d: d["variable"].map(nombres))[
+        ["variable", "mediana", "p95_entre_p5", "pct_varianza_por_alcaldia", "moran_vecinos", "moran_p"]
+    ]
+    .rename(
+        columns={
+            "variable": "Variable",
+            "mediana": "Mediana",
+            "p95_entre_p5": "P95 / P5",
+            "pct_varianza_por_alcaldia": "% de varianza por alcaldía",
+            "moran_vecinos": "I de Moran",
+            "moran_p": "Valor p",
+        }
+    ),
+    {"Mediana": "{:,.1f}", "P95 / P5": "{:.1f}", "% de varianza por alcaldía": "{:.0f}", "I de Moran": "{:.2f}", "Valor p": "{:.3f}"},
+)
+```
+
+Como las vecinas se parecen, una validación cruzada con particiones al azar dejaría en el
+entrenamiento AGEB casi iguales a las de prueba y el error saldría optimista [@roberts2017]. La
+validación tiene que separar zonas. Las 16 alcaldías forman grupos muy desiguales (de `{python} miles(grupos.loc["Alcaldía (cve_mun)", "agebs_min"])` a
+`{python} miles(grupos.loc["Alcaldía (cve_mun)", "agebs_max"])` AGEB); una malla hexagonal H3
+[@h3] de resolución 6 da `{python} miles(grupos.loc["Bloque H3 resolución 6", "grupos"])`
+bloques, más numerosos y parejos (@sec-evaluacion).
+
+## Calidad geoespacial {#sec-eda-geo}
+
+**Clave y coordenadas coinciden.** El `{python} miles(cc_marco.punto_en_su_ageb_pct, 2)` % de los
+establecimientos con coordenadas cae dentro de la AGEB que indica su clave;
+`{python} miles(punto["En otra AGEB urbana"])` caen en otra, casi siempre junto al límite con la
+suya. Como los salones se cuentan por clave, estos casos no cambian la variable respuesta.
+
+**Coordenadas compartidas.** El `{python} miles(coords.loc["Salones (con otro salón)", "pct_en_coordenada_compartida"], 1)` %
+de los salones comparte coordenada exacta con otro salón; el
+`{python} miles(coords.loc["Salones (con otro salón)", "pct_compartidos_en_centro_comercial"])` %
+de esos casos está en mercados o plazas comerciales. En el resto, la ubicación puede ser
+aproximada, algo que habrá que cuidar si se calculan distancias entre competidores.
+
+**Efecto de borde.** Los datos no incluyen los negocios del Estado de México ni de Morelos,
+que colindan con la ciudad. `{python} miles(borde.loc["0 a 0.5 km", "agebs_con_25pct_o_mas_fuera"])`
+AGEB tienen al menos una cuarta parte de su entorno de 1 km fuera de la entidad (@fig-borde):
+ahí los competidores observados son menos que los reales.
+
+![Porcentaje del entorno de 1 km de cada AGEB que queda fuera de la Ciudad de México.](../figures/eda/04_efecto_borde.png){#fig-borde width=70%}
+
+## Implicaciones para el modelado
+
+1. **Variable respuesta:** número de salones por AGEB en el DENUE `{python} EDICION`; las AGEB
+   sin salones entran con cero.
+2. **Modelos:** como hay sobredispersión y exceso de ceros, se comparan la binomial negativa, un
+   modelo de dos partes y un modelo de árboles, todos contra una línea base.
+3. **Población:** entra en logaritmo, como variable con su propio coeficiente.
+4. **Validación:** por grupos de AGEB vecinas, nunca al azar; el error se reporta por grupo.
+5. **Interpretación:** una brecha alta puede deberse a que faltan salones o a que el directorio
+   no los registra; es una señal para verificar en campo, no un veredicto.

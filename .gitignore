@@ -18,3 +18,8 @@ artifacts/**
 !artifacts/**/.gitkeep
 *.pkl
 *.joblib
+
+# Reporte en Quarto: archivos generados al renderizar
+reports/reporte/*.html
+reports/reporte/*_files/
+reports/reporte/.quarto/

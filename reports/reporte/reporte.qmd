@@ -1,0 +1,102 @@
+---
+title: "¿Dónde falta oferta de salones de belleza en la Ciudad de México?"
+subtitle: "Proyecto final de Aprendizaje de Máquina · Maestría en Ciencia de Datos"
+author:
+  - name: Antonio Esparza
+  - name: Gustavo Pardo
+  - name: Karla Soto
+date: 2026-12-13
+date-format: "D [de] MMMM [de] YYYY"
+lang: es
+bibliography: referencias.bib
+link-citations: true
+execute:
+  echo: false
+  warning: false
+jupyter: python3
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Contenido"
+    number-sections: true
+    embed-resources: true
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    theme: cosmo
+    fontsize: "1rem"
+    linestretch: 1.5
+---
+
+```{python}
+#| label: preparacion
+# Todas las cifras del reporte se leen de las tablas versionadas en reports/tablas/, que
+# escriben los ETL y los notebooks de EDA. El reporte no recalcula nada.
+import pandas as pd
+
+from geonegocio_cdmx.config import load_config
+
+cfg = load_config()
+TABLAS = cfg["paths"]["reports"] / "tablas"
+EDICION = cfg["denue"]["edicion_referencia"]
+
+
+def tabla(nombre: str) -> pd.DataFrame:
+    """Lee una tabla de ``reports/tablas/`` (``nombre`` sin extensión, ej. ``eda/04_cruce_agebs``)."""
+    return pd.read_csv(TABLAS / f"{nombre}.csv")
+
+
+def indicadores(nombre: str) -> pd.Series:
+    """Lee una tabla de dos columnas ``indicador,valor`` como serie indexada por indicador."""
+    return tabla(nombre).set_index("indicador")["valor"]
+
+
+def miles(valor: float, decimales: int = 0) -> str:
+    """Da formato con separador de miles: 23535 → '23,535'."""
+    return f"{valor:,.{decimales}f}"
+
+
+def mostrar(df: pd.DataFrame, formatos: dict | None = None):
+    """Muestra una tabla sin índice y con formato numérico por columna."""
+    return df.style.hide(axis="index").format(formatos or {}, na_rep="—")
+
+
+# Cifras control de cada ETL (una fila cada una)
+cc_denue = tabla("cifras_control_denue_cdmx").set_index("edicion")
+cc_ref = cc_denue.loc[EDICION]
+cc_censo = tabla("cifras_control_censo_ageb").iloc[0]
+cc_cruce = tabla("cifras_control_cruce_denue_censo").iloc[0]
+cc_marco = tabla("cifras_control_marco_ageb").iloc[0]
+cc_univ = tabla("cifras_control_universo_agebs").iloc[0]
+```
+
+{{< include secciones/00_resumen.qmd >}}
+
+{{< include secciones/01_introduccion.qmd >}}
+
+{{< include secciones/02_problema.qmd >}}
+
+{{< include secciones/03_fuentes.qmd >}}
+
+{{< include secciones/04_exploratorio.qmd >}}
+
+{{< include secciones/05_preparacion.qmd >}}
+
+{{< include secciones/06_metodologia.qmd >}}
+
+{{< include secciones/07_evaluacion.qmd >}}
+
+{{< include secciones/08_resultados.qmd >}}
+
+{{< include secciones/09_discusion.qmd >}}
+
+{{< include secciones/10_conclusiones.qmd >}}
+
+{{< include secciones/11_limitaciones.qmd >}}
+
+# Referencias {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include secciones/12_anexos.qmd >}}

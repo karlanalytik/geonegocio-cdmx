@@ -1,0 +1,7 @@
+# Interpretación y discusión {#sec-discusion}
+
+::: {.callout-warning title="Pendiente"}
+Contenido previsto: qué variables de la demanda explican la oferta (razones de tasas,
+importancia por permutación, dependencia parcial), dónde falla el modelo y si el error es mayor
+en algún tipo de zona, y cómo leer la brecha cuando el directorio no registra todos los salones.
+:::

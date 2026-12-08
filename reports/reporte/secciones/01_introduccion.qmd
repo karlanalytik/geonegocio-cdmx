@@ -1,0 +1,66 @@
+```{python}
+finalistas = tabla("eda/02_finalistas").set_index("codigo_act")
+salones_giro = finalistas.loc[812110]
+```
+
+# Introducción y contexto del problema {#sec-introduccion}
+
+## Los salones de belleza
+
+La clase 812110 del Sistema de Clasificación Industrial de América del Norte (SCIAN),
+*Salones y clínicas de belleza y peluquerías*, agrupa a los negocios dedicados principalmente al
+cuidado del cabello, la piel y las uñas, a la depilación y a la aplicación de tatuajes
+[@inegi_scian2023]. Es un servicio que se presta en un local, se consume con frecuencia y, por
+lo general, cerca de donde el cliente vive o trabaja.
+
+Es también uno de los giros que más crece en el país. Según los Censos Económicos 2024, entre
+2018 y 2023 fue la segunda actividad con mayor aumento en número de negocios (71,883 más, 6.2 %
+anual), solo después de las tiendas de abarrotes. En 2023 empleaba a 416,405 personas, el 1.5 %
+del personal ocupado del país [@inegi_ce2024_resultados].
+
+En la Ciudad de México, la edición `{python} EDICION` del Directorio Estadístico Nacional de
+Unidades Económicas (DENUE) registra `{python} miles(cc_ref.salones)` salones de belleza, la
+segunda clase con más establecimientos de la ciudad. El `{python} miles(salones_giro.micro_pct)` %
+son micronegocios de 0 a 5 personas y no hay cadenas que concentren la oferta (@sec-eda-giro):
+son miles de negocios independientes que deciden por su cuenta dónde instalarse.
+
+## El problema
+
+Quien abre un salón suele elegir la ubicación por su conocimiento del barrio y por los
+competidores que alcanza a ver. Rara vez sabe cuántos salones podría sostener una zona según la
+gente que vive en ella. Ese dato puede estimarse con información pública. El DENUE ubica a los
+establecimientos del país, y el propio INEGI lo propone como herramienta para identificar
+competidores y nuevas áreas de mercado [@inegi_denue_metodologia_2026]. El Censo de Población y
+Vivienda 2020 describe a la población de cada área geoestadística básica (AGEB)
+[@inegi_censo2020].
+
+Este trabajo une ambas fuentes para estimar cuántos salones cabría esperar en cada AGEB urbana
+de la Ciudad de México según su población, y compara esa cifra con los salones que hay. A la
+diferencia la llamamos *brecha de oferta*: donde es grande y positiva, podría faltar oferta.
+
+::: {.callout-warning title="Pendiente"}
+Antecedentes: trabajos previos sobre localización comercial y estimación de oferta y demanda de
+servicios por zona, que sitúen este enfoque frente a la literatura.
+:::
+
+## Caso de uso
+
+Una persona que quiere abrir un salón, o un negocio que busca dónde poner su siguiente
+sucursal, se pregunta: ¿en qué zonas de Iztapalapa o de Gustavo A. Madero hay menos salones de
+los que debería haber? El producto responde con un mapa y una tabla de AGEB que muestran, para
+cada una, los salones observados, los esperados, la brecha y su intervalo.
+
+La lectura es sencilla. Una brecha alta cuyo intervalo no incluye el cero señala una zona que
+conviene visitar; una brecha pequeña, o con un intervalo amplio, no se interpreta. La brecha
+indica que hay menos salones de los esperados, no que exista demanda sin atender: sirve para
+decidir qué zonas revisar primero, no como recomendación de inversión. El mismo producto puede
+orientar a programas públicos de apoyo a micronegocios.
+
+## Organización del documento
+
+La @sec-problema plantea el problema, los objetivos y las hipótesis. La @sec-fuentes describe
+las fuentes de datos, la @sec-eda resume el análisis exploratorio y la @sec-preparacion explica
+cómo se prepararon los datos. Siguen la metodología, la validación, los resultados y su
+interpretación, y el documento cierra con conclusiones, limitaciones y anexos. El proyecto se
+organizó según las etapas de CRISP-DM y su código está en el repositorio del equipo
+(@sec-anexo-reproducibilidad).

@@ -1,0 +1,86 @@
+# Formulación del problema y objetivos {#sec-problema}
+
+## Planteamiento
+
+Para cada AGEB urbana $i$, sea $y_i$ el número de salones registrados en el DENUE
+`{python} EDICION` y $\mathbf{x}_i$ las características de su población según el Censo 2020
+(tamaño, edad, escolaridad, empleo y bienes de la vivienda). Un modelo estima cuántos salones
+cabría esperar, $\hat{\mu}_i = \mathbb{E}[\,y_i \mid \mathbf{x}_i\,]$, y la brecha de oferta es
+la diferencia
+
+$$
+\text{brecha}_i = \hat{\mu}_i - y_i .
+$$
+
+Si la brecha es positiva, la AGEB tiene menos salones de los esperados; si es negativa, tiene
+más. Las AGEB sin salones también se modelan, con $y_i = 0$.
+
+Cada $\hat{\mu}_i$ se calcula con un modelo que no usó esa AGEB para entrenarse (predicción
+fuera de muestra, @sec-evaluacion). Si la AGEB estuviera en el entrenamiento, el modelo tendería
+a reproducir su conteo observado y la brecha se acercaría artificialmente a cero.
+
+El análisis exploratorio descartó otros dos planteamientos (@sec-eda-denue y @sec-eda-giro):
+
+- **Predecir aperturas.** El DENUE agrega negocios por lotes, y la fecha de alta indica cuándo
+  entró el negocio al directorio, no cuándo abrió.
+- **Modelar cuánto sobreviven los negocios.** Una baja del directorio puede ser un cierre, un
+  cambio de giro o una depuración, y los cierres solo se registran cada cinco años. Además,
+  respondería una pregunta sobre negocios, no sobre zonas.
+
+## Objetivos
+
+**Objetivo general.** Estimar cuántos salones de belleza cabría esperar en cada AGEB urbana de
+la Ciudad de México según su población, e identificar las AGEB donde hay claramente menos de los
+esperados.
+
+**Objetivos específicos.**
+
+1. Construir una tabla con una fila por AGEB que reúna los salones (DENUE), las características
+   de la población (Censo 2020) y el polígono (Marco Geoestadístico), verificada con reglas de
+   calidad.
+2. Comparar varios modelos de conteo, de los más simples a los más flexibles, contra una línea
+   base.
+3. Evaluar los modelos con validación cruzada espacial: entrenar en unas zonas de la ciudad y
+   medir el error en otras.
+4. Calcular la brecha de cada AGEB con un intervalo de incertidumbre y ordenar las AGEB de mayor
+   a menor brecha.
+5. Identificar qué características de la población se asocian con más salones y en qué zonas se
+   equivoca más el modelo.
+
+## Preguntas de investigación
+
+1. ¿Cuántos salones cabría esperar en cada AGEB según su población?
+2. ¿Qué AGEB tienen claramente menos salones de los esperados, considerando la incertidumbre del
+   modelo?
+3. ¿Un modelo con las características de la población predice mejor que una línea base simple?
+4. ¿Qué características de la población se asocian con más o menos salones?
+5. ¿En qué alcaldías o tipos de zona se equivoca más el modelo?
+
+## Hipótesis
+
+**H1.** Un modelo de conteo con las características de la población del Censo 2020 predice el
+número de salones por AGEB mejor que la línea base. Se mide con la devianza de Poisson en
+validación cruzada espacial.
+
+::: {.callout-warning title="Pendiente"}
+**H2.** Falta decidir su formulación. La hipótesis original (la brecha anticipa aperturas) no
+puede probarse con el DENUE (@sec-eda-denue). La alternativa en discusión es una validación de
+cobertura: entrenar con la edición 05/2024 y comprobar si la brecha anticipa en qué AGEB el lote
+de los Censos Económicos 2024 agregó salones.
+:::
+
+## Justificación del uso de aprendizaje de máquina
+
+Lo que se busca es predecir bien el número de salones en AGEB que el modelo no vio, porque la
+brecha se calcula con esas predicciones. El aprendizaje de máquina aporta tres herramientas para
+hacerlo:
+
+- **Validación cruzada espacial.** Mide el error en zonas que no se usaron para entrenar. Es
+  necesaria porque las AGEB vecinas se parecen entre sí y una partición al azar daría un error
+  optimista [@roberts2017].
+- **Comparación entre modelos.** Pone frente a frente modelos estadísticos de conteo, fáciles de
+  interpretar, y modelos de árboles, que capturan relaciones no lineales e interacciones sin
+  especificarlas de antemano [@friedman2001]. Si esa flexibilidad mejora la predicción lo decide
+  H1.
+- **Intervalos de predicción.** Acompañan cada brecha de su incertidumbre sin suponer una
+  distribución para los datos [@angelopoulos2023].

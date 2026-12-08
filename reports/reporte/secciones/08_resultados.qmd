@@ -1,0 +1,7 @@
+# Resultados y comparación de modelos {#sec-resultados}
+
+::: {.callout-warning title="Pendiente"}
+Depende de `evaluation` e `inference`. Contenido previsto: comparación de los modelos contra la
+línea base por grupo espacial (prueba de H1), brecha por AGEB con su intervalo, mapas de
+observado, esperado y brecha, y ranking de las AGEB prioritarias.
+:::

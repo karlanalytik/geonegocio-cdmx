@@ -1,0 +1,13 @@
+# Estrategia de evaluación y validación {#sec-evaluacion}
+
+::: {.callout-warning title="Pendiente"}
+Depende del módulo `evaluation` y de decidir los grupos espaciales (alcaldías o bloques H3 de
+resolución 6, @sec-eda-espacial). Contenido previsto:
+
+- Validación cruzada por grupos espaciales [@roberts2017] y predicciones fuera de pliegue para
+  todas las AGEB.
+- Métricas: devianza de Poisson media, error absoluto medio, correlación de Spearman y
+  calibración por deciles, siempre junto a la línea base.
+- Diagnósticos: ceros predichos contra observados, error por grupo, por alcaldía y por nivel
+  socioeconómico.
+:::

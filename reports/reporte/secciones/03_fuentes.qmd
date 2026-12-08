@@ -1,0 +1,122 @@
+```{python}
+indicadores_censo = cfg["censo"]["indicadores"]
+n_ediciones = len(cfg["denue"]["ediciones"])
+```
+
+# Descripción de las fuentes de datos {#sec-fuentes}
+
+El proyecto usa tres fuentes públicas del Instituto Nacional de Estadística y Geografía
+(INEGI), que se unen por la clave de la AGEB (@tbl-fuentes, @fig-fuentes). Cada archivo se
+descarga con un proceso automático que registra su URL, la fecha y su hash
+(@sec-anexo-descargas).
+
+| Fuente | Edición | Unidad | Aporta |
+|---|---|---|---|
+| DENUE [@inegi_denue_metodologia_2026] | `{python} n_ediciones` ediciones, de 05/2021 a 11/2026; se usa la `{python} EDICION` | Establecimiento | La oferta: salones por AGEB |
+| Censo de Población y Vivienda 2020, resultados por AGEB y manzana urbana [@inegi_censo2020_descriptor] | 2020 | AGEB urbana | La demanda: tamaño y características de la población |
+| Marco Geoestadístico [@inegi_marco] | 2020 | AGEB urbana | El polígono y el área de cada AGEB |
+
+: Fuentes de datos del proyecto. {#tbl-fuentes}
+
+![Las tres fuentes se unen por la clave de la AGEB (`agebkey`: entidad, municipio, localidad y AGEB, 13 caracteres).](../../docs/img/conexion_fuentes_ageb.png){#fig-fuentes width=85%}
+
+## DENUE: la oferta
+
+El DENUE registra el nombre, la ubicación, la actividad (clase SCIAN) y el tamaño (estrato de
+personal ocupado) de los establecimientos activos del país, salvo los del sector agropecuario.
+No incluye a los negocios ambulantes ni a los puestos que se montan y desmontan cada día
+[@inegi_denue_metodologia_2026; @inegi_denue_comunicado_2026].
+
+El directorio no se actualiza igual para todos los negocios. Los grandes se actualizan cada año;
+los micro, pequeños y medianos, solo en parte y con registros administrativos; los propios
+negocios pueden corregir sus datos en cualquier momento, y cada cinco años los Censos
+Económicos actualizan el directorio completo [@inegi_denue_metodologia_2026]. Esto limita lo que
+el DENUE puede medir de una edición a otra (@sec-eda-denue).
+
+Cada establecimiento tiene dos claves: la Clave Estadística Empresarial (CLEE), que se publica
+desde 2021, y el identificador `id`, que el INEGI mantiene para vincular los registros entre
+ediciones [@inegi_denue_metodologia_2026]. El análisis exploratorio confirma que `id` es estable
+y la CLEE no (@sec-eda-denue).
+
+Se descargó la base completa de la Ciudad de México (todos los giros) de
+`{python} n_ediciones` ediciones. El modelo usa solo la `{python} EDICION`, con
+`{python} miles(cc_ref.registros)` establecimientos, de los cuales
+`{python} miles(cc_ref.salones)` son salones de belleza. La clase 812110 no cambió entre el SCIAN
+2018 y el SCIAN 2023, así que el giro es comparable entre todas las ediciones
+[@inegi_scian2023_tablas].
+
+## Censo de Población y Vivienda 2020: la demanda
+
+El Censo 2020 publica más de 200 indicadores de población y vivienda por AGEB urbana
+[@inegi_censo2020_descriptor]. El proyecto usa `{python} len(indicadores_censo)` (@tbl-variables):
+población total y por sexo, población adulta y de 60 años y más, escolaridad promedio,
+población económicamente activa y ocupada, y viviendas habitadas, con automóvil y con internet.
+
+Para proteger la confidencialidad, el INEGI oculta con un asterisco los indicadores con menos de
+tres casos en una AGEB; nunca oculta la población total ni los totales de viviendas. La clave N/D
+marca las zonas donde no fue posible levantar la información [@inegi_censo2020_descriptor]. La
+@sec-preparacion-faltantes explica cómo se tratan estos valores.
+
+El Censo tiene `{python} miles(cc_censo.agebs)` AGEB urbanas en la Ciudad de México, donde vive el
+`{python} miles(cc_censo.cobertura_pobtot_pct, 1)` % de la población
+(`{python} miles(cc_censo.pobtot_agebs)` de `{python} miles(cc_censo.pobtot_entidad)` habitantes);
+el resto vive en localidades rurales.
+
+## Marco Geoestadístico 2020: la geometría
+
+Para el INEGI, la AGEB urbana es una división de una localidad urbana en conjuntos de 1 a 50
+manzanas, con fines censales; su clave es única dentro de cada municipio
+[@inegi_cartografia2020]. Se usa la versión 2020 del Marco Geoestadístico, la misma del Censo,
+con `{python} miles(cc_marco.agebs_marco)` polígonos de AGEB urbanas que suman
+`{python} miles(cc_marco.area_km2)` km². Con los polígonos se calcula el área de cada AGEB, se
+verifica la ubicación de los establecimientos y se forman los grupos de la validación espacial.
+
+## Variables
+
+La @tbl-variables resume la tabla por AGEB que resulta de unir las tres fuentes
+(@sec-preparacion-universo). La variable respuesta es `n_salones`; `cve_mun` identifica la
+alcaldía; las demás describen a la población y la vivienda de la AGEB.
+
+```{python}
+#| label: tbl-variables
+#| tbl-cap: "Variables de la tabla por AGEB (universo del modelo). Nulos: valores ocultos por confidencialidad."
+descripciones = {
+    "agebkey": "Clave de la AGEB (13 caracteres)",
+    "cve_mun": "Clave de la alcaldía",
+    "n_salones": "Salones de belleza (SCIAN 812110) en el DENUE; variable respuesta",
+    "n_micro": "Salones de 0 a 5 personas ocupadas (solo descriptiva)",
+    "area_km2": "Área del polígono (calculada en UTM 14N)",
+    "pobtot": "Población total",
+    "pobfem": "Población femenina",
+    "pobmas": "Población masculina",
+    "p_18ymas": "Población de 18 años y más",
+    "p_60ymas": "Población de 60 años y más",
+    "graproes": "Grado promedio de escolaridad",
+    "pea": "Población económicamente activa",
+    "pocupada": "Población ocupada",
+    "vivpar_hab": "Viviendas particulares habitadas (con información de ocupantes)",
+    "tvivparhab": "Total de viviendas particulares habitadas",
+    "tvivhab": "Total de viviendas habitadas (particulares y colectivas)",
+    "vph_autom": "Viviendas particulares habitadas con automóvil o camioneta",
+    "vph_inter": "Viviendas particulares habitadas con internet",
+    "sin_poblacion": "Marca: AGEB sin población",
+    "con_suprimidos": "Marca: AGEB con algún indicador oculto",
+}
+variables = tabla("eda/04_resumen_universo")
+variables = variables[variables["columna"].isin(descripciones)].copy()
+variables["descripcion"] = variables["columna"].map(descripciones)
+variables["orden"] = variables["columna"].map(list(descripciones).index)
+variables = variables.sort_values("orden")[
+    ["columna", "descripcion", "nulos", "min", "mediana", "max"]
+].rename(
+    columns={
+        "columna": "Variable",
+        "descripcion": "Descripción",
+        "nulos": "Nulos",
+        "min": "Mínimo",
+        "mediana": "Mediana",
+        "max": "Máximo",
+    }
+)
+mostrar(variables, {"Mínimo": "{:,.1f}", "Mediana": "{:,.1f}", "Máximo": "{:,.1f}"})
+```

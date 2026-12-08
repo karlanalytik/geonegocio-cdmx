@@ -1,0 +1,44 @@
+# Limitaciones y posibles extensiones {#sec-limitaciones}
+
+## Limitaciones de los datos
+
+- **Salones no registrados.** El `{python} miles(salones_giro.lote_2024_11_pct)` % de los
+  salones actuales entró al directorio con el lote de los Censos Económicos 2024, y casi todos
+  son micronegocios, los que el DENUE actualiza con menos frecuencia
+  [@inegi_denue_metodologia_2026]. Una brecha alta puede deberse a que faltan salones o a que el
+  directorio no los tiene; por eso se interpreta como una señal para verificar en campo.
+- **Desfase temporal.** La población viene del Censo 2020 y los salones del DENUE
+  `{python} EDICION`. Lo que cambió la población entre ambas fechas no se ve en los datos.
+- **Población residente.** El Censo mide a quienes viven en la AGEB, no a quienes trabajan o
+  pasan por ella. En zonas de oficinas o comercio, la demanda real puede ser mayor que la
+  medida.
+- **Efecto de borde.** Los datos solo cubren la Ciudad de México. En las AGEB junto al límite,
+  no se ven los salones del Estado de México ni de Morelos que compiten con ellas
+  (@sec-eda-geo).
+- **Cobertura rural.** El universo excluye las localidades rurales; el modelo no dice nada sobre
+  ellas (@sec-preparacion-universo).
+- **Una clase con negocios distintos.** La clase 812110 agrupa salones, peluquerías y clínicas
+  de belleza, que no necesariamente atienden a los mismos clientes.
+
+## Limitaciones del método
+
+- **La brecha no mide demanda.** Los salones esperados son los que suele haber en AGEB con un
+  perfil parecido de población, y el modelo los aprende de la oferta que ya existe en la ciudad
+  (@sec-problema). La brecha compara cada AGEB con ese patrón, no con el número de clientes ni
+  con su gasto, que no están en los datos. Una brecha positiva dice que hay menos salones de los
+  esperados, no que exista demanda sin atender. Sus habitantes pueden atenderse en otra AGEB,
+  cerca de donde trabajan o en un corredor comercial vecino. Por la misma razón, si toda la
+  ciudad tuviera más o menos salones de los que su población sostiene, la brecha no lo
+  detectaría.
+
+## Posibles extensiones
+
+- Sumar los establecimientos del Estado de México en una franja alrededor del límite, para
+  corregir el efecto de borde.
+- Medir la competencia por distancia con una malla hexagonal H3 [@h3].
+- Actualizar el modelo con cada edición del DENUE y con el siguiente Censo de Población.
+
+::: {.callout-warning title="Pendiente"}
+Limitaciones del modelo (supuestos, validez de los intervalos con dependencia espacial) y
+extensiones que surjan de los resultados.
+:::

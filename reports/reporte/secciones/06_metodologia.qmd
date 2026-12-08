@@ -1,0 +1,17 @@
+# Metodología y modelos utilizados {#sec-metodologia}
+
+::: {.callout-warning title="Pendiente"}
+Depende del módulo `training` y de dos decisiones abiertas:
+
+- **Línea base.** El documento de planeación del 2 de diciembre usa la binomial negativa simple
+  como base. La alternativa es una base más simple, la tasa de salones por habitante, y tratar
+  la binomial negativa como un modelo a comparar.
+- **Modelo flexible.** El documento de planeación propone bosque aleatorio o LightGBM; la
+  alternativa es un solo modelo, gradient boosting con pérdida de Poisson
+  [@friedman2001; @pedregosa2011], que ya está en scikit-learn.
+
+Contenido previsto: línea base; binomial negativa con las características de la población
+[@hilbe2011; @seabold2010], con razones de tasas; modelo de dos partes (*hurdle*)
+[@mullahy1986]; modelo de árboles con hiperparámetros ajustados dentro de cada pliegue, e
+intervalos de predicción conformes [@angelopoulos2023].
+:::

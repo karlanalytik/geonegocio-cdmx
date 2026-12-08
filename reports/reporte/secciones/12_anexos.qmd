@@ -1,0 +1,71 @@
+# Anexos {.appendix}
+
+## Reproducibilidad {#sec-anexo-reproducibilidad .appendix}
+
+El código está en el repositorio `geonegocio-cdmx`
+(<https://github.com/karlanalytik/geonegocio-cdmx>), organizado como un paquete de Python
+(`src/geonegocio_cdmx/`) con pruebas automáticas. El entorno se fija con `uv` y los datos se
+reconstruyen desde la raíz del repositorio con:
+
+```bash
+uv sync --frozen
+uv run python -m geonegocio_cdmx.etl.download   # 1. descarga del DENUE
+uv run python -m geonegocio_cdmx.etl.denue      # 2. DENUE homologado y salones por AGEB
+uv run python -m geonegocio_cdmx.etl.censo      # 3. Censo 2020 por AGEB
+uv run python -m geonegocio_cdmx.etl.ageb       # 4. Marco Geoestadístico
+uv run python -m geonegocio_cdmx.etl.universo   # 5. tabla por AGEB
+```
+
+Cada paso escribe sus cifras control en `reports/tablas/`. Este documento se genera con
+`uv run quarto render reports/reporte/reporte.qmd` y lee todas sus cifras de esas tablas.
+
+## Inventario de descargas {#sec-anexo-descargas .appendix}
+
+```{python}
+#| label: tbl-descargas
+#| tbl-cap: "Archivos descargados del INEGI, con fecha de descarga y el inicio de su hash SHA-256."
+inventario = tabla("eda/04_inventario_descargas")
+mostrar(
+    inventario[["fuente", "edicion", "descargado_utc", "mb", "sha256_zip"]].rename(
+        columns={
+            "fuente": "Fuente",
+            "edicion": "Edición",
+            "descargado_utc": "Descarga",
+            "mb": "MB",
+            "sha256_zip": "SHA-256 (inicio)",
+        }
+    ),
+    {"MB": "{:.1f}"},
+)
+```
+
+## Glosario {.appendix}
+
+AGEB
+: Área geoestadística básica. La AGEB urbana agrupa de 1 a 50 manzanas de una localidad urbana
+  [@inegi_cartografia2020]; es la unidad de análisis.
+
+Brecha de oferta
+: Salones esperados según la población de la AGEB menos salones observados.
+
+CLEE
+: Clave Estadística Empresarial del DENUE. Cambia entre ediciones; el identificador estable es
+  `id`.
+
+DENUE
+: Directorio Estadístico Nacional de Unidades Económicas del INEGI.
+
+I de Moran
+: Medida de autocorrelación espacial: qué tanto se parecen las zonas vecinas más de lo que se
+  esperaría al azar [@moran1950].
+
+Modelo de dos partes (*hurdle*)
+: Modelo de conteo que separa la probabilidad de que el conteo sea positivo del número de
+  eventos cuando lo es [@mullahy1986].
+
+SCIAN
+: Sistema de Clasificación Industrial de América del Norte; la clase 812110 corresponde a
+  salones y clínicas de belleza y peluquerías [@inegi_scian2023].
+
+Sobredispersión
+: Varianza de un conteo mayor que su media.

@@ -26,6 +26,7 @@ dev = [
     "plotnine>=0.15.9",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
+    "quarto-cli>=1.11.9",
     "ruff>=0.17.5",
     "seaborn>=0.13.2",
     "statsmodels>=0.14.4",

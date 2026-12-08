@@ -140,10 +140,24 @@ quedan en `reports/tablas/cifras_control_universo_agebs.csv`.
 | Preparación de los datos | `geonegocio_cdmx.etl.ageb`: marco geoestadístico (polígonos de las AGEB urbanas), con reglas DQ y cifras control | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.universo`: tabla por AGEB, universo del modelo (DENUE + Censo + marco), con reglas DQ y cifras control | Listo |
 | Modelado y evaluación | Línea base, binomial negativa y árboles con validación espacial | Pendiente |
+| Reporte escrito | `reports/reporte/` (Quarto): secciones 1 a 5 y anexos escritos; 6 a 11 y resumen ejecutivo pendientes de los resultados | En curso |
 
 Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el reporte en
 `reports/tablas/eda/`. Los notebooks se versionan ejecutados (los datos no se versionan) y se
 regeneran con `uv run jupytext --to ipynb --execute notebooks/eda/<nombre>.py`.
+
+## Reporte escrito
+El reporte está en `reports/reporte/`: `reporte.qmd` reúne las secciones de `secciones/` (un
+archivo por sección, para que varias personas editen sin conflictos) y `referencias.bib` las
+fuentes, con la liga al documento oficial de cada una. No recalcula nada: lee las cifras de
+`reports/tablas/` y las figuras de `reports/figures/`, así que requiere haber corrido antes el
+ETL y los EDA. Se genera un HTML autocontenido con:
+
+```bash
+uv run quarto render reports/reporte/reporte.qmd   # escribe reports/reporte/reporte.html
+```
+
+El HTML no se versiona (`.gitignore`).
 
 ## Modelo de datos
 Las tres fuentes se unen por `agebkey` (entidad + municipio + localidad + AGEB, 13 caracteres):
