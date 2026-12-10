@@ -62,7 +62,7 @@ def importancia_permutacion(
     out = pd.DataFrame(
         {"variable": FEATURES,
          "aumento_deviance": [np.mean(aumentos[f]) for f in FEATURES],
-         "desv_est": [np.std(aumentos[f]) for f in FEATURES]}  # fmt: skip
+         "desv_est": [np.std(aumentos[f]) for f in FEATURES]}
     )
     return out.sort_values("aumento_deviance", ascending=False).reset_index(drop=True)
 

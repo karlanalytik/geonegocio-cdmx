@@ -2,8 +2,6 @@ from geonegocio_cdmx.features.build import FEATURES, build_features
 from geonegocio_cdmx.training.baseline import cv_por_alcaldia, resumen
 
 
-
-
 def test_features_sin_columnas_del_denue(universo_sintetico):
     df = build_features(universo_sintetico())
     assert set(FEATURES) <= set(df.columns)
