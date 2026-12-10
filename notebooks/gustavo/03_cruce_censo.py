@@ -61,6 +61,45 @@ out = Path(cfg["paths"]["processed"]) / "universo_agebs_2026-05.parquet"
 universo.drop(columns="_merge").to_parquet(out, index=False)
 print("Guardado:", out)
 
+# %%
 z = universo[universo["n_salones"] == 0]
 print(len(z), (z["pobtot"] == 0).sum(), (z["pobtot"] < 500).sum())
 print(universo.loc[universo["pobtot"] == 0].shape[0])
+# %%
+sin_pob = universo["pobtot"] == 0
+print(f"AGEBs con población 0: {sin_pob.sum()} "
+      f"({universo.loc[sin_pob, COL_N].sum()} salones)")
+universo_modelo = universo[~sin_pob].copy()
+print(f"Universo del modelo: {len(universo_modelo):,} AGEBs, "
+      f"{(universo_modelo[COL_N] == 0).mean():.1%} con cero salones")
+# %%
+# %%
+sin_pob = universo["pobtot"] == 0
+universo_modelo = universo[~sin_pob].copy()
+print(f"Excluidos: {sin_pob.sum()} AGEBs ({universo.loc[sin_pob, COL_N].sum()} salones)")
+print(f"Universo del modelo: {len(universo_modelo):,} AGEBs")
+
+out_modelo = Path(cfg["paths"]["processed"]) / "universo_modelo_2026-05.parquet"
+universo_modelo.drop(columns="_merge").to_parquet(out_modelo, index=False)
+print("Guardado:", out_modelo)
+
+
+# %%
+
+import pandas as pd
+f = pd.read_csv("reports/tablas/cv_por_alcaldia.csv")
+print(f.pivot(index="alcaldia", columns="modelo", values="deviance_poisson").round(2))
+o = pd.read_parquet("artifacts/predictions/oof_2026-05.parquet")
+print(o[["n_salones","esperado_tasa_por_habitante","esperado_binomial_negativa","esperado_gradient_boosting"]].describe().round(1))
+
+# %%
+# %%
+import pandas as pd
+
+raiz = cfg["paths"]["processed"].parent.parent
+b = pd.read_parquet(raiz / "artifacts" / "predictions" / "brecha_2026-05.parquet")
+print(b.groupby("alcaldia").agg(agebs=("candidata", "size"), candidatas=("candidata", "sum"))
+        .assign(pct=lambda d: (100 * d.candidatas / d.agebs).round(1))
+        .sort_values("pct", ascending=False))
+print(pd.read_csv(raiz / "reports" / "tablas" / "cobertura_conformal.csv").round(2))
+# %%

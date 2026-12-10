@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import mean_absolute_error, mean_poisson_deviance
 
 from geonegocio_cdmx.features.build import FEATURES, GRUPO, TARGET, build_features
@@ -88,9 +89,39 @@ class ModeloGB:
         return self.m_.predict(X)
 
 
+class ModeloHurdle:
+    """Dos partes: P(y > 0) con regresión logística y E[y | y > 0] con boosting de Poisson.
+
+    La media esperada es p * m. Se prueba porque la binomial negativa espera menos ceros de los
+    que hay (142 esperados contra 231 observados en 05/2026).
+    """
+
+    def __init__(self, seed: int = 42):
+        self.seed = seed
+
+    def fit(self, X: pd.DataFrame, y: np.ndarray, pob: np.ndarray) -> ModeloHurdle:
+        self.mediana_ = X.median()
+        self.media_ = X.fillna(self.mediana_).mean()
+        self.std_ = X.fillna(self.mediana_).std().replace(0, 1)
+        self.clf_ = LogisticRegression(max_iter=1000).fit(self._z(X), (y > 0).astype(int))
+        pos = y > 0
+        self.pos_ = HistGradientBoostingRegressor(
+            loss="poisson", max_depth=3, learning_rate=0.05, max_iter=300,
+            min_samples_leaf=20, random_state=self.seed,
+        ).fit(X[pos], y[pos])  # fmt: skip
+        return self
+
+    def _z(self, X: pd.DataFrame) -> np.ndarray:
+        return ((X.fillna(self.mediana_) - self.media_) / self.std_).clip(-3, 3).to_numpy()
+
+    def predict(self, X: pd.DataFrame, pob: np.ndarray) -> np.ndarray:
+        return self.clf_.predict_proba(self._z(X))[:, 1] * self.pos_.predict(X)
+
+
 def modelos(seed: int = 42) -> dict:
     return {"tasa_por_habitante": ModeloTasa, "binomial_negativa": ModeloNB,
-            "gradient_boosting": lambda: ModeloGB(seed)}  # fmt: skip
+            "gradient_boosting": lambda: ModeloGB(seed),
+            "hurdle": lambda: ModeloHurdle(seed)}  # fmt: skip
 
 
 def _metricas(y: np.ndarray, mu: np.ndarray) -> dict:
