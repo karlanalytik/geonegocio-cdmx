@@ -15,8 +15,8 @@ usan familias de conteo (Poisson, binomial negativa) y no mínimos cuadrados.
 
 **Universo.** El universo parte de las 2,431 AGEB urbanas que tienen a la vez datos del Censo 2020 y
 polígono en el Marco Geoestadístico. Se excluyen 17 AGEB sin población (exposición cero) y 25 con
-valores suprimidos por confidencialidad en alguna variable explicativa, de modo que el modelo se
-ajusta con **2,389 AGEB**. Las AGEB sin salones se conservan con conteo cero: son ceros reales del
+al menos una variable explicativa faltante (23 con valores suprimidos por confidencialidad y 2 con
+denominadores no disponibles), de modo que el modelo se ajusta con **2,389 AGEB** (2,431 − 17 − 25). Las AGEB sin salones se conservan con conteo cero: son ceros reales del
 directorio, no datos faltantes.
 
 **Métricas.** La métrica principal es la *deviance* de Poisson promedio por AGEB, que es la pérdida
@@ -222,8 +222,12 @@ oportunidad de mercado**.
    malla de @tbl-sensibilidad solo muestra que el resultado es estable ante ellos (el error varía
    1.1 % entre la configuración usada y la mejor de la malla). Con tan pocas AGEB por alcaldía, una
    búsqueda con validación anidada sería una extensión razonable.
-7. **Exclusiones.** Se excluyen 25 AGEB con valores suprimidos y 17 sin población; 37 salones del
-   DENUE (0.16 %) caen fuera del universo por estar en localidades rurales o sin Censo.
+7. **Exclusiones.** Se excluyen 17 AGEB sin población y 25 con alguna variable explicativa faltante:
+   23 de las 24 que el Censo marca con valores suprimidos (la restante tiene completas las variables
+   del modelo y se conserva) y 2 que no están marcadas pero carecen de viviendas particulares
+   habitadas o de población ocupada para calcular las proporciones (ambas sin salones). Además, 37
+   salones del DENUE (0.16 %) caen fuera del universo por estar en localidades rurales o sin Censo.
 8. **Extensiones.** Variables de vecindad o un modelo espacial, población flotante a partir de otros
    giros del DENUE o de movilidad, validación en campo de las candidatas robustas, y repetir el
    análisis para otros giros.
+
