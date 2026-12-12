@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Dónde faltan salones de belleza en la CDMX? · Proyecto final ITAM</title>
+<style>
+  :root {
+    /* Verde de itam.mx (variable --green de su hoja de estilos). */
+    --verde: #006851;
+    --texto: #1F2A24;
+    --gris-oscuro: #5F6B66;
+    --gris: #B8C0BC;
+    --gris-claro: #E6EAE8;
+    --acento: #B08D3C;
+    --blanco: #FFFFFF;
+    --fuente: "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #2A302D;
+    font-family: var(--fuente);
+    color: var(--texto);
+    overflow: hidden;
+  }
+
+  /* ---------- Escenario: un lienzo fijo de 1920 × 1080 escalado a la ventana ---------- */
+  #escenario {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    background: var(--blanco);
+    overflow: hidden;
+    display: none;
+  }
+  .slide.activa { display: block; }
+
+  /* ---------- Rejilla común: título arriba; fuente, indicador y número abajo ---------- */
+  .titulo {
+    position: absolute;
+    top: 64px;
+    left: 96px;
+    right: 96px;
+    margin: 0;
+    font-size: 50px;
+    line-height: 1.16;
+    font-weight: 600;
+    color: var(--texto);
+  }
+  /* Único elemento decorativo: un filete corto verde bajo el título. */
+  .titulo::after { content: ""; display: block; width: 72px; height: 5px; margin-top: 20px; background: var(--verde); }
+  .subtitulo {
+    position: absolute;
+    top: 228px;
+    left: 96px;
+    right: 96px;
+    margin: 0;
+    font-size: 26px;
+    color: var(--gris-oscuro);
+  }
+  .cuerpo {
+    position: absolute;
+    top: 290px;
+    left: 96px;
+    right: 96px;
+    bottom: 150px;
+    font-size: 28px;
+    line-height: 1.35;
+  }
+  .fuente-nota {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    bottom: 84px;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.35;
+    color: var(--gris-oscuro);
+  }
+  .pie {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    bottom: 30px;
+    display: flex;
+    align-items: baseline;
+    gap: 32px;
+    padding-top: 12px;
+    border-top: 1px solid var(--gris-claro);
+    font-size: 16px;
+    color: var(--gris);
+  }
+  .pie .indicador { flex: 1 1 auto; display: flex; gap: 26px; white-space: nowrap; }
+  .pie .indicador .actual { color: var(--verde); font-weight: 600; }
+  .pie .curso { color: var(--gris-oscuro); white-space: nowrap; }
+  .pie .numero { color: var(--gris-oscuro); font-weight: 600; min-width: 84px; text-align: right; }
+  /* ---------- Bloques reutilizables ---------- */
+  .dos-col { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 72px; height: 100%; align-items: center; }
+  .dos-col > .figura { min-height: 0; }
+  .figura.mapa { flex-direction: column; gap: 16px; }
+  .figura.mapa img { min-height: 0; flex: 1 1 auto; }
+  ul.leyenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; font-size: 24px; color: var(--gris-oscuro); }
+  ul.leyenda i { display: inline-block; width: 22px; height: 22px; margin-right: 10px; vertical-align: -3px; }
+  .dos-col.mitad { grid-template-columns: 1fr 1fr; }
+  .figura { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .figura img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  ul.vinetas { margin: 0; padding-left: 30px; }
+  ul.vinetas li { margin-bottom: 22px; }
+  ul.vinetas li::marker { color: var(--verde); }
+  .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px; height: 100%; align-content: center; }
+  .cifras-col { display: grid; grid-template-rows: repeat(3, auto); gap: 40px; align-content: center; height: 100%; }
+  .cifras-col .cifra { font-size: 76px; }
+  .cifras-col .cifra-texto { margin-top: 10px; }
+  .cifra { font-size: 92px; font-weight: 600; color: var(--verde); line-height: 1; }
+  .cifra-texto { margin-top: 18px; font-size: 28px; color: var(--texto); }
+  .cifra-detalle { margin-top: 10px; font-size: 24px; color: var(--gris-oscuro); }
+  .dato { font-weight: 600; color: var(--verde); }
+  .caja { border-left: 6px solid var(--verde); padding: 18px 28px; background: #F3F6F4; }
+  .pendiente {
+    border: 3px dashed var(--gris);
+    color: var(--gris-oscuro);
+    padding: 22px 28px;
+    font-size: 26px;
+    font-style: normal;
+  }
+  .pendiente::before { content: "PENDIENTE · "; font-weight: 700; letter-spacing: 0.04em; }
+  .scr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+  .scr h3 { margin: 0 0 12px; font-size: 26px; color: var(--verde); text-transform: uppercase; letter-spacing: 0.06em; }
+  .scr p { margin: 0; font-size: 26px; }
+  table.datos { border-collapse: collapse; width: 100%; font-size: 25px; }
+  table.datos th { text-align: left; color: var(--gris-oscuro); font-weight: 600; border-bottom: 2px solid var(--gris); padding: 10px 16px; }
+  table.datos td { border-bottom: 1px solid var(--gris-claro); padding: 10px 16px; }
+  table.datos td.num, table.datos th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.datos tr.resaltada td { font-weight: 600; color: var(--verde); }
+  .formula { font-size: 40px; font-weight: 600; color: var(--verde); margin: 8px 0 28px; }
+
+  /* ---------- Portada, separadores y cierre: verde ITAM con texto blanco ---------- */
+  .slide.verde { background: var(--verde); color: var(--blanco); }
+  .slide.verde .pie { border-top-color: rgba(255, 255, 255, 0.25); }
+  .slide.verde .pie .curso, .slide.verde .pie .numero { color: rgba(255, 255, 255, 0.8); }
+  .kicker { position: absolute; top: 150px; left: 120px; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
+  .portada-titulo { position: absolute; top: 205px; left: 120px; right: 260px; margin: 0; font-size: 80px; line-height: 1.08; font-weight: 600; }
+  .portada-sub { position: absolute; top: 410px; left: 120px; right: 420px; margin: 0; font-size: 32px; line-height: 1.35; opacity: 0.92; }
+  .portada-cifras { position: absolute; top: 565px; left: 120px; display: flex; }
+  .portada-cifras div { padding: 0 56px; border-left: 1px solid rgba(255, 255, 255, 0.35); }
+  .portada-cifras div:first-child { padding-left: 0; border-left: 0; }
+  .portada-cifras b { display: block; font-size: 60px; font-weight: 600; line-height: 1; }
+  .portada-cifras span { display: block; margin-top: 12px; font-size: 22px; opacity: 0.85; }
+  .portada-pie {
+    position: absolute;
+    left: 120px;
+    right: 120px;
+    bottom: 84px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .portada-pie .equipo { font-size: 28px; font-weight: 600; }
+  .portada-pie .curso-fecha { font-size: 24px; opacity: 0.85; }
+  .sep-etiqueta { position: absolute; top: 180px; left: 120px; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
+  .sep-titulo { position: absolute; top: 225px; left: 120px; right: 120px; margin: 0; font-size: 76px; font-weight: 600; }
+  .agenda { position: absolute; top: 420px; left: 120px; right: 120px; list-style: none; margin: 0; padding: 0; font-size: 34px; line-height: 1.6; }
+  .agenda li { opacity: 0.5; }
+  .agenda li.actual { opacity: 1; font-weight: 700; }
+  .agenda li span { display: inline-block; width: 60px; }
+  .slide:not(.verde) .agenda li { opacity: 1; color: var(--gris-oscuro); }
+  .slide:not(.verde) .agenda li span { color: var(--verde); font-weight: 600; }
+
+  /* ---------- Anexos ---------- */
+  table.datos.compacta td, table.datos.compacta th { padding: 7px 14px; }
+  pre.comandos { margin: 0; padding: 20px 28px; background: #F3F6F4; border-left: 6px solid var(--verde); font-size: 24px; line-height: 1.5; white-space: pre-wrap; }
+  ol.referencias { margin: 0; padding-left: 34px; font-size: 24px; line-height: 1.4; }
+  ol.referencias li { margin-bottom: 18px; }
+  ol.referencias li::marker { color: var(--verde); font-weight: 600; }
+  /* ---------- Notas del orador (tecla N) y cuadrícula (tecla G) ---------- */
+  .notas { display: none; }
+  #panel-notas {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 42vh;
+    overflow: auto;
+    background: var(--blanco);
+    border-top: 4px solid var(--verde);
+    padding: 18px 28px;
+    font-size: 18px;
+    line-height: 1.45;
+    display: none;
+    z-index: 10;
+  }
+  #panel-notas.visible { display: block; }
+  #panel-notas h4 { margin: 0 0 6px; color: var(--verde); font-size: 18px; }
+  #panel-notas p { margin: 4px 0; }
+
+  body.cuadricula { overflow: auto; }
+  body.cuadricula #escenario {
+    position: static;
+    transform: none !important;
+    width: auto;
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 24px;
+    padding: 24px;
+  }
+  body.cuadricula .slide {
+    position: relative;
+    display: block;
+    zoom: 0.18;
+    cursor: pointer;
+    outline: 6px solid transparent;
+  }
+  body.cuadricula .slide.activa { outline-color: var(--acento); }
+
+  /* ---------- PDF: una diapositiva por página, 16:9 ---------- */
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print {
+    html, body { background: var(--blanco); overflow: visible; height: auto; }
+    #escenario { position: static; transform: none !important; width: 1920px; height: auto; }
+    .slide { position: relative; display: block !important; page-break-after: always; break-after: page; }
+    #panel-notas, #verificacion { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  #verificacion { display: none; }
+</style>
+</head>
+<body>
+<div id="escenario">
+
+<!-- =============================== 1. Portada =============================== -->
+<section class="slide verde" data-tipo="portada">
+  <div class="kicker">Proyecto final · Aprendizaje de máquina</div>
+  <h1 class="portada-titulo">¿Dónde faltan salones de belleza en la Ciudad de México?</h1>
+  <p class="portada-sub">Un modelo de conteo por AGEB que compara los salones esperados según la población con los que existen, para priorizar dónde abrir.</p>
+  <div class="portada-cifras">
+    <div><b>23,535</b><span>salones de belleza</span></div>
+    <div><b>2,431</b><span>AGEB urbanas analizadas</span></div>
+    <div><b>3</b><span>fuentes públicas del INEGI</span></div>
+  </div>
+  <div class="portada-pie">
+    <span class="equipo">Karla Soto · Gustavo Pardo · Antonio Esparza</span>
+    <span class="curso-fecha">Aprendizaje de máquina – estadístico · ITAM · 15 de diciembre de 2026</span>
+  </div>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—">
+    <p>Presentarnos y el problema en una frase: dónde conviene abrir un salón de belleza en la CDMX. Las tres cifras de la franja salen de reports/tablas/cifras_control_universo_agebs.csv.</p>
+    <p><b>Pregunta probable:</b> ¿por qué salones? <b>Respuesta:</b> es el giro de servicio local con más volumen y cobertura después de abarrotes, y su demanda es de residentes (EDA 02).</p>
+  </aside>
+</section>
+
+<!-- =============================== 2. Resumen ejecutivo =============================== -->
+<section class="slide" data-tipo="contenido">
+  <h1 class="titulo">Con datos públicos podemos estimar cuántos salones debería tener cada AGEB y señalar dónde faltan</h1>
+  <p class="subtitulo">Resumen ejecutivo: situación, complicación y resolución</p>
+  <div class="cuerpo">
+    <div class="scr">
+      <div><h3>Situación</h3><p>La CDMX tiene <span class="dato">23,535 salones</span> de belleza; el 97 % son micronegocios que eligen dónde abrir sin datos de demanda por zona.</p></div>
+      <div><h3>Complicación</h3><p>El DENUE no mide aperturas (se actualiza por lotes) y los conteos por AGEB están <span class="dato">sobredispersos y con exceso de ceros</span>.</p></div>
+      <div><h3>Resolución</h3><p>Un modelo de conteo sobre <span class="dato">2,431 AGEB</span>, con el Censo 2020 como demanda, estima los salones esperados; la brecha prioriza zonas.</p></div>
+    </div>
+    <div class="caja" style="margin-top: 56px;">
+      <b>Recomendación:</b> priorizar las AGEB con brecha alta cuyo intervalo excluya el cero y verificarlas en campo antes de invertir.
+    </div>
+    <div class="pendiente" style="margin-top: 28px;">número de AGEB prioritarias y su ubicación, cuando el modelo esté entrenado.</div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. reports/tablas/cifras_control_universo_agebs.csv; eda/02_finalistas.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="1:15" data-rubrica="3.7">
+    <p>Empezar con la respuesta: el producto estima cuántos salones esperaríamos por AGEB y la brecha contra los observados señala dónde faltan.</p>
+    <p>La complicación justifica el método: no podemos medir aperturas, así que trabajamos con un corte transversal y un modelo de conteo.</p>
+    <p><b>Pregunta probable:</b> ¿qué significa "brecha alta"? <b>Respuesta:</b> muchos menos salones observados que esperados, con un intervalo que no incluye el cero.</p>
+  </aside>
+</section>
+
+<!-- =============================== 3. Agenda =============================== -->
+<section class="slide" data-tipo="contenido">
+  <h1 class="titulo">Agenda</h1>
+  <div class="cuerpo"><ol class="agenda" data-agenda style="top: 0; left: 0;"></ol></div>
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—">
+    <p>Siete secciones, de la pregunta de negocio a la recomendación. Cada integrante presenta un bloque.</p>
+  </aside>
+</section>
+
+<!-- =============================== S1. Contexto =============================== -->
+<section class="slide verde" data-tipo="separador" data-seccion="1">
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:05" data-rubrica="—"><p>Transición a contexto.</p></aside>
+</section>
+
+<!-- =============================== 4. Contexto =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="1">
+  <h1 class="titulo">La CDMX tiene 23,535 salones, 97 % micronegocios: decidir dónde abrir uno requiere datos</h1>
+  <p class="subtitulo">Salones de belleza (SCIAN 812110) por hexágono de ~0.74 km², DENUE 05/2026</p>
+  <div class="cuerpo">
+    <div class="dos-col" style="grid-template-columns: 1.15fr 1fr;">
+      <div class="figura"><img src="assets/mapa_h3_salones.png" alt="Salones por hexágono H3 en la CDMX"></div>
+      <div class="cifras-col">
+        <div><div class="cifra">23,535</div><div class="cifra-texto">salones, segundo giro en volumen después de abarrotes</div></div>
+        <div><div class="cifra">97 %</div><div class="cifra-texto">son micronegocios de 0 a 5 personas, sin cadenas</div></div>
+        <div><div class="cifra">1 : 389</div><div class="cifra-texto">un salón por cada 389 habitantes; de 19 a 32 por cada 10 mil, según la alcaldía</div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/02_finalistas.csv; eda/04_salones_por_alcaldia_poblacion.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:45" data-rubrica="3.1 contexto y relevancia">
+    <p>Es un mercado grande y atomizado: miles de micronegocios que deciden su ubicación sin información de demanda. El mapa muestra dónde están: se concentran en el centro y el oriente.</p>
+    <p>La oferta por habitante cambia casi al doble entre alcaldías: hay espacio para priorizar zonas con datos.</p>
+    <p><b>Pregunta probable:</b> ¿quién usaría esto? <b>Respuesta:</b> emprendedores, franquicias de servicios personales y programas públicos de apoyo a micronegocios.</p>
+  </aside>
+</section>
+
+<!-- =============================== S2. Objetivos =============================== -->
+<section class="slide verde" data-tipo="separador" data-seccion="2">
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:05" data-rubrica="—"><p>Transición a objetivos.</p></aside>
+</section>
+
+<!-- =============================== 5. Objetivos =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="2">
+  <h1 class="titulo">Estimamos los salones esperados por AGEB según su población; la brecha prioriza dónde abrir</h1>
+  <p class="subtitulo">Objetivo, pregunta y definición de la brecha</p>
+  <div class="cuerpo">
+    <div class="dos-col mitad" style="align-items: start;">
+      <div>
+        <p style="margin: 0 0 12px; color: var(--gris-oscuro);">Brecha de oferta por AGEB</p>
+        <div class="formula">brecha = salones esperados − salones observados</div>
+        <p style="margin: 0;">Pregunta: <b>¿en qué AGEB hay muchos menos salones de los que su población haría esperar?</b></p>
+      </div>
+      <ul class="vinetas">
+        <li>Estimar el conteo esperado de salones por AGEB con el perfil del Censo 2020.</li>
+        <li>Validar el modelo fuera de muestra, separando zonas para evitar fuga de información.</li>
+        <li>Entregar un ranking de AGEB con su brecha e intervalo. Se usa ML porque la relación entre perfil y oferta no es lineal.</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:45" data-rubrica="3.1 objetivos">
+    <p>La brecha positiva significa que faltan salones respecto a lo que la población haría esperar.</p>
+    <p>El aprendizaje de máquina entra en dos lugares: modelos flexibles para el conteo esperado y validación fuera de muestra.</p>
+    <p><b>Pregunta probable:</b> ¿por qué no solo dividir salones entre población? <b>Respuesta:</b> porque la oferta no crece en proporción a la población (elasticidad 0.76) y depende del perfil; eso lo resuelve el modelo.</p>
+  </aside>
+</section>
+
+<!-- =============================== S3. Datos y metodología =============================== -->
+<section class="slide verde" data-tipo="separador" data-seccion="3">
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="0:05" data-rubrica="—"><p>Transición a datos.</p></aside>
+</section>
+
+<!-- =============================== 6. Fuentes =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="3">
+  <h1 class="titulo">Tres fuentes del INEGI, unidas por la clave AGEB, cubren el 99.8 % de los salones</h1>
+  <p class="subtitulo">DENUE (oferta), Censo 2020 (demanda) y marco geoestadístico (polígonos), unidos por una clave de 13 caracteres</p>
+  <div class="cuerpo">
+    <div class="dos-col">
+      <div class="figura"><img src="assets/conexion_fuentes_ageb.png" alt="Diagrama de las tres fuentes unidas por la clave AGEB"></div>
+      <div>
+        <div class="cifra">99.8 %</div>
+        <div class="cifra-texto">de los salones queda en el universo del modelo: 23,498 de 23,535</div>
+        <div class="cifra-detalle" style="margin-top: 28px;">2,431 AGEB urbanas con Censo y polígono. Los 37 salones fuera están en localidades rurales sin Censo urbano.</div>
+      </div>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020; Marco Geoestadístico 2020. cifras_control_universo_agebs.csv; eda/04_cruce_salones.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="0:45" data-rubrica="3.2 fuentes y variables">
+    <p>Cada fuente pasa por un ETL con reglas de calidad que detienen el proceso si algo está mal y cifras control versionadas.</p>
+    <p>La llave común es la AGEB: entidad, municipio, localidad y AGEB. Casi todos los salones tienen pareja en las tres fuentes.</p>
+    <p><b>Pregunta probable:</b> ¿qué pasa con los 37 salones fuera? <b>Respuesta:</b> están en pueblos rurales de Tlalpan, Milpa Alta, Tláhuac y Xochimilco, donde el Censo urbano no tiene datos; se declaran como límite.</p>
+  </aside>
+</section>
+
+<!-- =============================== 7. Calidad DENUE =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="3">
+  <h1 class="titulo">El DENUE se actualiza por lotes: el 90 % de las altas por CLEE son recodificaciones, no aperturas</h1>
+  <p class="subtitulo">Altas de establecimientos entre 05/2025 y 05/2026, todos los giros de la CDMX</p>
+  <div class="cuerpo">
+    <div class="dos-col">
+      <div class="figura"><img src="assets/altas_id_clee.png" alt="Altas por CLEE contra altas por identificador"></div>
+      <ul class="vinetas">
+        <li><span class="dato">85,789</span> registros conservaron su <i>id</i> y solo cambiaron de clave CLEE.</li>
+        <li>En salones, el mismo año: <span class="dato">68 altas y 0 bajas</span>.</li>
+        <li>Por eso el modelo usa una sola edición (05/2026) y no flujos de aperturas.</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2025 y 05/2026. eda/01_altas_bajas_id_clee.csv; eda/01_movimientos_salones.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="1:00" data-rubrica="3.2 calidad e inconsistencias">
+    <p>Contar altas por CLEE multiplica por diez el movimiento aparente: el INEGI reasignó claves en 05/2026.</p>
+    <p>El identificador estable es <i>id</i>. Aun con él, el directorio casi no registra cierres entre censos, así que no puede validar aperturas.</p>
+    <p><b>Pregunta probable:</b> ¿entonces el DENUE no sirve? <b>Respuesta:</b> sirve como fotografía de una edición: cada edición es limpia por dentro; los problemas están entre ediciones.</p>
+  </aside>
+</section>
+
+<!-- =============================== 8. Universo y ceros =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="3">
+  <h1 class="titulo">El universo son 2,431 AGEB del Censo; casi 7 de cada 10 sin salones son zonas sin comercio</h1>
+  <p class="subtitulo">AGEB urbanas con Censo 2020 y polígono; salones del DENUE 05/2026</p>
+  <div class="cuerpo">
+    <div class="dos-col" style="grid-template-columns: 1fr 1fr;">
+      <div class="figura mapa">
+        <img src="assets/mapa_universo.png" alt="Mapa del universo de AGEB">
+        <ul class="leyenda">
+          <li><i style="background: var(--gris-claro);"></i>Con salones: 2,164</li>
+          <li><i style="background: var(--verde);"></i>Sin salones, habitadas: 250</li>
+          <li><i style="background: var(--gris-oscuro);"></i>Sin población: 17</li>
+        </ul>
+      </div>
+      <ul class="vinetas">
+        <li><span class="dato">262 AGEB sin salones</span> (10.8 %) se quedan como ceros reales; 12 no tienen población y salen del ajuste.</li>
+        <li>182 (69 %) tienen menos de 20 negocios de otros giros. Solo <span class="dato">17</span> tienen 1,000 habitantes o más y 50 negocios: las candidatas reales.</li>
+        <li>Faltantes: 135 valores suprimidos por el INEGI en 24 AGEB, marcados y no imputados.</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv; cifras_control_censo_ageb.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="1:00" data-rubrica="3.2 faltantes / 3.3 transformaciones">
+    <p>El universo lo define la demanda (dónde vive la gente), no la variable respuesta: elegir solo AGEB con salones sesgaría el modelo.</p>
+    <p>Los porcentajes de vivienda se calculan sobre el total de viviendas particulares habitadas (tvivparhab), como indica el diccionario del INEGI.</p>
+    <p><b>Pregunta probable:</b> ¿por qué no imputan los suprimidos? <b>Respuesta:</b> son 24 AGEB casi sin habitantes (mediana de 16); se marcan y el modelo decide cómo tratarlas.</p>
+  </aside>
+</section>
+
+<!-- =============================== 9. Sobredispersión =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="3">
+  <h1 class="titulo">Los conteos están sobredispersos y con exceso de ceros: ni Poisson ni la binomial negativa bastan</h1>
+  <p class="subtitulo">AGEB habitadas sin salones: observadas contra esperadas por cada modelo (2,390 AGEB con datos completos)</p>
+  <div class="cuerpo">
+    <div class="dos-col">
+      <div class="figura"><img src="assets/ceros_esperados.png" alt="Ceros observados contra esperados"></div>
+      <div>
+        <div class="cifra">8 ×</div>
+        <div class="cifra-texto">la varianza de los salones por AGEB es 8 veces su media</div>
+        <div class="cifra-detalle" style="margin-top: 28px;">Faltan unos 89 ceros que ni la población ni el perfil explican: se compara la binomial negativa contra un modelo de dos partes (<i>hurdle</i>).</div>
+      </div>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="0:45" data-rubrica="3.3 EDA">
+    <p>Poisson supone varianza igual a la media; aquí es ocho veces mayor y espera solo 39 ceros donde hay 231.</p>
+    <p>La binomial negativa corrige la dispersión, pero aún faltan unos 89 ceros: por eso evaluamos un modelo de dos partes, que separa "¿hay salones?" de "¿cuántos?".</p>
+    <p><b>Pregunta probable:</b> ¿por qué no un modelo inflado en ceros? <b>Respuesta:</b> el de dos partes se interpreta mejor; ambos se comparan con la misma validación.</p>
+  </aside>
+</section>
+
+<!-- =============================== 10. Variables =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="3">
+  <h1 class="titulo">Los salones crecen menos que la población (elasticidad 0.76): entra como variable, no como <i>offset</i></h1>
+  <p class="subtitulo">Salones por cada 10 mil habitantes según el tamaño de la AGEB (AGEB con 100 habitantes o más)</p>
+  <div class="cuerpo">
+    <div class="dos-col">
+      <div class="figura"><img src="assets/tasa_por_tamano.png" alt="Salones por cada 10 mil habitantes según el tamaño de la AGEB"></div>
+      <ul class="vinetas">
+        <li>Duplicar la población se asocia con <span class="dato">70 % más salones</span>, no con el doble.</li>
+        <li>Demanda del Censo: población, edad, escolaridad y viviendas con automóvil o internet.</li>
+        <li class="pendiente" style="list-style: none; margin-left: -30px;">variables finales del modelo y su construcción (módulo features).</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_salones_vs_poblacion.csv; eda/04_poblacion_por_tamano.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="0:45" data-rubrica="3.3 ingeniería de variables">
+    <p>Un <i>offset</i> obliga a que los salones sean proporcionales a la población; los datos dicen que no lo son (Poisson con todas las AGEB habitadas: 0.76).</p>
+    <p>Por eso log(población) entra como variable con coeficiente libre, junto con el perfil del Censo.</p>
+    <p><b>Pregunta probable:</b> ¿por qué baja la tasa en AGEB grandes? <b>Respuesta:</b> en AGEB pequeñas, unos cuantos salones elevan mucho la tasa; además, parte de la clientela viene de otras zonas.</p>
+  </aside>
+</section>
+
+<!-- =============================== S4. Modelos =============================== -->
+<section class="slide verde" data-tipo="separador" data-seccion="4">
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:05" data-rubrica="—"><p>Transición a modelos.</p></aside>
+</section>
+
+<!-- =============================== 11. Modelos =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="4">
+  <h1 class="titulo">Comparamos cuatro modelos de menor a mayor complejidad; cada uno corrige una limitación del anterior</h1>
+  <p class="subtitulo">Modelos candidatos para el conteo esperado de salones por AGEB</p>
+  <div class="cuerpo">
+    <table class="datos">
+      <tr><th>Modelo</th><th>Por qué</th><th>Hiperparámetros</th></tr>
+      <tr><td>Línea base</td><td>Tasa de salones por habitante de la ciudad: el mínimo a superar</td><td>—</td></tr>
+      <tr><td>Binomial negativa</td><td>Corrige la sobredispersión (varianza 8 veces la media)</td><td>—</td></tr>
+      <tr><td>Dos partes (<i>hurdle</i>)</td><td>Separa "¿hay salones?" de "¿cuántos?": exceso de ceros</td><td>—</td></tr>
+      <tr><td>Árboles con pérdida Poisson</td><td>Relaciones no lineales e interacciones del perfil</td><td>—</td></tr>
+    </table>
+    <div class="pendiente" style="margin-top: 32px;">hiperparámetros elegidos y especificación final de cada modelo (módulo training).</div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: diseño del equipo con base en eda/04_ceros_y_dispersion.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.4 modelos">
+    <p>La escalera de modelos responde a lo que encontramos en los datos: dispersión, ceros y no linealidad.</p>
+    <p>Cada modelo se reporta contra la línea base, como pide el proyecto.</p>
+    <p><b>Pregunta probable:</b> ¿por qué no redes neuronales? <b>Respuesta:</b> son unas 2,400 observaciones; un modelo más complejo no se justifica y perdería interpretabilidad.</p>
+  </aside>
+</section>
+
+<!-- =============================== S5. Evaluación =============================== -->
+<section class="slide verde" data-tipo="separador" data-seccion="5">
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:05" data-rubrica="—"><p>Transición a evaluación.</p></aside>
+</section>
+
+<!-- =============================== 12. Validación espacial =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="5">
+  <h1 class="titulo">Las AGEB vecinas se parecen: validamos por bloques espaciales para evitar fuga de información</h1>
+  <p class="subtitulo">I de Moran entre AGEB vecinas por variable (0 = sin patrón; todas con p ≤ 0.002)</p>
+  <div class="cuerpo">
+    <div class="dos-col">
+      <div class="figura"><img src="assets/moran_vecinos.png" alt="I de Moran por variable"></div>
+      <ul class="vinetas">
+        <li>Validar al azar daría métricas optimistas: la AGEB de prueba tendría vecinas casi iguales en el entrenamiento.</li>
+        <li><span class="dato">36 bloques</span> espaciales (H3) contra 16 alcaldías de 31 a 458 AGEB.</li>
+        <li>La brecha se calcula fuera de muestra: cada AGEB la predice un modelo que no la vio.</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_semejanza_agebs.csv; eda/04_h3_bloques_validacion.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="1:00" data-rubrica="3.5 partición, validación y fuga">
+    <p>El I de Moran mide si las vecinas se parecen más que al azar. Todas las variables lo hacen, sobre todo el perfil socioeconómico.</p>
+    <p>Por eso los pliegues son bloques espaciales; los bloques de la orilla con muy pocas AGEB se fusionan con un vecino.</p>
+    <p><b>Pregunta probable:</b> ¿por qué no solo por alcaldía? <b>Respuesta:</b> la alcaldía explica poco de las diferencias entre AGEB y sus tamaños son muy desiguales.</p>
+  </aside>
+</section>
+
+<!-- =============================== 13. Comparación =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="5">
+  <h1 class="titulo">[PENDIENTE] Comparación de los modelos contra la línea base, por bloque espacial</h1>
+  <p class="subtitulo">Métrica fuera de muestra con validación por bloques</p>
+  <div class="cuerpo">
+    <div class="pendiente">métrica elegida (devianza o MAE) de cada modelo contra la línea base, con su variación entre bloques.</div>
+    <div class="pendiente" style="margin-top: 28px;">error por alcaldía: dónde generaliza peor el mejor modelo.</div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: pendiente (módulo evaluation).</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.5 comparación y generalización">
+    <p>Reportar la métrica del mejor modelo contra la línea base y su dispersión entre bloques.</p>
+    <p><b>Pregunta probable:</b> ¿cómo eligieron la métrica? <b>Respuesta:</b> la devianza es la natural para conteos; el MAE se reporta por ser más fácil de interpretar.</p>
+  </aside>
+</section>
+
+<!-- =============================== S6. Hallazgos =============================== -->
+<section class="slide verde" data-tipo="separador" data-seccion="6">
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:05" data-rubrica="—"><p>Transición a hallazgos.</p></aside>
+</section>
+
+<!-- =============================== 14a. Mapa de tasa =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="6">
+  <h1 class="titulo">Antes del modelo, la oferta por habitante ya varía mucho: 221 AGEB habitadas no tienen salones</h1>
+  <p class="subtitulo">Salones por cada 10 mil habitantes por AGEB (AGEB con 100 habitantes o más), DENUE 05/2026 y Censo 2020</p>
+  <div class="cuerpo">
+    <div class="dos-col" style="grid-template-columns: 1.3fr 1fr;">
+      <div class="figura"><img src="assets/mapa_tasa_ageb.png" alt="Salones por cada 10 mil habitantes por AGEB"></div>
+      <ul class="vinetas">
+        <li>La ciudad tiene <span class="dato">25.7 salones por cada 10 mil habitantes</span>.</li>
+        <li>En dorado, <span class="dato">221 AGEB</span> con 100 habitantes o más y ningún salón.</li>
+        <li>La tasa no separa demanda de oferta: el modelo estima cuántos salones debería tener cada AGEB (página siguiente).</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv; eda/04_poblacion_por_tamano.csv; eda/04_salones_por_alcaldia_poblacion.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.6 hallazgos (descriptivo)">
+    <p>Primer hallazgo, sin modelo: la oferta por habitante cambia mucho entre AGEB vecinas, y hay zonas habitadas sin ningún salón.</p>
+    <p>Las 221 AGEB doradas son las 262 sin salones menos las 12 sin población y las 29 con menos de 100 habitantes.</p>
+    <p><b>Pregunta probable:</b> ¿entonces las doradas son las oportunidades? <b>Respuesta:</b> no todavía: muchas son zonas casi sin comercio; el modelo dice cuáles tienen demanda para tener salones.</p>
+  </aside>
+</section>
+
+<!-- =============================== 14. Ranking =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="6">
+  <h1 class="titulo">[PENDIENTE] Las AGEB con mayor brecha y su intervalo</h1>
+  <p class="subtitulo">Brecha = salones esperados − observados, fuera de muestra</p>
+  <div class="cuerpo">
+    <div class="dos-col mitad">
+      <div class="pendiente">mapa de la brecha por AGEB.</div>
+      <div class="pendiente">ranking de las 10 AGEB con mayor brecha, con intervalo.</div>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: pendiente (módulo inference).</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="1:00" data-rubrica="3.6 hallazgos">
+    <p>Mostrar dónde se concentran las brechas y cuántas AGEB tienen un intervalo que excluye el cero.</p>
+    <p><b>Pregunta probable:</b> ¿una brecha alta garantiza demanda? <b>Respuesta:</b> no; indica dónde mirar primero (ver limitaciones).</p>
+  </aside>
+</section>
+
+<!-- =============================== 15. Explicación y equidad =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="6">
+  <h1 class="titulo">[PENDIENTE] Qué variables explican la oferta y dónde falla el modelo</h1>
+  <p class="subtitulo">Importancia de variables y error por grupo de AGEB</p>
+  <div class="cuerpo">
+    <div class="dos-col mitad">
+      <div class="pendiente">importancia de las variables del mejor modelo.</div>
+      <div class="pendiente">error por alcaldía y por nivel socioeconómico (equidad).</div>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: pendiente (módulo evaluation).</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.6 interpretación y equidad">
+    <p>Interpretar las variables más importantes y revisar si el modelo falla más en algún tipo de zona.</p>
+    <p><b>Pregunta probable:</b> ¿el modelo favorece zonas de mayor ingreso? <b>Respuesta:</b> se revisa con el error por nivel socioeconómico.</p>
+  </aside>
+</section>
+
+<!-- =============================== 16. Limitaciones =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="6">
+  <h1 class="titulo">La brecha no distingue falta de oferta de sub-registro: 41 % de los salones entró en un solo lote</h1>
+  <p class="subtitulo">Qué no dice la brecha</p>
+  <div class="cuerpo">
+    <div class="cifras">
+      <div><div class="cifra">41 %</div><div class="cifra-texto">de los salones vigentes entró con el lote del Censo Económico 2024</div><div class="cifra-detalle">el directorio pudo sub-registrar micronegocios</div></div>
+      <div><div class="cifra">140</div><div class="cifra-texto">AGEB con al menos un cuarto de su entorno fuera de la CDMX</div><div class="cifra-detalle">ahí la competencia observada es menor que la real</div></div>
+      <div><div class="cifra">37</div><div class="cifra-texto">salones en zonas rurales quedan fuera del universo</div><div class="cifra-detalle">el modelo no habla de las zonas rurales</div></div>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Marco Geoestadístico 2020. eda/02_finalistas.csv; eda/04_efecto_borde.csv; eda/04_cruce_salones.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="0:45" data-rubrica="3.6 limitaciones">
+    <p>Una brecha alta puede ser falta de salones o salones que el DENUE no registró: hay que verificar en campo.</p>
+    <p>En el borde con el Estado de México falta la competencia del otro lado del límite; esas AGEB se marcan.</p>
+    <p><b>Pregunta probable:</b> ¿cómo corregirían el borde? <b>Respuesta:</b> sumando el DENUE del Estado de México en una franja de 2 km alrededor del límite.</p>
+  </aside>
+</section>
+
+<!-- =============================== S7. Conclusiones =============================== -->
+<section class="slide verde" data-tipo="separador" data-seccion="7">
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:05" data-rubrica="—"><p>Transición a conclusiones.</p></aside>
+</section>
+
+<!-- =============================== 17. Recomendaciones =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="7">
+  <h1 class="titulo">Recomendamos priorizar las AGEB con brecha alta y verificarlas en campo antes de invertir</h1>
+  <p class="subtitulo">Recomendaciones de negocio y extensiones</p>
+  <div class="cuerpo">
+    <ul class="vinetas">
+      <li><b>Usar la brecha como filtro, no como veredicto:</b> visitar las AGEB prioritarias para descartar sub-registro antes de decidir.</li>
+      <li><b>Empezar por las zonas pobladas y comerciales sin salones:</b> hoy son 17 AGEB con 1,000 habitantes o más y 50 negocios de otros giros.</li>
+      <li><b>Extensiones:</b> competencia del Estado de México en el borde, competencia por distancia con H3 y actualización con el siguiente Censo.</li>
+    </ul>
+    <div class="pendiente" style="margin-top: 12px;">lista final de AGEB prioritarias según el modelo.</div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv; eda/04_efecto_borde.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:45" data-rubrica="3.7 conclusiones y recomendaciones">
+    <p>El producto prioriza dónde mirar; la decisión final requiere una visita de campo.</p>
+    <p>Las extensiones atacan las limitaciones que ya identificamos.</p>
+    <p><b>Pregunta probable:</b> ¿cada cuánto se actualizaría? <b>Respuesta:</b> con cada edición del DENUE; el pipeline completo corre con cinco comandos.</p>
+  </aside>
+</section>
+
+<!-- =============================== 18. Cierre =============================== -->
+<section class="slide verde" data-tipo="cierre">
+  <div class="kicker">Proyecto final · Aprendizaje de máquina</div>
+  <h1 class="portada-titulo">Gracias. Preguntas.</h1>
+  <p class="portada-sub" style="top: 320px;">¿Dónde faltan salones de belleza en la Ciudad de México?</p>
+  <div class="portada-pie" style="bottom: 150px;">
+    <span class="equipo">Karla Soto · Gustavo Pardo · Antonio Esparza</span>
+    <span class="curso-fecha">Respaldo en el apéndice (A1–A6) y referencias en los anexos (R1–R5)</span>
+  </div>
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—"><p>Abrir preguntas. El apéndice tiene respaldo para cifras control, CLEE, ceros, validación y H2; los anexos, fuentes, código, evidencia, referencias y glosario.</p></aside>
+</section>
+
+<!-- =============================== Apéndice =============================== -->
+<section class="slide" data-tipo="contenido" data-apendice="si">
+  <h1 class="titulo">Cada etapa del ETL cuadra con su fuente: cifras control de las cuatro tablas</h1>
+  <p class="subtitulo">Apéndice · cifras control versionadas en reports/tablas/</p>
+  <div class="cuerpo">
+    <table class="datos">
+      <tr><th>Etapa</th><th>Control</th><th class="num">Resultado</th></tr>
+      <tr><td>DENUE 05/2026</td><td>Registros de la CDMX</td><td class="num">462,732</td></tr>
+      <tr><td>Censo 2020</td><td>AGEB urbanas / población cubierta de la CDMX</td><td class="num">2,433 / 99.3 %</td></tr>
+      <tr><td>Marco geoestadístico 2020</td><td>Establecimientos dentro de la AGEB de su clave</td><td class="num">99.86 %</td></tr>
+      <tr class="resaltada"><td>Tabla por AGEB</td><td>AGEB del universo / salones dentro</td><td class="num">2,431 / 99.84 %</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: cifras_control_denue_cdmx.csv; cifras_control_censo_ageb.csv; cifras_control_marco_ageb.csv; cifras_control_universo_agebs.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="—" data-rubrica="defensa"><p>Respaldo: cada ETL se detiene si falla una regla estructural y deja sus cifras control versionadas.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-apendice="si">
+  <h1 class="titulo">El identificador estable es <i>id</i>: en 05/2026 el INEGI reasignó la CLEE a 85,789 registros</h1>
+  <p class="subtitulo">Apéndice · altas por id contra altas por CLEE, por ventana entre ediciones</p>
+  <div class="cuerpo">
+    <table class="datos">
+      <tr><th>Ventana</th><th class="num">Altas por id</th><th class="num">Altas por CLEE</th><th class="num">Mismo id, otra CLEE</th></tr>
+      <tr><td>05/2024 → 05/2025</td><td class="num">141,868</td><td class="num">160,182</td><td class="num">18,316</td></tr>
+      <tr class="resaltada"><td>05/2025 → 05/2026</td><td class="num">9,686</td><td class="num">95,471</td><td class="num">85,789</td></tr>
+      <tr><td>05/2026 → 11/2026</td><td class="num">1,018</td><td class="num">1,170</td><td class="num">152</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE. eda/01_altas_bajas_id_clee.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="—" data-rubrica="defensa"><p>Respaldo de la página de calidad del DENUE.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-apendice="si">
+  <h1 class="titulo">Los ceros se quedan como ceros reales y se compara la binomial negativa con un modelo de dos partes</h1>
+  <p class="subtitulo">Apéndice · tratamiento de las AGEB sin salones</p>
+  <div class="cuerpo">
+    <table class="datos">
+      <tr><th>Indicador</th><th class="num">Valor</th></tr>
+      <tr><td>AGEB sin salones (de 2,431)</td><td class="num">262</td></tr>
+      <tr><td>Sin salones y sin población (fuera del ajuste)</td><td class="num">12</td></tr>
+      <tr><td>Sin salones con menos de 20 negocios de otros giros</td><td class="num">182</td></tr>
+      <tr class="resaltada"><td>Sin salones con 1,000 habitantes o más y 50 negocios o más</td><td class="num">17</td></tr>
+      <tr><td>Ceros observados / esperados por la binomial negativa</td><td class="num">231 / 138 a 142</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="—" data-rubrica="defensa"><p>Respaldo de las páginas de universo y sobredispersión.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-apendice="si">
+  <h1 class="titulo">Los bloques H3 dan más pliegues que las alcaldías; los de la orilla se fusionan con un vecino</h1>
+  <p class="subtitulo">Apéndice · grupos para la validación cruzada espacial (AGEB por grupo)</p>
+  <div class="cuerpo">
+    <table class="datos">
+      <tr><th>Agrupación</th><th class="num">Grupos</th><th class="num">Mínimo</th><th class="num">Mediana</th><th class="num">Máximo</th></tr>
+      <tr><td>Alcaldía</td><td class="num">16</td><td class="num">31</td><td class="num">126</td><td class="num">458</td></tr>
+      <tr><td>Bloque H3, resolución 5</td><td class="num">7</td><td class="num">14</td><td class="num">163</td><td class="num">970</td></tr>
+      <tr class="resaltada"><td>Bloque H3, resolución 6</td><td class="num">36</td><td class="num">1</td><td class="num">61</td><td class="num">207</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: Marco Geoestadístico 2020. eda/04_h3_bloques_validacion.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="—" data-rubrica="defensa"><p>Respaldo de la página de validación espacial.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-apendice="si">
+  <h1 class="titulo">H2 reformulada: el DENUE no permite validar aperturas, solo la cobertura del lote 2024-11</h1>
+  <p class="subtitulo">Apéndice · movimientos de salones entre ediciones</p>
+  <div class="cuerpo">
+    <table class="datos">
+      <tr><th>Ventana</th><th class="num">Altas</th><th class="num">Altas del lote 2024-11</th><th class="num">Bajas</th></tr>
+      <tr><td>11/2022 → 05/2024</td><td class="num">124</td><td class="num">0</td><td class="num">38</td></tr>
+      <tr class="resaltada"><td>05/2024 → 05/2025</td><td class="num">10,666</td><td class="num">9,632</td><td class="num">7,607</td></tr>
+      <tr><td>05/2025 → 05/2026</td><td class="num">68</td><td class="num">0</td><td class="num">0</td></tr>
+    </table>
+    <p style="margin-top: 32px;">La hipótesis original (el modelo predice aperturas) no se puede probar: entre censos casi no hay altas ni bajas. Se reformula como validación de cobertura con el lote 2024-11.</p>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE. eda/01_movimientos_salones.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="—" data-rubrica="defensa"><p>Respaldo de por qué no se modelan aperturas.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-apendice="si">
+  <h1 class="titulo">Calidad geoespacial: el 99.86 % de los negocios cae en la AGEB de su clave</h1>
+  <p class="subtitulo">Apéndice · validaciones con los polígonos del marco geoestadístico</p>
+  <div class="cuerpo">
+    <table class="datos">
+      <tr><th>Validación</th><th class="num">Resultado</th></tr>
+      <tr class="resaltada"><td>Establecimientos dentro de la AGEB de su clave</td><td class="num">99.86 %</td></tr>
+      <tr><td>Salones que comparten coordenada con otro salón</td><td class="num">11.9 %</td></tr>
+      <tr><td>AGEB a 1 km o menos del límite estatal</td><td class="num">383</td></tr>
+      <tr><td>AGEB con un cuarto o más de su entorno fuera de la CDMX</td><td class="num">140</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: Marco Geoestadístico 2020; DENUE 05/2026. cifras_control_marco_ageb.csv; eda/04_coordenadas_repetidas.csv; eda/04_efecto_borde.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Antonio Esparza" data-tiempo="—" data-rubrica="defensa"><p>Respaldo de la calidad de las coordenadas y del efecto de borde.</p></aside>
+</section>
+
+
+<!-- =============================== Anexos =============================== -->
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R1 · Fuentes de datos: diez descargas del INEGI, cada una con fecha y hash</h1>
+  <p class="subtitulo">Ruta base inegi.org.mx/contenidos/…; la URL completa está en config.yaml y en data/raw/*/manifest.json</p>
+  <div class="cuerpo">
+    <table class="datos compacta">
+      <tr><th>Fuente</th><th>Edición</th><th>Archivo</th><th>Descarga</th><th>sha256 (inicio)</th></tr>
+      <tr><td>DENUE, CDMX completa</td><td>05/2021</td><td>denue_09_0521_csv.zip</td><td>05/12/2026</td><td>d01083ea23ac</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>11/2021</td><td>denue_09_1121_csv.zip</td><td>05/12/2026</td><td>7c47a35f4064</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>05/2022</td><td>denue_09_0522_csv.zip</td><td>05/12/2026</td><td>7a877163ab34</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>11/2022</td><td>denue_09_1122_csv.zip</td><td>05/12/2026</td><td>eb9f543d3a6a</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>05/2024</td><td>denue_09_0524_csv.zip</td><td>06/12/2026</td><td>075e274d5b5c</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>05/2025</td><td>denue_09_0525_csv.zip</td><td>05/12/2026</td><td>3f885d7c5039</td></tr>
+      <tr class="resaltada"><td>DENUE, CDMX completa</td><td>05/2026</td><td>denue_09_0526_csv.zip</td><td>05/12/2026</td><td>83579cbd1375</td></tr>
+      <tr><td>DENUE, CDMX completa</td><td>11/2026</td><td>denue_09_csv.zip</td><td>06/12/2026</td><td>91a83d544606</td></tr>
+      <tr><td>Censo 2020, AGEB urbana</td><td>2020</td><td>ageb_mza_urbana_09_cpv2020_csv.zip</td><td>06/12/2026</td><td>1f5f123b8e9a</td></tr>
+      <tr><td>Marco Geoestadístico</td><td>2020</td><td>09_ciudaddemexico.zip</td><td>06/12/2026</td><td>685b912f5458</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI. reports/tablas/eda/04_inventario_descargas.csv; src/geonegocio_cdmx/config/config.yaml.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>Trazabilidad de cada archivo descargado: si el INEGI reemplaza uno, el hash deja de coincidir.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R2 · Código y reproducibilidad: el análisis completo se rehace con siete comandos</h1>
+  <p class="subtitulo">Repositorio github.com/karlanalytik/geonegocio-cdmx, rama develop; paquete src/geonegocio_cdmx/</p>
+  <div class="cuerpo">
+    <pre class="comandos">uv sync --frozen                                     # entorno exacto (uv.lock)
+uv run python -m geonegocio_cdmx.etl.download        # DENUE: descarga y manifiesto
+uv run python -m geonegocio_cdmx.etl.denue           # DENUE homologado, reglas DQ
+uv run python -m geonegocio_cdmx.etl.censo           # Censo 2020 por AGEB
+uv run python -m geonegocio_cdmx.etl.ageb            # marco geoestadístico
+uv run python -m geonegocio_cdmx.etl.universo        # tabla por AGEB del modelo
+uv run python -m geonegocio_cdmx.utils.figuras_presentacion   # figuras de esta presentación</pre>
+    <p style="margin: 28px 0 0;">Cada paso deja cifras control en reports/tablas/ y se detiene si falla una regla de calidad. Pruebas: <b>uv run pytest</b>.</p>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: README.md del repositorio.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>Respaldo de reproducibilidad: cualquier persona que clone el repositorio obtiene las mismas tablas.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R3 · Evidencia del análisis: cuatro EDA y cinco tablas de cifras control</h1>
+  <p class="subtitulo">Notebooks en notebooks/eda/ (ejecutados) y tablas en reports/tablas/</p>
+  <div class="cuerpo">
+    <div class="dos-col mitad" style="align-items: start;">
+      <table class="datos">
+        <tr><th>Notebook</th><th>Qué responde</th></tr>
+        <tr><td>01_calidad_denue</td><td>Qué mide el DENUE y qué no</td></tr>
+        <tr><td>02_eleccion_giro</td><td>Por qué salones de belleza</td></tr>
+        <tr><td>03_salones_por_ageb</td><td>Forma de la variable respuesta</td></tr>
+        <tr><td>04_validacion_datos</td><td>De las descargas al universo</td></tr>
+      </table>
+      <table class="datos">
+        <tr><th>Cifras control</th></tr>
+        <tr><td>cifras_control_denue_cdmx.csv</td></tr>
+        <tr><td>cifras_control_censo_ageb.csv</td></tr>
+        <tr><td>cifras_control_cruce_denue_censo.csv</td></tr>
+        <tr><td>cifras_control_marco_ageb.csv</td></tr>
+        <tr><td>cifras_control_universo_agebs.csv</td></tr>
+      </table>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: notebooks/eda/; reports/tablas/; reports/tablas/eda/.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>Dónde está cada cifra de la presentación: la nota de fuente de cada página apunta a una de estas tablas.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R4 · Referencias metodológicas</h1>
+  <p class="subtitulo">Modelos de conteo, validación espacial, autocorrelación y malla hexagonal</p>
+  <div class="cuerpo">
+    <ol class="referencias">
+      <li>Cameron, A. C. y Trivedi, P. K. (2013). <i>Regression Analysis of Count Data</i> (2.ª ed.). Cambridge University Press. ISBN 978-1-107-01416-9.</li>
+      <li>Mullahy, J. (1986). Specification and testing of some modified count data models. <i>Journal of Econometrics</i>, 33(3), 341–365. doi:10.1016/0304-4076(86)90002-3.</li>
+      <li>Roberts, D. R. et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <i>Ecography</i>, 40(8), 913–929. doi:10.1111/ecog.02881.</li>
+      <li>Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. <i>Biometrika</i>, 37(1–2), 17–23. doi:10.1093/biomet/37.1-2.17.</li>
+      <li>H3: Hexagonal hierarchical geospatial indexing system. h3geo.org (biblioteca h3 4.5.1).</li>
+    </ol>
+  </div>
+  <footer class="pie"><span class="fuente">Referencias verificadas en los sitios de los editores y en catálogos académicos.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>1: binomial negativa. 2: modelo de dos partes. 3: validación por bloques. 4: I de Moran. 5: H3.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R5 · Glosario</h1>
+  <p class="subtitulo">Términos que usa la presentación</p>
+  <div class="cuerpo">
+    <table class="datos compacta">
+      <tr><td><b>AGEB</b></td><td>Área geoestadística básica del INEGI; aquí, la unidad del modelo</td></tr>
+      <tr><td><b>DENUE</b></td><td>Directorio Estadístico Nacional de Unidades Económicas (la oferta)</td></tr>
+      <tr><td><b>SCIAN</b></td><td>Clasificación de actividades; 812110 = salones y clínicas de belleza</td></tr>
+      <tr><td><b>CLEE</b></td><td>Clave del establecimiento en el DENUE; cambia entre ediciones (usar <i>id</i>)</td></tr>
+      <tr><td><b>Brecha</b></td><td>Salones esperados menos observados en una AGEB</td></tr>
+      <tr><td><b>Sobredispersión</b></td><td>Varianza del conteo mayor que su media</td></tr>
+      <tr><td><b>Dos partes (<i>hurdle</i>)</b></td><td>Modelo que separa "¿hay salones?" de "¿cuántos?"</td></tr>
+      <tr><td><b>I de Moran</b></td><td>Medida de cuánto se parecen las zonas vecinas</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>Para preguntas de vocabulario.</p></aside>
+</section>
+
+</div>
+
+<div id="panel-notas"></div>
+<pre id="verificacion"></pre>
+
+<script>
+(function () {
+  "use strict";
+
+  var SECCIONES = [
+    "Contexto", "Objetivos", "Datos y metodología", "Modelos",
+    "Evaluación", "Hallazgos", "Conclusiones"
+  ];
+  var CURSO = "ITAM · Proyecto final de Aprendizaje de Máquina";
+  var escenario = document.getElementById("escenario");
+  var panel = document.getElementById("panel-notas");
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var actual = 0;
+
+  // Sección vigente de cada página: la última declarada antes de ella.
+  var seccion = 0;
+  slides.forEach(function (s) {
+    if (s.dataset.seccion) { seccion = Number(s.dataset.seccion); }
+    if (s.dataset.apendice || s.dataset.anexo || s.dataset.tipo === "cierre") { seccion = 0; }
+    s.dataset.vigente = String(seccion);
+  });
+
+  // Numeración automática: principales "n / total", apéndice "A1…" y anexos "R1…".
+  var principales = slides.filter(function (s) { return !s.dataset.apendice && !s.dataset.anexo; });
+  var apendice = slides.filter(function (s) { return s.dataset.apendice; });
+  var anexos = slides.filter(function (s) { return s.dataset.anexo; });
+  principales.forEach(function (s, i) {
+    var n = s.querySelector(".numero");
+    if (n && n.dataset.oculto !== "si") { n.textContent = (i + 1) + " / " + principales.length; }
+  });
+  apendice.forEach(function (s, i) {
+    var n = s.querySelector(".numero");
+    if (n) { n.textContent = "A" + (i + 1) + " / A" + apendice.length; }
+  });
+  anexos.forEach(function (s, i) {
+    var n = s.querySelector(".numero");
+    if (n) { n.textContent = "R" + (i + 1) + " / R" + anexos.length; }
+  });
+
+  // Pie común: la fuente sube encima del pie y el indicador de sección va a la izquierda del
+  // pie, discreto. Los separadores muestran la agenda completa.
+  slides.forEach(function (s) {
+    var vigente = Number(s.dataset.vigente);
+    var pie = s.querySelector(".pie");
+    if (pie) {
+      var fuente = pie.querySelector(".fuente");
+      if (fuente && fuente.textContent.trim()) {
+        var nota = document.createElement("p");
+        nota.className = "fuente-nota";
+        nota.innerHTML = fuente.innerHTML;
+        s.insertBefore(nota, pie);
+      }
+      if (fuente) { fuente.remove(); }
+      var curso = pie.querySelector(".curso");
+      if (curso) { curso.textContent = CURSO; }
+      var nav = document.createElement("nav");
+      nav.className = "indicador";
+      if (s.dataset.tipo === "contenido") {
+        if (s.dataset.apendice) {
+          nav.innerHTML = '<span class="actual">Apéndice</span>';
+        } else if (s.dataset.anexo) {
+          nav.innerHTML = '<span class="actual">Anexos: referencias</span>';
+        } else {
+          nav.innerHTML = SECCIONES.map(function (nombre, i) {
+            return '<span class="' + (i + 1 === vigente ? "actual" : "") + '">' + (i + 1) + " " + nombre + "</span>";
+          }).join("");
+        }
+      }
+      pie.insertBefore(nav, pie.firstChild);
+    }
+    var lista = s.querySelector("[data-agenda]");
+    if (s.dataset.tipo === "separador") {
+      s.insertAdjacentHTML("afterbegin",
+        '<div class="sep-etiqueta">Sección ' + vigente + " de " + SECCIONES.length + "</div>" +
+        '<h1 class="sep-titulo">' + SECCIONES[vigente - 1] + "</h1>" +
+        '<ol class="agenda" data-agenda></ol>');
+      lista = s.querySelector("[data-agenda]");
+    }
+    if (lista) {
+      lista.innerHTML = SECCIONES.map(function (nombre, i) {
+        return '<li class="' + (i + 1 === vigente ? "actual" : "") + '"><span>' + (i + 1) + "</span>" + nombre + "</li>";
+      }).join("");
+    }
+  });
+
+  function ajustar() {
+    if (document.body.classList.contains("cuadricula")) { return; }
+    var escala = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    var x = (window.innerWidth - 1920 * escala) / 2;
+    var y = (window.innerHeight - 1080 * escala) / 2;
+    escenario.style.transform = "translate(" + x + "px, " + y + "px) scale(" + escala + ")";
+  }
+
+  function notas() {
+    var aside = slides[actual].querySelector(".notas");
+    if (!aside) { panel.innerHTML = ""; return; }
+    panel.innerHTML =
+      "<h4>Página " + (actual + 1) + " · " + (aside.dataset.orador || "") +
+      " · " + (aside.dataset.tiempo || "") + " · Rúbrica: " + (aside.dataset.rubrica || "") + "</h4>" +
+      aside.innerHTML;
+  }
+
+  function ir(i) {
+    actual = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, j) { s.classList.toggle("activa", j === actual); });
+    if (location.hash !== "#" + (actual + 1)) { history.replaceState(null, "", "#" + (actual + 1)); }
+    notas();
+  }
+
+  function desdeHash() {
+    var n = parseInt(location.hash.slice(1), 10);
+    ir(isNaN(n) ? 0 : n - 1);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var tecla = e.key;
+    if (tecla === "g" || tecla === "G") {
+      document.body.classList.toggle("cuadricula");
+      if (!document.body.classList.contains("cuadricula")) { ajustar(); ir(actual); }
+      return;
+    }
+    if (document.body.classList.contains("cuadricula")) { return; }
+    if (tecla === "ArrowRight" || tecla === " " || tecla === "PageDown") { e.preventDefault(); ir(actual + 1); }
+    else if (tecla === "ArrowLeft" || tecla === "PageUp") { e.preventDefault(); ir(actual - 1); }
+    else if (tecla === "Home") { ir(0); }
+    else if (tecla === "End") { ir(slides.length - 1); }
+    else if (tecla === "n" || tecla === "N") { panel.classList.toggle("visible"); }
+  });
+
+  escenario.addEventListener("click", function (e) {
+    if (document.body.classList.contains("cuadricula")) {
+      var s = e.target.closest(".slide");
+      if (s) {
+        document.body.classList.remove("cuadricula");
+        ajustar();
+        ir(slides.indexOf(s));
+      }
+      return;
+    }
+    ir(actual + 1);
+  });
+
+  window.addEventListener("resize", ajustar);
+  window.addEventListener("hashchange", desdeHash);
+
+  // Verificación (?verificar): título de 2 líneas como máximo, nada desborda el cuerpo ni el
+  // lienzo y ninguna letra del cuerpo baja de 24 px. Escribe el resultado en #verificacion.
+  function verificar() {
+    escenario.style.transform = "none";
+    var problemas = [];
+    slides.forEach(function (s, i) {
+      slides.forEach(function (o) { o.classList.remove("activa"); });
+      s.classList.add("activa");
+      var marco = s.getBoundingClientRect();
+      var titulo = s.querySelector(".titulo");
+      if (titulo) {
+        var linea = parseFloat(getComputedStyle(titulo).lineHeight);
+        // Altura del texto sin el filete decorativo (::after: 20 px de margen + 5 px).
+        if (titulo.getBoundingClientRect().height - 25 > linea * 2 + 2) {
+          problemas.push({ pagina: i + 1, problema: "título de más de 2 líneas" });
+        }
+        var sub = s.querySelector(".subtitulo");
+        if (sub && titulo.getBoundingClientRect().bottom > sub.getBoundingClientRect().top + 1) {
+          problemas.push({ pagina: i + 1, problema: "el título invade el subtítulo" });
+        }
+        var cuerpoT = s.querySelector(".cuerpo");
+        if (sub && cuerpoT && sub.getBoundingClientRect().bottom > cuerpoT.getBoundingClientRect().top + 1) {
+          problemas.push({ pagina: i + 1, problema: "el subtítulo invade el cuerpo" });
+        }
+      }
+      var notaFuente = s.querySelector(".fuente-nota");
+      var pieV = s.querySelector(".pie");
+      var cuerpoF = s.querySelector(".cuerpo");
+      if (notaFuente && cuerpoF && notaFuente.getBoundingClientRect().top < cuerpoF.getBoundingClientRect().bottom - 1) {
+        problemas.push({ pagina: i + 1, problema: "la fuente invade el cuerpo" });
+      }
+      if (notaFuente && pieV && notaFuente.getBoundingClientRect().bottom > pieV.getBoundingClientRect().top + 1) {
+        problemas.push({ pagina: i + 1, problema: "la fuente invade el pie" });
+      }
+      if (pieV) {
+        var ind = pieV.querySelector(".indicador");
+        var der = pieV.querySelector(".curso");
+        if (ind && der && ind.getBoundingClientRect().right > der.getBoundingClientRect().left + 1) {
+          problemas.push({ pagina: i + 1, problema: "el indicador choca con el pie" });
+        }
+      }
+      var cuerpo = s.querySelector(".cuerpo");
+      if (cuerpo) {
+        var c = cuerpo.getBoundingClientRect();
+        cuerpo.querySelectorAll("*").forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.width === 0 && r.height === 0) { return; }
+          if (r.bottom > c.bottom + 1 || r.right > c.right + 1) {
+            problemas.push({ pagina: i + 1, problema: "desborda el cuerpo: " + el.tagName + " " + (el.className || "") });
+          }
+          if (el.childNodes.length && Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })) {
+            if (parseFloat(getComputedStyle(el).fontSize) < 24) {
+              problemas.push({ pagina: i + 1, problema: "letra menor a 24 px: " + el.tagName });
+            }
+          }
+        });
+      }
+      s.querySelectorAll("*").forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width && (r.right > marco.right + 1 || r.bottom > marco.bottom + 1)) {
+          problemas.push({ pagina: i + 1, problema: "sale del lienzo: " + el.tagName + " " + (el.className || "") });
+        }
+      });
+      var num = s.querySelector(".numero");
+      problemas.numeros = problemas.numeros || [];
+      problemas.numeros.push((i + 1) + ":" + (num ? num.textContent : "") + ":" + s.dataset.vigente);
+    });
+    document.getElementById("verificacion").textContent = JSON.stringify({
+      paginas: slides.length, problemas: problemas.filter(function (p) { return p.pagina; }),
+      numeros: problemas.numeros
+    });
+  }
+
+  if (location.search.indexOf("verificar") !== -1) {
+    window.addEventListener("load", verificar);
+  } else {
+    ajustar();
+    desdeHash();
+    // ?notas abre el panel de notas; ?cuadricula abre la vista de miniaturas.
+    if (location.search.indexOf("notas") !== -1) { panel.classList.add("visible"); }
+    if (location.search.indexOf("cuadricula") !== -1) { document.body.classList.add("cuadricula"); }
+  }
+})();
+</script>
+</body>
+</html>

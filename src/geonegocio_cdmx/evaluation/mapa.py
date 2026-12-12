@@ -30,7 +30,7 @@ TOLERANCIA_M = 15  # simplificación de geometrías, en metros (basta para ver A
 
 # --------------------------------------------------------------------------- lectura y unión
 def leer_poligonos(ruta: Path) -> gpd.GeoDataFrame:
-    """Lee polígonos de AGEB urbana (.shp, .gpkg, .geojson o carpeta con ``*09a.shp``).
+    """Lee polígonos de AGEB urbana (.parquet de ``etl.ageb``, .shp, .gpkg, .geojson o carpeta).
 
     Devuelve un GeoDataFrame con ``ageb_key`` (13 caracteres, igual que el cruce DENUE y Censo)
     y geometría en EPSG:4326.
@@ -41,9 +41,13 @@ def leer_poligonos(ruta: Path) -> gpd.GeoDataFrame:
         if not hallados:
             raise FileNotFoundError(f"No encontré una capa 09a (AGEB urbana) dentro de {ruta}")
         ruta = hallados[0]
-    gdf = gpd.read_file(ruta)
+    gdf = gpd.read_parquet(ruta) if ruta.suffix == ".parquet" else gpd.read_file(ruta)
     gdf.columns = [c.lower() for c in gdf.columns]
-    if "cvegeo" in gdf.columns:
+    if "agebkey" in gdf.columns:  # parquet de etl.ageb (marco_ageb_2020.parquet)
+        clave = gdf["agebkey"].astype(str).str.strip()
+    elif "ageb_key" in gdf.columns:
+        clave = gdf["ageb_key"].astype(str).str.strip()
+    elif "cvegeo" in gdf.columns:
         clave = gdf["cvegeo"].astype(str).str.strip()
     else:
         partes = ["cve_ent", "cve_mun", "cve_loc", "cve_ageb"]

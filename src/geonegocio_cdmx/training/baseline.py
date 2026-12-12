@@ -21,7 +21,13 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import mean_absolute_error, mean_poisson_deviance
 
-from geonegocio_cdmx.features.build import FEATURES, GRUPO, TARGET, build_features
+from geonegocio_cdmx.features.build import (
+    FEATURES,
+    GRUPO,
+    TARGET,
+    UNIVERSO,
+    cargar_base,
+)
 
 LOGGER = logging.getLogger(__name__)
 EPS = 1e-6
@@ -163,8 +169,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     cfg = load_config()
     raiz = cfg["paths"]["processed"].parent.parent
-    universo = pd.read_parquet(cfg["paths"]["processed"] / "universo_modelo_2026-05.parquet")
-    df = build_features(universo)
+    df = cargar_base(cfg["paths"]["processed"] / UNIVERSO)
     oof, por_fold = cv_por_alcaldia(df, cfg["seed"])
     res = resumen(df, oof)
 

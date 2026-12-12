@@ -18,7 +18,13 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_poisson_deviance
 
-from geonegocio_cdmx.features.build import FEATURES, GRUPO, TARGET, build_features
+from geonegocio_cdmx.features.build import (
+    FEATURES,
+    GRUPO,
+    TARGET,
+    UNIVERSO,
+    cargar_base,
+)
 from geonegocio_cdmx.training.baseline import EPS, ModeloGB, ModeloNB
 
 LOGGER = logging.getLogger(__name__)
@@ -60,9 +66,11 @@ def importancia_permutacion(
                 mu = np.clip(m.predict(Xp, pob[test]), EPS, None)
                 aumentos[f].append(mean_poisson_deviance(y[test], mu) - base)
     out = pd.DataFrame(
-        {"variable": FEATURES,
-         "aumento_deviance": [np.mean(aumentos[f]) for f in FEATURES],
-         "desv_est": [np.std(aumentos[f]) for f in FEATURES]}
+        {
+            "variable": FEATURES,
+            "aumento_deviance": [np.mean(aumentos[f]) for f in FEATURES],
+            "desv_est": [np.std(aumentos[f]) for f in FEATURES],
+        }
     )
     return out.sort_values("aumento_deviance", ascending=False).reset_index(drop=True)
 
@@ -73,8 +81,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     cfg = load_config()
     raiz = cfg["paths"]["processed"].parent.parent
-    universo = pd.read_parquet(cfg["paths"]["processed"] / "universo_modelo_2026-05.parquet")
-    df = build_features(universo)
+    df = cargar_base(cfg["paths"]["processed"] / UNIVERSO)
 
     tablas = raiz / "reports" / "tablas"
     tablas.mkdir(parents=True, exist_ok=True)

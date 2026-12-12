@@ -1,4 +1,5 @@
 import json
+import re
 
 import geopandas as gpd
 import numpy as np
@@ -69,8 +70,10 @@ def test_unir_y_salidas(capa_sintetica, ranking, tmp_path):
 
     html = mapa.mapa_web(gdf, tmp_path / "m.html").read_text(encoding="utf-8")
     assert "__DATA__" not in html and "__LIM__" not in html
-    datos = html.split("const DATA=")[1].split(", LIM=")[0]
-    assert len(json.loads(datos)["features"]) == len(gdf)
+    inicio = re.search(r"const DATA\s*=\s*", html)
+    assert inicio, "la plantilla no define const DATA"
+    datos, _ = json.JSONDecoder().raw_decode(html[inicio.end() :])
+    assert len(datos["features"]) == len(gdf)
 
 
 def test_unir_avisa_si_faltan_poligonos(capa_sintetica, ranking, caplog):
@@ -80,3 +83,12 @@ def test_unir_avisa_si_faltan_poligonos(capa_sintetica, ranking, caplog):
         gdf = mapa.unir(mapa.leer_poligonos(ruta), extra)
     assert len(gdf) == len(ranking)
     assert "no tienen polígono" in caplog.text
+
+
+def test_leer_poligonos_desde_parquet_de_etl_ageb(capa_sintetica, tmp_path):
+    ruta, claves = capa_sintetica
+    g = gpd.read_file(ruta).rename(columns={"CVEGEO": "agebkey"})
+    destino = tmp_path / "marco_ageb_2020.parquet"
+    g.to_parquet(destino)
+    leido = mapa.leer_poligonos(destino)
+    assert set(leido["ageb_key"]) == set(claves)

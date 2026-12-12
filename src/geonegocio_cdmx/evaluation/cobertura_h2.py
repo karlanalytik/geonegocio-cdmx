@@ -21,7 +21,13 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
-from geonegocio_cdmx.features.build import FEATURES, TARGET, build_features
+from geonegocio_cdmx.features.build import (
+    FEATURES,
+    TARGET,
+    UNIVERSO,
+    build_features,
+    cargar_universo,
+)
 from geonegocio_cdmx.training.baseline import ModeloGB, cv_por_alcaldia  # noqa: F401
 
 LOGGER = logging.getLogger(__name__)
@@ -35,6 +41,7 @@ def evaluar(universo: pd.DataFrame, n_antes: pd.Series, n_despues: pd.Series, se
     u = universo.copy()
     u[TARGET] = u["ageb_key"].map(n_antes).fillna(0).astype(int)
     df = build_features(u)
+    df = df[df[FEATURES].notna().all(axis=1)].reset_index(drop=True)
     oof, _ = cv_por_alcaldia(df, seed)
     mu = oof["gradient_boosting"].to_numpy()
     n0 = df[TARGET].to_numpy()
@@ -64,7 +71,7 @@ def main() -> None:
     cfg = load_config()
     proc = cfg["paths"]["processed"]
     raiz = proc.parent.parent
-    universo = pd.read_parquet(proc / "universo_modelo_2026-05.parquet")
+    universo = cargar_universo(proc / UNIVERSO)
     n24 = pd.read_parquet(proc / "ageb_salones_2024-05.parquet").set_index("agebkey")[TARGET]
     n25 = pd.read_parquet(proc / "ageb_salones_2025-05.parquet").set_index("agebkey")[TARGET]
     res = evaluar(universo, n24, n25, cfg["seed"])

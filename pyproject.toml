@@ -5,12 +5,13 @@ description = "Add your description here"
 requires-python = ">=3.12"
 dependencies = [
     "geopandas>=1.2.1",
+    "h3>=4.5.1",
     "numpy>=2.5.4",
     "pandas>=3.1.1",
     "pyarrow>=26.0.1",
     "pyyaml>=6.0.3",
     "scikit-learn>=1.9.1",
-    "statsmodels>=0.15.0",
+    "statsmodels>=0.14.4",
 ]
 
 [build-system]
@@ -23,10 +24,12 @@ dev = [
     "jupyterlab>=4.6.6",
     "jupytext>=1.19.6",
     "matplotlib>=3.11.2",
+    "plotnine>=0.15.9",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
     "seaborn>=0.13.2",
+    "statsmodels>=0.14.4",
 ]
 
 [tool.ruff]
