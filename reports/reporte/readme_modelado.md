@@ -1,0 +1,18 @@
+## Modelado y evaluación
+
+Requiere haber corrido el ETL (`etl.download`, `etl.denue`, `etl.censo`, `etl.ageb`,
+`etl.universo`). Todos los pasos se ejecutan desde la raíz del repo, en este orden, y escriben sus
+tablas en `reports/tablas/` (de ahí salen todas las cifras del reporte y la presentación):
+
+| Paso | Comando                                                                                                      | Qué hace                                                                                                                                                 | Salidas                                                                              |
+| ---- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 1    | `uv run python -m geonegocio_cdmx.training.baseline`                                                         | Validación dejando fuera una alcaldía (16 pliegues): tasa por habitante (línea base), binomial negativa, boosting con pérdida de Poisson y modelo hurdle | `cv_modelos.csv`, `cv_por_alcaldia.csv`, `artifacts/predictions/oof_2026-05.parquet` |
+| 2    | `uv run python -m geonegocio_cdmx.evaluation.brecha`                                                         | Intervalos conformales al 80 %, brecha (esperado − observado), candidatas y candidatas robustas                                                          | `brecha_agebs.csv`, `cobertura_conformal.csv`                                        |
+| 3    | `uv run python -m geonegocio_cdmx.evaluation.interpretacion`                                                 | Efectos de la binomial negativa e importancia por permutación del boosting                                                                               | `efectos_binomial_negativa.csv`, `importancia_permutacion_gb.csv`                    |
+| 4    | `uv run python -m geonegocio_cdmx.evaluation.cobertura_h2`                                                   | Validación de cobertura (H2): brecha con 05/2024 contra el cambio hasta 05/2025                                                                          | `validacion_cobertura_h2.csv`                                                        |
+| 5    | `uv run python -m geonegocio_cdmx.evaluation.sensibilidad`                                                   | Sensibilidad del boosting a profundidad e iteraciones (no sirve para elegir el modelo)                                                                   | `sensibilidad_boosting.csv`                                                          |
+| 6    | `uv run python -m geonegocio_cdmx.evaluation.mapa --poligonos data/processed/universo_agebs_2026-05.parquet` | Mapa de la brecha por AGEB                                                                                                                               | `reports/mapa/mapa_brecha.png` y `mapa_brecha.html`                                  |
+
+La semilla (`seed` en `config.yaml`) fija el boosting y la validación. Las variables explicativas
+vienen solo del Censo 2020 (`features/build.py`); ninguna variable del DENUE entra como
+explicativa. Pruebas: `uv run pytest -q`.
