@@ -61,6 +61,16 @@ CLASES_TASA = ["0", "Hasta 15", "15 a 25", "25 a 40", "Más de 40"]
 CLASES_H3 = ["1 a 10", "11 a 25", "26 a 50", "Más de 50"]
 # Clases del mapa de brecha (``evaluation.brecha``): candidatas con los dos modelos, solo con el
 # boosting, el resto del modelo y las AGEB del universo que no entraron al ajuste.
+COBERTURA_NOMINAL = 0.80  # 1 - alpha de evaluation.conformal (alpha = 0.2)
+AGEB_MINIMAS_SUBCOBERTURA = 100  # con menos AGEB, la cobertura de una alcaldía es muy ruidosa
+CLASES_ZONAS = [
+    "En zona, también al 95 %",
+    "En zona (al 80 o 90 %)",
+    "Candidata aislada",
+    "Resto de las AGEB",
+    "Fuera del modelo",
+]
+ZONAS_EN_TABLA = 5  # primeras zonas por brecha total (tabla de la presentación y rótulos)
 CLASES_BRECHA = ["Robustas", "Solo con el boosting", "Resto de las AGEB", "Fuera del modelo"]
 # Mapa interactivo para el iframe: simplificación y precisión que lo dejan bajo LIMITE_KB.
 TOLERANCIA_MAPA_WEB_M = 35  # metros (``evaluation.mapa`` usa 15 m y pesa más de 1,000 KB)
@@ -374,6 +384,59 @@ def figura_importancia(cfg: dict, destino: Path) -> Path:
     return _guardar(fig, destino, "importancia_variables")
 
 
+def figura_cobertura(cfg: dict, destino: Path) -> Path:
+    """Cobertura empírica del intervalo conforme por alcaldía contra el nivel nominal.
+
+    Lee ``cobertura_conformal.csv`` (``evaluation.brecha``): una fila por alcaldía y una fila
+    ``TOTAL``. La alcaldía con menor cobertura entre las de 100 AGEB o más va en dorado: es el
+    subcubrimiento que más pesa en las candidatas.
+
+    Raises:
+        ValueError: Si la tabla no trae la fila ``TOTAL``.
+    """
+    tabla = _tabla(cfg, "cobertura_conformal", dtype={"mun": str})
+    es_total = tabla["mun"].eq("TOTAL")
+    if not es_total.any():
+        logger.error("cobertura_conformal.csv no trae la fila TOTAL")
+        raise ValueError("cobertura_conformal.csv no trae la fila TOTAL")
+    total = float(tabla.loc[es_total, "cobertura"].iloc[0])
+    alcaldias = tabla[~es_total].sort_values("cobertura")
+    grandes = alcaldias[alcaldias["n"] >= AGEB_MINIMAS_SUBCOBERTURA]
+    resaltada = grandes["alcaldia"].iloc[0] if len(grandes) else None
+    colores = [ACENTO if a == resaltada else GRIS for a in alcaldias["alcaldia"]]
+
+    fig, ax = plt.subplots(figsize=(10, 8))
+    posiciones = np.arange(len(alcaldias))
+    ax.barh(posiciones, alcaldias["cobertura"] * 100, color=colores, height=0.7)
+    for i, v in enumerate(alcaldias["cobertura"] * 100):
+        # Bajo el nominal la etiqueta va dentro de la barra para no cruzar la línea del 80 %.
+        dentro = v < COBERTURA_NOMINAL * 100
+        ax.text(
+            v,
+            i,
+            f"{v:.1f} %  " if dentro else f"  {v:.1f} %",
+            ha="right" if dentro else "left",
+            va="center",
+            fontsize=17,
+            color=TEXTO,
+        )
+    ax.axvline(COBERTURA_NOMINAL * 100, color=VERDE, linewidth=2.5)
+    ax.text(
+        COBERTURA_NOMINAL * 100,
+        len(alcaldias) - 0.2,
+        f" nominal {COBERTURA_NOMINAL:.0%}  ·  global {total:.1%}".replace("%", " %"),
+        color=VERDE,
+        fontsize=17,
+        va="bottom",
+    )
+    ax.set_yticks(posiciones, alcaldias["alcaldia"])
+    ax.set_xlim(50, 100)
+    ax.set_ylim(-0.6, len(alcaldias) + 0.6)
+    ax.set_xticks([])
+    ax.tick_params(axis="y", labelsize=17, length=0)
+    return _guardar(fig, destino, "cobertura_alcaldias")
+
+
 def clasificar_brecha(agebkey: pd.Series, ranking: pd.DataFrame) -> pd.Series:
     """Clase de cada AGEB del universo en el mapa de brecha.
 
@@ -412,6 +475,108 @@ def figura_mapa_brecha(cfg: dict, destino: Path) -> Path:
     for clase in CLASES_BRECHA:
         logger.info("Mapa de brecha: %s = %d AGEBs", clase, int(clases.eq(clase).sum()))
     return _guardar(fig, destino, "mapa_brecha")
+
+
+def clasificar_zonas(
+    agebkey: pd.Series, ranking: pd.DataFrame, membresia: pd.DataFrame
+) -> pd.Series:
+    """Clase de cada AGEB del universo en el mapa de zonas prioritarias.
+
+    Args:
+        agebkey: Claves de las AGEB del universo (``etl.universo``).
+        ranking: Tabla de ``evaluation.brecha`` con ``ageb_key`` y ``candidata``.
+        membresia: Tabla ``zonas_agebs`` de ``evaluation.zonas`` (``ageb_key``, ``zona``,
+            ``c95``): las AGEB candidatas que forman zonas de dos o más vecinas.
+
+    Returns:
+        Una de ``CLASES_ZONAS`` por AGEB, con el índice de ``agebkey``.
+    """
+    candidata = agebkey.map(ranking.set_index("ageb_key")["candidata"].astype(bool))
+    c95 = agebkey.map(membresia.set_index("ageb_key")["c95"].astype(bool))
+    condiciones = [candidata.isna(), c95.eq(True), c95.eq(False), candidata.eq(True)]
+    clases = np.select(condiciones, [CLASES_ZONAS[4], *CLASES_ZONAS[:3]], CLASES_ZONAS[3])
+    return pd.Series(clases, index=agebkey.index)
+
+
+def zonas_a_etiquetar(zonas: pd.DataFrame) -> list[str]:
+    """Zonas que se rotulan en el mapa: las primeras por brecha total y las que siguen siendo
+    candidatas completas al 95 % (todas sus AGEB lo son)."""
+    primeras = zonas["zona"].head(ZONAS_EN_TABLA).tolist()
+    completas_95 = zonas.loc[zonas["c95"].eq(zonas["agebs"]), "zona"].tolist()
+    return primeras + [z for z in completas_95 if z not in primeras]
+
+
+def _rotular_sin_encimar(ax, rotulos: list[tuple[str, object]]) -> None:
+    """Rotula puntos del mapa probando desplazamientos hasta que el rótulo no tape a otro."""
+    desplazamientos = [(6, 6), (6, -20), (-34, 6), (-34, -20), (14, 18), (-44, -30)]
+    ocupados = []
+    renderer = ax.figure.canvas.get_renderer()
+    for texto, punto in rotulos:
+        for dx, dy in desplazamientos:
+            rotulo = ax.annotate(
+                texto,
+                (punto.x, punto.y),
+                xytext=(dx, dy),
+                textcoords="offset points",
+                fontsize=14,
+                fontweight="bold",
+                color=TEXTO,
+                bbox={"boxstyle": "round,pad=0.15", "fc": "white", "ec": "none", "alpha": 0.85},
+            )
+            caja = rotulo.get_window_extent(renderer).expanded(1.05, 1.1)
+            if not any(caja.overlaps(otra) for otra in ocupados):
+                ocupados.append(caja)
+                break
+            rotulo.remove()
+        else:
+            logger.warning("No hubo lugar libre para el rótulo %s; se deja encimado", texto)
+            ocupados.append(caja)
+            ax.add_artist(rotulo)
+
+
+def figura_mapa_zonas(cfg: dict, destino: Path) -> Path:
+    """Mapa de las zonas prioritarias (``evaluation.zonas``) con la paleta de la presentación.
+
+    Las AGEB de una zona van en verde, más oscuro si siguen siendo candidatas al 95 %; las
+    candidatas aisladas, en verde claro. Se rotulan las primeras zonas por brecha total y las
+    que se sostienen completas al 95 %.
+    """
+    universo = _universo(cfg)
+    ranking = _tabla(cfg, "brecha_agebs", dtype={"ageb_key": str})
+    membresia = _tabla(cfg, "zonas_agebs", dtype={"ageb_key": str})
+    zonas = _tabla(cfg, "zonas_prioritarias")
+    clases = clasificar_zonas(universo["agebkey"], ranking, membresia)
+    colores = dict(zip(CLASES_ZONAS, [VERDE, VERDES[1], VERDES[0], GRIS_CLARO, GRIS], strict=True))
+
+    fig, ax = plt.subplots(figsize=(6, 7))
+    for clase in reversed(CLASES_ZONAS):  # las zonas al final, encima de todo
+        universo[clases.eq(clase)].plot(
+            ax=ax, color=colores[clase], edgecolor="white", linewidth=0.08
+        )
+    etiquetadas = zonas_a_etiquetar(zonas)
+    en_zona = universo.merge(membresia, left_on="agebkey", right_on="ageb_key")
+    contornos = en_zona[en_zona["zona"].isin(etiquetadas)].dissolve(by="zona")
+    if len(contornos) != len(etiquetadas):
+        logger.error("Zonas sin polígono: %s", set(etiquetadas) - set(contornos.index))
+        raise ValueError("Hay zonas de zonas_prioritarias.csv sin AGEB en el universo")
+    contornos.boundary.plot(ax=ax, color=TEXTO, linewidth=0.7)
+    ax.set_axis_off()
+    _rotular_sin_encimar(
+        ax, [(z, f.geometry.representative_point()) for z, f in contornos.iterrows()]
+    )
+    marcas = [plt.Rectangle((0, 0), 1, 1, color=colores[c]) for c in CLASES_ZONAS]
+    ax.legend(
+        marcas,
+        [f"{c} ({int(clases.eq(c).sum()):,})" for c in CLASES_ZONAS],
+        loc="upper center",  # debajo del mapa, en dos columnas: no tapa ninguna AGEB
+        bbox_to_anchor=(0.5, 0.03),
+        ncol=2,
+        fontsize=14,
+        frameon=False,
+        handlelength=1.0,
+    )
+    logger.info("Mapa de zonas: %d rotuladas (%s)", len(etiquetadas), ", ".join(etiquetadas))
+    return _guardar(fig, destino, "mapa_zonas")
 
 
 def usar_leaflet_local(html: str) -> str:
@@ -545,7 +710,9 @@ def generar(cfg: dict | None = None) -> list[Path]:
         figura_mapa_tasa(cfg, destino),
         figura_mapa_h3(cfg, destino),
         figura_importancia(cfg, destino),
+        figura_cobertura(cfg, destino),
         figura_mapa_brecha(cfg, destino),
+        figura_mapa_zonas(cfg, destino),
         exportar_mapa_interactivo(cfg, destino),
         copiar_figura_mapa_interactivo(cfg, destino),
     ]
