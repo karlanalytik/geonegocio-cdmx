@@ -2,6 +2,7 @@
 
 import geopandas as gpd
 import pandas as pd
+import pytest
 from shapely.geometry import box
 
 from geonegocio_cdmx.utils import exportar_mapas as em
@@ -50,3 +51,72 @@ def test_capa_agebs_simplifica_sin_perder_agebs_ni_validez():
     assert capa["salones_10mil"].iloc[0] == 20.0
     assert pd.isna(capa["salones_10mil"].iloc[1])  # menos de 100 habitantes: sin tasa
     assert capa["alcaldia"].tolist() == ["Iztapalapa", "Cuauhtémoc"]
+
+
+def test_capa_h3_salones_cuenta_salones_por_celda():
+    capa = em.capa_h3_salones(em.capa_salones(_denue()))
+
+    assert list(capa.columns) == ["hex_id", "salones"]
+    assert capa["salones"].sum() == 2
+
+
+def _zonas_sinteticas() -> tuple[gpd.GeoDataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    claves = ["0901000010001", "0901000010002", "0901000010003", "0901000010004"]
+    universo = gpd.GeoDataFrame(
+        {"agebkey": claves},
+        geometry=[box(-99.20 + 0.01 * i, 19.35, -99.19 + 0.01 * i, 19.36) for i in range(4)],
+        crs="EPSG:4326",
+    )
+    ranking = pd.DataFrame(
+        {
+            "ageb_key": claves[:3],  # la cuarta queda fuera del modelo
+            "alcaldia": ["Álvaro Obregón"] * 3,
+            "n_salones": [1, 2, 9],
+            "esperado": [10.04, 8.0, 7.0],
+            "brecha": [9.04, 6.0, -2.0],
+            "candidata": [True, True, False],
+        }
+    )
+    membresia = pd.DataFrame({"ageb_key": claves[:2], "zona": ["Z01", "Z01"], "c95": [True, True]})
+    zonas = pd.DataFrame(
+        {"zona": ["Z01"], "alcaldia": ["Álvaro Obregón"], "agebs": [2], "c95": [2],
+         "brecha_total": [15.0]}
+    )  # fmt: skip
+    return universo, ranking, membresia, zonas
+
+
+def test_capa_brecha_zonas_extruye_solo_candidatas_y_numera_clases():
+    universo, ranking, membresia, _ = _zonas_sinteticas()
+
+    capa = em.capa_brecha_zonas(universo, ranking, membresia)
+
+    assert capa["altura"].tolist() == [9.0, 6.0, 0.0, 0.0]
+    assert capa["clase"].tolist() == [
+        "1 · En zona, también al 95 %",
+        "1 · En zona, también al 95 %",
+        "4 · Resto de las AGEB",
+        "5 · Fuera del modelo",
+    ]
+    assert capa["zona"].tolist() == ["Z01", "Z01", "", ""]
+    assert capa.is_valid.all() and capa.crs.to_epsg() == 4326
+
+
+def test_capa_rotulos_zonas_un_punto_por_zona_con_altitud():
+    universo, ranking, membresia, zonas = _zonas_sinteticas()
+    capa = em.capa_brecha_zonas(universo, ranking, membresia)
+
+    rotulos = em.capa_rotulos_zonas(capa, zonas)
+
+    assert rotulos["zona"].tolist() == ["Z01"]
+    assert bool(rotulos["completa_95"].iloc[0])
+    assert rotulos["altitud"].iloc[0] == em.ALTITUD_ROTULOS_M
+    assert -99.20 < rotulos["lng"].iloc[0] < -99.18
+
+
+def test_capa_rotulos_zonas_falla_si_una_zona_no_tiene_agebs():
+    universo, ranking, membresia, zonas = _zonas_sinteticas()
+    capa = em.capa_brecha_zonas(universo, ranking, membresia)
+    zonas = pd.concat([zonas, zonas.assign(zona="Z99", c95=0)], ignore_index=True)
+
+    with pytest.raises(ValueError, match="Z99"):
+        em.capa_rotulos_zonas(capa, zonas)

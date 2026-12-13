@@ -174,6 +174,15 @@
   }
   .portada-pie .equipo { font-size: 28px; font-weight: 600; }
   .portada-pie .curso-fecha { font-size: 24px; opacity: 0.85; }
+  /* Portada con el mapa 3D de Kepler.gl (salones por hexágono H3) de fondo; el texto va a la
+     izquierda, sobre el degradado oscuro de la imagen. */
+  .slide.portada-mapa { background: #0E0E0E url("assets/portada_kepler_h3.jpg") center / cover no-repeat; }
+  .portada-mapa .portada-titulo { right: 900px; font-size: 72px; }
+  .portada-mapa .portada-sub { top: 475px; right: 900px; font-size: 30px; }
+  .portada-mapa .portada-cifras { top: 655px; }
+  .portada-mapa .portada-cifras b { color: #E8D9A8; }
+  .portada-mapa .portada-pie { border-top-color: rgba(255, 255, 255, 0.2); }
+  .credito-mapa { position: absolute; right: 120px; bottom: 34px; font-size: 16px; opacity: 0.6; }
   .sep-etiqueta { position: absolute; top: 180px; left: 120px; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
   .sep-titulo { position: absolute; top: 225px; left: 120px; right: 120px; margin: 0; font-size: 76px; font-weight: 600; }
   .agenda { position: absolute; top: 420px; left: 120px; right: 120px; list-style: none; margin: 0; padding: 0; font-size: 34px; line-height: 1.6; }
@@ -248,7 +257,7 @@
 <div id="escenario">
 
 <!-- =============================== 1. Portada =============================== -->
-<section class="slide verde" data-tipo="portada">
+<section class="slide verde portada-mapa" data-tipo="portada">
   <div class="kicker">Proyecto final · Aprendizaje de máquina</div>
   <h1 class="portada-titulo">¿Dónde faltan salones de belleza en la Ciudad de México?</h1>
   <p class="portada-sub">Un modelo de conteo por AGEB que compara los salones esperados según la población con los que existen, para priorizar qué zonas revisar antes de abrir.</p>
@@ -261,8 +270,10 @@
     <span class="equipo">Karla Soto · Gustavo Pardo · Antonio Esparza</span>
     <span class="curso-fecha">Aprendizaje de máquina – estadístico · ITAM · 15 de diciembre de 2026</span>
   </div>
+  <span class="credito-mapa">Salones de belleza por hexágono H3 (resolución 8), DENUE 05/2026 · Kepler.gl · Mapa base © CARTO, © OpenStreetMap</span>
   <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—">
     <p>Presentarnos y el problema en una frase: dónde conviene abrir un salón de belleza en la CDMX. Las tres cifras de la franja salen de reports/tablas/cifras_control_universo_agebs.csv.</p>
+    <p>El fondo es la oferta: los 23,535 salones agregados en hexágonos H3; la altura y el color crecen con el número de salones. Configuración en reports/mapa/kepler_portada.json; capas de utils/exportar_mapas.py.</p>
     <p><b>Pregunta probable:</b> ¿por qué salones? <b>Respuesta:</b> es el giro de servicio local con más volumen y cobertura después de abarrotes, y su demanda es de residentes (EDA 02).</p>
   </aside>
 </section>
@@ -665,10 +676,17 @@
 <!-- =============================== 14z. Zonas prioritarias =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="6">
   <h1 class="titulo">Las candidatas forman zonas: tres se sostienen al 95 % y encabezan la lista de verificación</h1>
-  <p class="subtitulo">Zonas de dos o más AGEB candidatas contiguas, ordenadas por brecha total (esperados − observados)</p>
+  <p class="subtitulo">La altura de cada AGEB candidata es su brecha (esperados − observados); una zona son dos o más candidatas contiguas</p>
   <div class="cuerpo">
     <div class="dos-col" style="grid-template-columns: 0.9fr 1.1fr;">
-      <div class="figura"><img src="assets/mapa_zonas.png" alt="Zonas prioritarias de verificación en la CDMX"></div>
+      <div class="figura mapa">
+        <img src="assets/mapa_zonas_kepler.jpg" alt="Mapa 3D de las AGEB candidatas, con la altura igual a la brecha y las zonas rotuladas">
+        <ul class="leyenda">
+          <li><i style="background:#D4AF5A"></i>candidata también al 95 %</li>
+          <li><i style="background:#5EA488"></i>en zona (80 o 90 %)</li>
+          <li><i style="background:#2C7F62"></i>candidata aislada</li>
+        </ul>
+      </div>
       <div>
         <table class="datos compacta">
           <tr><th>Zona</th><th>Alcaldía</th><th class="num">AGEB</th><th class="num">Brecha</th><th class="num">Al 95 %</th></tr>
@@ -682,9 +700,10 @@
       </div>
     </div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020; Marco Geoestadístico 2020. evaluation/zonas.py. zonas_prioritarias.csv; zonas_agebs.csv; zonas_vs_azar.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020; Marco Geoestadístico 2020. evaluation/zonas.py. zonas_prioritarias.csv; zonas_agebs.csv; zonas_vs_azar.csv. Mapa 3D: Kepler.gl (reports/mapa/kepler_zonas.json). Mapa base © CARTO, © OpenStreetMap.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.6 hallazgos">
     <p>Mensaje: las candidatas tienden a agruparse y eso permite armar una lista corta de zonas para verificar primero.</p>
+    <p>Cómo leer el mapa: solo se levantan las AGEB candidatas, y la altura es su brecha (esperados menos observados). En dorado, las AGEB que siguen siendo candidatas con el intervalo al 95 %; Z08, Z09 y Z16 lo son completas.</p>
     <p>Una zona son dos o más AGEB candidatas vecinas. Hay 51 zonas (42.7 esperadas por azar) con 154 AGEB (120.7 esperadas). Ninguna zona individual es estadísticamente excepcional (la más grande tiene 8 AGEB; el azar da hasta 15): la usamos como lista priorizada.</p>
     <p>Tres zonas mantienen todas sus AGEB como candidatas incluso al 95 %: Z08 Benito Juárez / Álvaro Obregón (4 AGEB; 4 salones contra 47 esperados), Z09 Xochimilco (3 AGEB; 10 contra 53) y Z16 Xochimilco (2 AGEB; la mayor brecha por AGEB, 15.8).</p>
     <p>Cautela: un factor omitido (ingreso, corredores comerciales) produciría el mismo patrón. No afirmamos déficit.</p>
