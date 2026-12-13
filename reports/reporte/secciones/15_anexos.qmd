@@ -50,6 +50,23 @@ mostrar(
 )
 ```
 
+## Uso de inteligencia artificial {#sec-anexo-ia}
+
+Los tres integrantes del equipo usaron Claude (Anthropic), un asistente de inteligencia
+artificial generativa, para tres tareas:
+
+- **Código:** escribir partes repetitivas, como lectura de archivos, pruebas y formato de
+  tablas, y depurar errores.
+- **Redacción:** proponer borradores y revisar la claridad del texto de este documento y de la
+  documentación del repositorio.
+- **Referencias:** buscar las fuentes oficiales del INEGI y verificar los datos de las
+  referencias académicas.
+
+El planteamiento del problema, el análisis de los datos, las decisiones de modelado y la
+interpretación de los resultados son del equipo. Las cifras del documento no se escribieron a
+mano: se leen de las tablas que genera el código del repositorio (@sec-anexo-reproducibilidad).
+El equipo revisó el texto y es responsable de su contenido.
+
 ## Glosario {#sec-anexo-glosario}
 
 AGEB
