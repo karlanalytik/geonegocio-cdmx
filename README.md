@@ -140,7 +140,7 @@ quedan en `reports/tablas/cifras_control_universo_agebs.csv`.
 | Preparación de los datos | `geonegocio_cdmx.etl.ageb`: marco geoestadístico (polígonos de las AGEB urbanas), con reglas DQ y cifras control | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.universo`: tabla por AGEB, universo del modelo (DENUE + Censo + marco), con reglas DQ y cifras control | Listo |
 | Modelado y evaluación | Línea base, binomial negativa y árboles con validación espacial | Pendiente |
-| Reporte escrito | `reports/reporte/` (Quarto): secciones 3 a 7, 14 y 15 escritas; 2 y 8 a 13 en preparación con los resultados del modelado | En curso |
+| Reporte escrito | `reports/reporte/` (Quarto): secciones 2 a 15 escritas; faltan los antecedentes de la sección 3 y la revisión final | En curso |
 
 Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el reporte en
 `reports/tablas/eda/`. Los notebooks se versionan ejecutados (los datos no se versionan) y se

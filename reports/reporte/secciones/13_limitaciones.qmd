@@ -6,17 +6,21 @@
   salones actuales entró al directorio con el lote de los Censos Económicos 2024, y casi todos
   son micronegocios, los que el DENUE actualiza con menos frecuencia
   [@inegi_denue_metodologia_2026]. Una brecha alta puede deberse a que faltan salones o a que el
-  directorio no los tiene; por eso se interpreta como una señal para verificar en campo.
+  directorio no los tiene. H2 muestra que el directorio se completa por lotes, en lugares que la
+  brecha no anticipa (@sec-discusion-h2).
 - **Desfase temporal.** La población viene del Censo 2020 y los salones del DENUE
-  `{python} EDICION`. Lo que cambió la población entre ambas fechas no se ve en los datos.
+  `{python} EDICION`. Lo que cambió la población entre ambas fechas no se ve en los datos. Es un
+  desfase de medición, no una fuga de información: el modelo no usa nada posterior a lo que
+  predice.
 - **Población residente.** El Censo mide a quienes viven en la AGEB, no a quienes trabajan o
   pasan por ella. En zonas de oficinas o comercio, la demanda real puede ser mayor que la
-  medida.
+  medida, y ahí el error del modelo es mayor (@sec-resultados).
 - **Efecto de borde.** Los datos solo cubren la Ciudad de México. En las AGEB junto al límite,
   no se ven los salones del Estado de México ni de Morelos que compiten con ellas
   (@sec-eda-geo).
-- **Cobertura rural.** El universo excluye las localidades rurales; el modelo no dice nada sobre
-  ellas (@sec-preparacion-universo).
+- **Cobertura rural y exclusiones.** El universo excluye las localidades rurales, y la base del
+  modelo, las AGEB sin población o con variables faltantes (@sec-preparacion-base). El modelo no
+  dice nada sobre ellas.
 - **Una clase con negocios distintos.** La clase 812110 agrupa salones, peluquerías y clínicas
   de belleza, que no necesariamente atienden a los mismos clientes.
 
@@ -30,17 +34,30 @@
   cerca de donde trabajan o en un corredor comercial vecino. Por la misma razón, si toda la
   ciudad tuviera más o menos salones de los que su población sostiene, la brecha no lo
   detectaría.
+- **La brecha no es una oportunidad de negocio.** El modelo no incluye ingreso, rentas, costos
+  ni la competencia de giros parecidos. Las candidatas sirven para decidir qué zonas visitar
+  primero, no para decidir dónde invertir.
+- **Los intervalos.** El método conforme garantiza la cobertura para la ciudad en conjunto, no
+  para cada alcaldía, y ahí va de `{python} miles(100 * cob_alc.iloc[0])` % a
+  `{python} miles(100 * cob_alc.iloc[-1])` % (@sec-resultados). Además, supone que las AGEB son
+  intercambiables, y las vecinas no son independientes. La regla de "robusta" es un criterio
+  práctico, no una prueba estadística.
+- **Hiperparámetros fijos.** No se hizo una búsqueda de hiperparámetros; la malla de
+  @tbl-sensibilidad solo muestra que el resultado es estable. Elegirlos con una validación
+  anidada, dentro de cada pliegue, sería una extensión razonable.
 
 ## Posibles extensiones
 
-- Sumar los establecimientos del Estado de México en una franja alrededor del límite, para
-  corregir el efecto de borde.
+- **Validar en campo las candidatas robustas**, empezando por las de mayor brecha. Es la única
+  forma de saber si una brecha es un faltante de salones o de registro.
 - Repetir la validación con los bloques H3 de resolución 6 (@sec-eda-espacial) en lugar de las
   alcaldías, como prueba de robustez: son más numerosos y de tamaño más parejo.
+- Aproximar la población flotante con otros giros del DENUE o con datos de movilidad, para
+  mejorar el modelo en el centro de la ciudad.
+- Agregar variables de los alrededores de cada AGEB o un modelo espacial, que aproveche la
+  semejanza entre vecinas.
+- Sumar los establecimientos del Estado de México en una franja alrededor del límite, para
+  corregir el efecto de borde.
 - Medir la competencia por distancia con una malla hexagonal H3 [@h3].
-- Actualizar el modelo con cada edición del DENUE y con el siguiente Censo de Población.
-
-::: {.callout-warning title="Pendiente"}
-Limitaciones del modelo (supuestos, validez de los intervalos con dependencia espacial) y
-extensiones que surjan de los resultados.
-:::
+- Repetir el análisis para otros giros y actualizarlo con cada edición del DENUE y con el
+  siguiente Censo de Población.

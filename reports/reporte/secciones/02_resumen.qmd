@@ -1,6 +1,56 @@
+```{python}
+# El resumen va antes de las secciones que calculan los resultados, así que lee sus propias
+# cifras de las mismas tablas.
+r_modelos = tabla("cv_modelos").set_index("modelo")["deviance_poisson"]
+r_mejora = 100 * (1 - r_modelos["gradient_boosting"] / r_modelos["tasa_por_habitante"])
+r_dev = tabla("cv_por_alcaldia").pivot(
+    index="alcaldia", columns="modelo", values="deviance_poisson"
+)
+r_gana = int((r_dev.gradient_boosting < r_dev.tasa_por_habitante).sum())
+r_brecha = tabla("brecha_agebs", dtype={"ageb_key": str})
+r_cand = int(r_brecha.candidata.sum())
+r_rob = int(r_brecha.robusta.sum())
+r_pct_alc = (100 * r_brecha.groupby("alcaldia").candidata.mean()).sort_values(ascending=False)
+r_cob = tabla("cobertura_conformal").set_index("mun").loc["TOTAL", "cobertura"]
+r_h2 = tabla("validacion_cobertura_h2", index_col=0)["valor"]
+```
+
 # Resumen ejecutivo {#sec-resumen}
 
-::: {.callout-warning title="Pendiente"}
-Se escribe al final, con los resultados del modelado: problema, datos, método, desempeño contra
-la línea base, número y ubicación de las AGEB con mayor brecha, y recomendación.
-:::
+**Pregunta.** ¿En qué zonas de la Ciudad de México hay menos salones de belleza de los que
+cabría esperar según la población que vive en ellas? Los salones (clase SCIAN 812110) son el
+segundo giro con más establecimientos de la ciudad: el DENUE `{python} EDICION` registra
+`{python} miles(cc_ref.salones)`, casi todos micronegocios independientes.
+
+**Datos.** Tres fuentes públicas del INEGI, unidas por AGEB urbana: el DENUE para la oferta, el
+Censo de Población y Vivienda 2020 para la población y el Marco Geoestadístico para los
+polígonos. El modelo usa `{python} miles(len(r_brecha))` AGEB; las que no tienen salones entran
+con cero.
+
+**Método.** Se estima cuántos salones cabría esperar en cada AGEB a partir de nueve
+características de su población. La *brecha* es la diferencia entre los salones esperados y los
+observados. Se compararon cuatro modelos contra una línea base, la tasa de salones por
+habitante. Para medir el error, se dejó fuera una alcaldía a la vez, así que cada AGEB se
+predice con un modelo que no la vio. Cada brecha va acompañada de un intervalo al 80 %.
+
+**Resultados.**
+
+- Un gradient boosting con pérdida de Poisson es el mejor modelo: reduce el error de la línea
+  base en `{python} miles(r_mejora, 1)` % y la supera en `{python} r_gana` de las 16 alcaldías.
+- Lo que más explica el número de salones es el tamaño de la población, seguido del porcentaje
+  de personas de 60 años y más.
+- En conjunto, los intervalos cumplen lo que prometen: contienen el valor observado en el
+  `{python} miles(100 * r_cob, 1)` % de las AGEB.
+- `{python} miles(r_cand)` AGEB tienen menos salones que el límite inferior de su intervalo, y en
+  `{python} miles(r_rob)` coincide un segundo modelo. Se concentran en
+  `{python} r_pct_alc.index[0]` (`{python} miles(r_pct_alc.iloc[0], 1)` % de sus AGEB),
+  `{python} r_pct_alc.index[1]` y `{python} r_pct_alc.index[2]`.
+- La brecha de 2024 no anticipa dónde el directorio agregó salones al año siguiente (correlación
+  de `{python} miles(r_h2["spearman_brecha_vs_cambio"], 3)`), porque esos cambios reflejan
+  actualizaciones del registro.
+
+**Recomendación.** Usar las AGEB candidatas robustas, ordenadas por brecha, para decidir qué
+zonas visitar primero. La brecha es una hipótesis para verificar en campo: puede deberse a que
+faltan salones o a que el directorio no los registra, y no considera ingreso, rentas ni
+competencia. En las alcaldías con muchas oficinas y comercio, donde el modelo se equivoca más,
+debe leerse con más cuidado.

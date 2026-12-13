@@ -42,9 +42,13 @@ TABLAS = cfg["paths"]["reports"] / "tablas"
 EDICION = cfg["denue"]["edicion_referencia"]
 
 
-def tabla(nombre: str) -> pd.DataFrame:
-    """Lee una tabla de ``reports/tablas/`` (``nombre`` sin extensión, ej. ``eda/04_cruce_agebs``)."""
-    return pd.read_csv(TABLAS / f"{nombre}.csv")
+def tabla(nombre: str, **kwargs) -> pd.DataFrame:
+    """Lee una tabla de ``reports/tablas/`` (``nombre`` sin extensión, ej. ``eda/04_cruce_agebs``).
+
+    Los argumentos adicionales pasan a ``pd.read_csv`` (ej. ``dtype`` para conservar los ceros a
+    la izquierda de las claves).
+    """
+    return pd.read_csv(TABLAS / f"{nombre}.csv", **kwargs)
 
 
 def indicadores(nombre: str) -> pd.Series:

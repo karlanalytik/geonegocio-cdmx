@@ -1,7 +1,129 @@
+```{python}
+NOMBRES_VARIABLE = {
+    "log_pob": "Población (log)",
+    "pct_fem": "% mujeres",
+    "pct_18ymas": "% de 18 años y más",
+    "pct_60ymas": "% de 60 años y más",
+    "graproes": "Escolaridad",
+    "tasa_pea": "Tasa de actividad",
+    "pct_ocupada": "% ocupada",
+    "pct_auto": "% de viviendas con automóvil",
+    "pct_internet": "% de viviendas con internet",
+}
+efectos = tabla("efectos_binomial_negativa").set_index("variable")
+importancia = tabla("importancia_permutacion_gb").set_index("variable")
+resto = importancia.drop(["log_pob", "pct_60ymas"])["aumento_deviance"]
+
+ao = candidatas.loc["Álvaro Obregón"]
+bajo = candidatas.sort_values("pct").head(3)
+alto = candidatas.drop("Álvaro Obregón").sort_values("pct", ascending=False).head(2)
+razon_centro = orden_gb.iloc[-3:] / gb.deviance_poisson
+```
+
 # Interpretación y discusión {#sec-discusion}
 
-::: {.callout-warning title="Pendiente"}
-Contenido previsto: qué variables de la demanda explican la oferta (razones de tasas,
-importancia por permutación, dependencia parcial), dónde falla el modelo y si el error es mayor
-en algún tipo de zona, y cómo leer la brecha cuando el directorio no registra todos los salones.
-:::
+## Qué explica el número de salones
+
+@tbl-efectos resume los dos modelos. En la binomial negativa, cada factor es el número por el que
+se multiplica el número esperado de salones cuando la variable aumenta una desviación estándar
+(@sec-metodologia). En el boosting, la importancia por permutación es cuánto aumenta la devianza
+cuando se revuelven al azar los valores de esa variable.
+
+Los dos modelos dicen lo mismo: **lo que más importa es el tamaño de la población.** Una
+desviación estándar más de población, en logaritmo, multiplica por
+`{python} miles(efectos.loc["log_pob", "factor"], 2)` los salones esperados. Al revolver la
+población, la devianza del boosting sube `{python} miles(importancia.loc["log_pob", "aumento_deviance"], 2)`.
+Le sigue el porcentaje de 60 años y más (factor de
+`{python} miles(efectos.loc["pct_60ymas", "factor"], 2)` e importancia de
+`{python} miles(importancia.loc["pct_60ymas", "aumento_deviance"], 2)`). Las demás variables
+tienen una importancia de `{python} miles(resto.max(), 2)` o menos.
+
+En conjunto, el modelo es sobre todo un modelo del tamaño de la población, con un ajuste por
+edad. La brecha dice, ante todo, que una AGEB tiene menos salones de los que corresponden a su
+tamaño. Las demás variables aportan poco y no deben leerse como hallazgos por separado. Por
+ejemplo, el factor del porcentaje de mujeres
+(`{python} miles(efectos.loc["pct_fem", "factor"], 2)`) es menor que uno, mientras que el de 60
+años y más es mayor. Es probable que eso refleje la correlación entre ambas variables, porque
+entre los adultos mayores hay más mujeres, así que no se interpreta.
+
+```{python}
+#| label: tbl-efectos
+#| tbl-cap: "Factores de la binomial negativa (por desviación estándar, con intervalo de confianza al 95 %) e importancia por permutación en el boosting."
+mostrar(
+    efectos.join(importancia["aumento_deviance"])
+    .sort_values("aumento_deviance", ascending=False)
+    .reset_index()
+    .assign(
+        variable=lambda d: d["variable"].map(NOMBRES_VARIABLE),
+        ic=lambda d: d["factor_ic95_inf"].map("{:.2f}".format)
+        + " – "
+        + d["factor_ic95_sup"].map("{:.2f}".format),
+    )[["variable", "factor", "ic", "aumento_deviance"]]
+    .rename(
+        columns={
+            "variable": "Variable",
+            "factor": "Factor",
+            "ic": "IC 95 %",
+            "aumento_deviance": "Importancia por permutación",
+        }
+    ),
+    {"Factor": "{:.2f}", "Importancia por permutación": "{:.2f}"},
+)
+```
+
+## Dónde se equivoca el modelo
+
+El modelo falla más en Cuauhtémoc, Cuajimalpa y Miguel Hidalgo (@sec-resultados), donde su
+devianza es de `{python} miles(razon_centro.min(), 1)` a `{python} miles(razon_centro.max(), 1)`
+veces la de toda la ciudad. Las tres concentran oficinas, comercio y visitantes (en Cuajimalpa,
+la zona de Santa Fe), así que su demanda de salones no depende solo de la población residente.
+Con las variables del Censo, el modelo no puede verlo. Una brecha en esas alcaldías se lee con
+más cuidado que en las zonas residenciales.
+
+## Cómo leer las candidatas
+
+Con un intervalo al 80 % y colas iguales, aun un modelo perfecto dejaría cerca de 10 % de las
+AGEB por debajo del límite inferior, solo por azar. Las `{python} miles(n_cand)` candidatas
+(`{python} miles(pct_cand, 1)` %) están en ese orden. Por eso **el número de candidatas no mide
+cuántos salones faltan en la ciudad.** Lo informativo es otra cosa:
+
+- **El orden por brecha.** Las AGEB con mayor brecha son las primeras que conviene revisar
+  (@tbl-top).
+- **La coincidencia de dos modelos.** Una candidata robusta no depende de la forma de un solo
+  modelo.
+- **La concentración geográfica.** Aquí sí hay un patrón:
+  - En Álvaro Obregón, `{python} miles(ao.candidatas)` de `{python} miles(ao.agebs)` AGEB
+    (`{python} miles(ao.pct, 1)` %) son candidatas, cuando por azar se esperarían
+    unas `{python} miles(0.1 * ao.agebs)`.
+  - En `{python} lista(list(alto.index))` la proporción también supera el 10 %.
+  - En cambio, `{python} lista([f"{a} ({miles(p, 1)} %)" for a, p in bajo.pct.items()])` quedan
+    muy por debajo: tienen tantos salones como su población haría esperar, o más.
+
+Este contraste trata a las AGEB como independientes, lo que es una simplificación. Además, en
+Álvaro Obregón los intervalos son demasiado estrechos (@sec-resultados), lo que infla en parte su
+proporción de candidatas.
+
+## H2: la brecha no anticipa dónde se completó el directorio {#sec-discusion-h2}
+
+H2 no se cumple. Entre las ediciones 05/2024 y 05/2025, las
+`{python} miles(h2["n_agebs"])` AGEB ganaron en conjunto `{python} miles(h2["delta_total"])`
+salones netos. La brecha calculada con 05/2024 no anticipa dónde ocurrió ese aumento:
+
+- La correlación de Spearman entre la brecha y el cambio es de
+  `{python} miles(h2["spearman_brecha_vs_cambio"], 3)`.
+- El cuartil de mayor brecha ganó en promedio `{python} miles(h2["cambio_medio_cuartil_brecha"], 2)`
+  salones por AGEB, y el resto, `{python} miles(h2["cambio_medio_resto"], 2)`.
+- Al descontar el efecto del número inicial de salones, la correlación sube a
+  `{python} miles(h2["spearman_brecha_vs_cambio_residual"], 2)`, que sigue siendo muy baja.
+- El criterio ingenuo, priorizar las AGEB con menos salones, tampoco funciona (Spearman de
+  `{python} miles(h2["spearman_ingenuo_vs_cambio"], 3)`).
+
+La explicación más probable es que el cambio entre esas ediciones refleja cómo se actualizó el
+directorio y no cómo cambió el mercado. En esa ventana hubo `{python} miles(lote.altas)` altas
+de salones, `{python} miles(lote.altas_con_fecha_alta_2024_11)` de ellas con el lote de los
+Censos Económicos 2024, y `{python} miles(lote.bajas)` bajas (@sec-eda-denue). Esos movimientos
+indican cuándo actualizó el INEGI su registro, no cuándo abrieron o cerraron los salones.
+
+El resultado negativo no invalida la brecha, pero limita lo que puede afirmarse con ella. **La
+brecha es una hipótesis para revisar en campo, no una prueba de que haya una oportunidad de
+negocio.**

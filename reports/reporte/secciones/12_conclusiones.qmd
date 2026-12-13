@@ -1,6 +1,63 @@
+```{python}
+iztapalapa = candidatas.loc["Iztapalapa"]
+gam = candidatas.loc["Gustavo A. Madero"]
+```
+
 # Conclusiones y recomendaciones {#sec-conclusiones}
 
-::: {.callout-warning title="Pendiente"}
-Se escribe con los resultados: respuesta a las preguntas de investigación y a las hipótesis,
-recomendaciones de negocio y uso del producto.
-:::
+## Respuesta a las preguntas de investigación
+
+1. **¿Cuántos salones cabría esperar en cada AGEB según su población?** El gradient boosting
+   da, para cada AGEB, un número esperado de salones con un intervalo al 80 %, calculado con un
+   modelo que no vio esa AGEB (@sec-metodologia). En conjunto, los intervalos contienen el valor
+   observado en el `{python} miles(100 * cob_total, 1)` % de las AGEB.
+2. **¿Qué AGEB tienen claramente menos salones de los esperados?** Hay
+   `{python} miles(n_cand)` candidatas y `{python} miles(n_rob)` robustas (@tbl-alcaldias). Su
+   número está en el orden de lo que daría el azar, así que lo útil es su orden por brecha
+   (@tbl-top) y su concentración: Álvaro Obregón, Azcapotzalco y Gustavo A. Madero tienen más
+   candidatas de las esperadas (@sec-discusion).
+3. **¿Un modelo con las características de la población predice mejor que una línea base?**
+   Sí. El boosting reduce la devianza de la tasa por habitante en `{python} miles(mejora_gb, 1)` %
+   y la supera en `{python} int(gana_base.sum())` de las 16 alcaldías (@tbl-modelos). La ventaja
+   no depende de los hiperparámetros elegidos (@tbl-sensibilidad).
+4. **¿Qué características de la población se asocian con más o menos salones?** Sobre todo el
+   tamaño de la población y, en segundo lugar, el porcentaje de personas de 60 años y más. Las
+   demás variables aportan poco (@tbl-efectos).
+5. **¿En qué alcaldías se equivoca más el modelo?** En Cuauhtémoc, Cuajimalpa y Miguel Hidalgo,
+   que concentran oficinas y comercio, y cuya demanda no depende solo de quienes viven ahí.
+
+## Hipótesis
+
+- **H1 se cumple.** Las características de la población del Censo 2020 predicen el número de
+  salones por AGEB mejor que la sola población, en alcaldías que el modelo no vio.
+- **H2 no se cumple.** La brecha calculada con el directorio de 05/2024 no anticipa dónde se
+  agregaron salones hasta 05/2025. Esos cambios reflejan sobre todo cuándo actualizó el INEGI su
+  registro (@sec-discusion-h2), así que la brecha no puede validarse con ediciones posteriores
+  del mismo directorio.
+
+## Qué significa para el caso de uso
+
+La pregunta del caso de uso (@sec-caso-uso) era en qué zonas de Iztapalapa o de Gustavo A.
+Madero hay menos salones de los que debería haber. Las dos alcaldías dan respuestas distintas:
+
+- **Iztapalapa** tiene `{python} miles(iztapalapa.candidatas)` candidatas entre
+  `{python} miles(iztapalapa.agebs)` AGEB (`{python} miles(iztapalapa.pct, 1)` %), menos de las
+  que daría el azar. En conjunto, tiene tantos salones como su población haría esperar.
+- **Gustavo A. Madero** tiene `{python} miles(gam.candidatas)` candidatas
+  (`{python} miles(gam.pct, 1)` %), `{python} miles(gam.robustas)` de ellas robustas. Ahí la
+  búsqueda tiene más por dónde empezar.
+
+## Recomendaciones
+
+- **Para quien busca dónde abrir un salón:** empezar por las candidatas robustas con mayor
+  brecha y visitarlas antes de decidir. La visita confirma si faltan salones o si los hay pero
+  el directorio no los registra, y permite ver lo que el modelo no incluye: rentas, ingreso de
+  los vecinos y competencia de giros parecidos.
+- **Para leer el mapa:** tomar con más cuidado las brechas de Cuauhtémoc, Cuajimalpa y Miguel
+  Hidalgo, donde el modelo se equivoca más. En Álvaro Obregón, los intervalos son demasiado
+  estrechos, así que su número de candidatas está inflado.
+- **Para programas públicos de apoyo a micronegocios:** el mapa sirve para ubicar zonas con poca
+  oferta de un servicio cotidiano. Por sí solo no basta para asignar apoyos.
+- **Para mantener el producto:** volver a correr el flujo con cada edición del DENUE y, cuando
+  se publique, con el siguiente Censo de Población. Las extensiones con más valor son validar en
+  campo las candidatas y aproximar la población flotante (@sec-limitaciones).

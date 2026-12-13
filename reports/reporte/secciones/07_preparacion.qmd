@@ -159,7 +159,7 @@ con la proyección UTM zona 14 norte (EPSG:32614).
 ## Base del modelo {#sec-preparacion-base}
 
 ```{python}
-brecha_agebs = tabla("brecha_agebs")
+brecha_agebs = tabla("brecha_agebs", dtype={"ageb_key": str})
 n_base = len(brecha_agebs)
 n_sin_viviendas = consistencia["con población y 0 viviendas particulares"]
 n_faltantes = cc_univ.agebs_universo - cc_univ.agebs_sin_poblacion - n_base

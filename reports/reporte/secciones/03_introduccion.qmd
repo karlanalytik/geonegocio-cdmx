@@ -43,15 +43,16 @@ Antecedentes: trabajos previos sobre localización comercial y estimación de of
 servicios por zona, que sitúen este enfoque frente a la literatura.
 :::
 
-## Caso de uso
+## Caso de uso {#sec-caso-uso}
 
 Una persona que quiere abrir un salón, o un negocio que busca dónde poner su siguiente
 sucursal, se pregunta: ¿en qué zonas de Iztapalapa o de Gustavo A. Madero hay menos salones de
 los que debería haber? El producto responde con un mapa y una tabla de AGEB que muestran, para
 cada una, los salones observados, los esperados, la brecha y su intervalo.
 
-La lectura es sencilla. Una brecha alta cuyo intervalo no incluye el cero señala una zona que
-conviene visitar; una brecha pequeña, o con un intervalo amplio, no se interpreta. La brecha
+La lectura es sencilla. Si los salones observados quedan por debajo del intervalo, la AGEB es
+*candidata* y conviene visitarla; si quedan dentro, la diferencia puede deberse al azar y no se
+interpreta. La brecha
 indica que hay menos salones de los esperados, no que exista demanda sin atender: sirve para
 decidir qué zonas revisar primero, no como recomendación de inversión. El mismo producto puede
 orientar a programas públicos de apoyo a micronegocios.
@@ -61,6 +62,10 @@ orientar a programas públicos de apoyo a micronegocios.
 La @sec-problema plantea el problema, los objetivos y las hipótesis. La @sec-fuentes describe
 las fuentes de datos, la @sec-eda resume el análisis exploratorio y la @sec-preparacion explica
 cómo se prepararon los datos. Siguen la metodología, la validación, los resultados y su
-interpretación, y el documento cierra con conclusiones, limitaciones y anexos. El proyecto se
-organizó según las etapas de CRISP-DM y su código está en el repositorio del equipo
-(@sec-anexo-reproducibilidad).
+interpretación, y el documento cierra con conclusiones, limitaciones y anexos.
+
+El trabajo sigue las etapas de CRISP-DM [@chapman2000; @wirth2000]: comprensión del negocio,
+comprensión de los datos, preparación, modelado, evaluación y despliegue. Cada etapa tiene su
+lugar en el repositorio del equipo (@sec-anexo-reproducibilidad), y el proceso fue iterativo,
+como prevé la metodología: el análisis exploratorio cambió el planteamiento inicial
+(@sec-problema).

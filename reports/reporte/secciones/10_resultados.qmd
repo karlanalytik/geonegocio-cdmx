@@ -1,7 +1,215 @@
+```{python}
+NOMBRES_MODELO = {
+    "gradient_boosting": "Gradient boosting (Poisson)",
+    "hurdle": "Dos partes (logística + boosting)",
+    "binomial_negativa": "Binomial negativa",
+    "tasa_por_habitante": "Tasa por habitante (línea base)",
+}
+nombre_alcaldia = cobertura.set_index("mun")["alcaldia"]
+
+base = cv_modelos.loc["tasa_por_habitante"]
+gb = cv_modelos.loc["gradient_boosting"]
+nb = cv_modelos.loc["binomial_negativa"]
+hurdle = cv_modelos.loc["hurdle"]
+mejora_gb = 100 * (1 - gb.deviance_poisson / base.deviance_poisson)
+
+dev_alcaldia = cv_alcaldia.pivot(index="alcaldia", columns="modelo", values="deviance_poisson")
+dev_alcaldia.index = dev_alcaldia.index.map(nombre_alcaldia)
+gana_base = dev_alcaldia.gradient_boosting < dev_alcaldia.tasa_por_habitante
+gana_nb = dev_alcaldia.gradient_boosting < dev_alcaldia.binomial_negativa
+pierde_base = sorted(dev_alcaldia.index[~gana_base])
+orden_gb = dev_alcaldia.gradient_boosting.sort_values()
+
+sens = tabla("sensibilidad_boosting")
+usada = sens.query("max_depth == 3 and max_iter == 300").iloc[0]
+mejor = sens.loc[sens.deviance_poisson.idxmin()]
+
+cob = cobertura.set_index("alcaldia")
+cob_total = cob.loc["TOTAL", "cobertura"]
+cob_alc = cob.drop("TOTAL")["cobertura"].sort_values()
+
+candidatas = brecha_agebs.groupby("alcaldia").agg(
+    agebs=("ageb_key", "size"), candidatas=("candidata", "sum"), robustas=("robusta", "sum")
+)
+candidatas["pct"] = 100 * candidatas.candidatas / candidatas.agebs
+n_cand = int(brecha_agebs.candidata.sum())
+n_rob = int(brecha_agebs.robusta.sum())
+pct_cand = 100 * n_cand / len(brecha_agebs)
+
+
+def lista(nombres: list[str]) -> str:
+    """Une nombres en español: 'a, b y c'."""
+    return ", ".join(nombres[:-1]) + " y " + nombres[-1] if len(nombres) > 1 else nombres[0]
+```
+
 # Resultados y comparación de modelos {#sec-resultados}
 
-::: {.callout-warning title="Pendiente"}
-Depende de `evaluation` e `inference`. Contenido previsto: comparación de los modelos contra la
-línea base por grupo espacial (prueba de H1), brecha por AGEB con su intervalo, mapas de
-observado, esperado y brecha, y ranking de las AGEB prioritarias.
-:::
+## Comparación global
+
+El gradient boosting con pérdida de Poisson tiene la menor devianza fuera de muestra:
+`{python} miles(gb.deviance_poisson, 3)`, contra `{python} miles(base.deviance_poisson, 3)` de
+la línea base, una reducción de `{python} miles(mejora_gb, 1)` % (@tbl-modelos). La binomial
+negativa y el modelo de dos partes quedan entre ambos. **H1 se cumple:** las características de
+la población del Censo predicen el número de salones mejor que la sola población.
+
+El modelo de dos partes no supera al boosting. Separar los ceros no mejora la predicción, así
+que el exceso de ceros de @fig-ceros no requiere un modelo aparte.
+
+```{python}
+#| label: tbl-modelos
+#| tbl-cap: "Desempeño fuera de muestra, dejando fuera una alcaldía a la vez. Menor es mejor."
+mostrar(
+    cv_modelos.reset_index()
+    .assign(modelo=lambda d: d["modelo"].map(NOMBRES_MODELO))
+    .rename(
+        columns={
+            "modelo": "Modelo",
+            "deviance_poisson": "Devianza de Poisson",
+            "mae": "MAE (salones por AGEB)",
+        }
+    ),
+    {"Devianza de Poisson": "{:.3f}", "MAE (salones por AGEB)": "{:.3f}"},
+)
+```
+
+## Sensibilidad a los hiperparámetros
+
+Para saber si la ventaja del boosting depende de los hiperparámetros fijados, se repitió la misma
+validación con tres profundidades (2, 3 y 4) y tres números de iteraciones (150, 300 y 500)
+(@tbl-sensibilidad). Las `{python} len(sens)` configuraciones superan a la línea base: su
+devianza va de `{python} miles(sens.deviance_poisson.min(), 2)` a
+`{python} miles(sens.deviance_poisson.max(), 2)`, contra `{python} miles(base.deviance_poisson, 2)`.
+`{python} int((sens.deviance_poisson < nb.deviance_poisson).sum())` de ellas superan también a la
+binomial negativa.
+
+La configuración usada queda a
+`{python} miles(usada.deviance_poisson - mejor.deviance_poisson, 3)` de la mejor de la malla
+(profundidad `{python} int(mejor.max_depth)`, `{python} int(mejor.max_iter)` iteraciones). El
+error crece con árboles más profundos y más iteraciones, una señal de sobreajuste. No se cambió a
+la mejor configuración: elegirla con esta misma validación haría que el error reportado saliera
+optimista. La tabla solo muestra que la conclusión no depende de esa elección.
+
+```{python}
+#| label: tbl-sensibilidad
+#| tbl-cap: "Sensibilidad del boosting a la profundidad y al número de iteraciones. La configuración usada es profundidad 3 con 300 iteraciones."
+mostrar(
+    sens.rename(
+        columns={
+            "max_depth": "Profundidad",
+            "max_iter": "Iteraciones",
+            "deviance_poisson": "Devianza de Poisson",
+            "mae": "MAE",
+        }
+    ),
+    {"Devianza de Poisson": "{:.3f}", "MAE": "{:.3f}"},
+)
+```
+
+## Diferencias entre alcaldías
+
+La mejora no es igual en toda la ciudad (@tbl-alcaldias). El boosting supera a la línea base en
+`{python} int(gana_base.sum())` de las 16 alcaldías y a la binomial negativa en
+`{python} int(gana_nb.sum())`. En `{python} lista(pierde_base)`, la línea base es un poco mejor.
+
+El error es mucho mayor en las alcaldías con más oficinas y comercio. La devianza del boosting
+es `{python} miles(orden_gb["Cuauhtémoc"], 2)` en Cuauhtémoc,
+`{python} miles(orden_gb["Cuajimalpa"], 2)` en Cuajimalpa y
+`{python} miles(orden_gb["Miguel Hidalgo"], 2)` en Miguel Hidalgo, las tres más altas. En
+cambio, es de `{python} miles(orden_gb.iloc[0], 2)` en `{python} orden_gb.index[0]` y de
+`{python} miles(orden_gb.iloc[1], 2)` en `{python} orden_gb.index[1]`. En esas zonas, la demanda
+de salones depende también de quienes trabajan, estudian o pasean ahí, y el Censo solo cuenta a
+quienes viven ahí.
+
+## Cobertura de los intervalos
+
+Con una cobertura nominal de 80 %, la cobertura empírica global es
+**`{python} miles(100 * cob_total, 1)` %**. Por alcaldía va de
+`{python} miles(100 * cob_alc.iloc[0], 1)` % en `{python} cob_alc.index[0]`
+(`{python} miles(cob.loc[cob_alc.index[0], "n"])` AGEB) a
+`{python} miles(100 * cob_alc.iloc[-1], 1)` % en `{python} cob_alc.index[-1]`
+(`{python} miles(cob.loc[cob_alc.index[-1], "n"])` AGEB). El caso más relevante es Álvaro
+Obregón: con `{python} miles(cob.loc["Álvaro Obregón", "n"])` AGEB, su cobertura es de
+`{python} miles(100 * cob.loc["Álvaro Obregón", "cobertura"], 1)` %. Ahí los intervalos son
+demasiado estrechos y quedan más AGEB fuera de lo que deberían.
+
+## Brecha y AGEB candidatas
+
+Hay `{python} miles(n_cand)` AGEB candidatas (`{python} miles(pct_cand, 1)` % de la base), es
+decir, con menos salones observados que el límite inferior de su intervalo. De ellas,
+`{python} miles(n_rob)` son robustas: la binomial negativa también las marca. @tbl-alcaldias y
+@fig-mapa muestran cómo se distribuyen, y @tbl-top lista las diez robustas con mayor brecha. Cómo
+leer estas cifras se discute en @sec-discusion.
+
+```{python}
+#| label: tbl-alcaldias
+#| tbl-cap: "Desempeño, cobertura de los intervalos y AGEB candidatas por alcaldía, ordenadas por porcentaje de candidatas."
+por_alcaldia = (
+    candidatas.join(dev_alcaldia[["gradient_boosting", "tasa_por_habitante"]])
+    .join(cob["cobertura"])
+    .sort_values("pct", ascending=False)
+)
+total = pd.DataFrame(
+    {
+        "agebs": [len(brecha_agebs)],
+        "candidatas": [n_cand],
+        "robustas": [n_rob],
+        "pct": [pct_cand],
+        "gradient_boosting": [gb.deviance_poisson],
+        "tasa_por_habitante": [base.deviance_poisson],
+        "cobertura": [cob_total],
+    },
+    index=["Ciudad de México"],
+)
+mostrar(
+    pd.concat([por_alcaldia, total])
+    .assign(cobertura=lambda d: 100 * d["cobertura"])
+    .reset_index(names="alcaldia")[
+        ["alcaldia", "agebs", "gradient_boosting", "tasa_por_habitante", "cobertura",
+         "candidatas", "robustas", "pct"]
+    ]
+    .rename(
+        columns={
+            "alcaldia": "Alcaldía",
+            "agebs": "AGEB",
+            "gradient_boosting": "Devianza boosting",
+            "tasa_por_habitante": "Devianza línea base",
+            "cobertura": "Cobertura (%)",
+            "candidatas": "Candidatas",
+            "robustas": "Robustas",
+            "pct": "Candidatas (%)",
+        }
+    ),
+    {
+        "AGEB": "{:,.0f}",
+        "Devianza boosting": "{:.2f}",
+        "Devianza línea base": "{:.2f}",
+        "Cobertura (%)": "{:.1f}",
+        "Candidatas": "{:,.0f}",
+        "Robustas": "{:,.0f}",
+        "Candidatas (%)": "{:.1f}",
+    },
+)
+```
+
+![Brecha por AGEB (izquierda) y AGEB candidatas (derecha). La versión interactiva está en `reports/mapa/mapa_brecha.html`.](../mapa/mapa_brecha.png){#fig-mapa}
+
+```{python}
+#| label: tbl-top
+#| tbl-cap: "Las diez AGEB robustas con mayor brecha."
+top = brecha_agebs[brecha_agebs.robusta].nlargest(10, "brecha")
+mostrar(
+    top.assign(
+        intervalo=lambda d: d["lo"].map("{:.1f}".format) + " – " + d["hi"].map("{:.1f}".format)
+    )[["ageb_key", "alcaldia", "n_salones", "esperado", "intervalo", "brecha"]].rename(
+        columns={
+            "ageb_key": "AGEB",
+            "alcaldia": "Alcaldía",
+            "n_salones": "Observados",
+            "esperado": "Esperados",
+            "intervalo": "Intervalo al 80 %",
+            "brecha": "Brecha",
+        }
+    ),
+    {"Esperados": "{:.1f}", "Brecha": "{:.1f}"},
+)
+```

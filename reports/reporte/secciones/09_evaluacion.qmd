@@ -1,13 +1,70 @@
+```{python}
+cv_modelos = tabla("cv_modelos").set_index("modelo")
+cv_alcaldia = tabla("cv_por_alcaldia", dtype={"alcaldia": str})
+cobertura = tabla("cobertura_conformal", dtype={"mun": str})
+h2 = tabla("validacion_cobertura_h2", index_col=0)["valor"]
+tam_alcaldias = cv_alcaldia.drop_duplicates("alcaldia")["n"]
+```
+
 # Estrategia de evaluación y validación {#sec-evaluacion}
 
-::: {.callout-warning title="Pendiente"}
-Depende del módulo `evaluation` y de decidir los grupos espaciales (alcaldías o bloques H3 de
-resolución 6, @sec-eda-espacial). Contenido previsto:
+Los cuatro modelos (@sec-metodologia) se evalúan sobre las
+`{python} miles(len(brecha_agebs))` AGEB de la base del modelo (@sec-preparacion-base), con la
+misma partición y las mismas métricas.
 
-- Validación cruzada por grupos espaciales [@roberts2017] y predicciones fuera de pliegue para
-  todas las AGEB.
-- Métricas: devianza de Poisson media, error absoluto medio, correlación de Spearman y
-  calibración por deciles, siempre junto a la línea base.
-- Diagnósticos: ceros predichos contra observados, error por grupo, por alcaldía y por nivel
-  socioeconómico.
-:::
+## Partición y prevención de fuga
+
+Las AGEB vecinas se parecen entre sí (@sec-eda-espacial). Con una partición al azar, el modelo
+se entrenaría con vecinas casi iguales a las de prueba y el error saldría optimista
+[@roberts2017]. Por eso se deja fuera **una alcaldía a la vez**: en cada uno de los 16 pliegues,
+el modelo se entrena con 15 alcaldías y predice las AGEB de la restante, que tiene entre
+`{python} miles(tam_alcaldias.min())` y `{python} miles(tam_alcaldias.max())` AGEB. Al terminar,
+cada AGEB tiene una predicción de un modelo que no la vio.
+
+Tres decisiones más evitan que información de prueba llegue al entrenamiento:
+
+- Las variables explicativas vienen solo del Censo 2020; nada del DENUE entra como variable.
+- La estandarización de las variables se calcula en cada pliegue, solo con las AGEB de
+  entrenamiento.
+- Los hiperparámetros del boosting se fijaron antes de la validación y no se eligieron con ella.
+  Su sensibilidad se reporta aparte (@sec-resultados).
+
+## Métricas
+
+La métrica principal es la **devianza de Poisson media**:
+
+$$
+D = \frac{2}{n}\sum_{i=1}^{n}\left[\, y_i \log\frac{y_i}{\hat{\mu}_i} - (y_i - \hat{\mu}_i)\right],
+$$
+
+con $y_i \log(y_i/\hat{\mu}_i) = 0$ cuando $y_i = 0$. Es la pérdida natural de un modelo de
+conteo: castiga más el mismo error absoluto cuando se esperan pocos salones que cuando se esperan
+muchos. Menor es mejor. La acompaña el **error absoluto medio** (MAE), que se lee directamente en
+salones por AGEB.
+
+Las dos métricas se calculan con las predicciones fuera de muestra de toda la ciudad y también
+por alcaldía. Siempre se reportan junto a la línea base: H1 se cumple si un modelo con las
+variables del Censo tiene menor devianza que la tasa por habitante.
+
+## Cobertura de los intervalos
+
+Un intervalo al 80 % debe contener el número observado de salones en cerca del 80 % de las AGEB.
+Se mide la **cobertura empírica**, global y por alcaldía, con los intervalos de @sec-metodologia-brecha.
+Como cada alcaldía se calibra solo con las otras 15, esa cobertura no está inflada por usar los
+mismos datos para calibrar y evaluar.
+
+## Validación de H2
+
+H2 (@sec-problema) se prueba con otra edición del DENUE:
+
+1. Se repite todo el flujo con los salones de la edición 05/2024: mismas variables, mismos
+   modelos, misma validación por alcaldía.
+2. Para cada AGEB se calcula la brecha del boosting en 05/2024 y el cambio en su número de
+   salones hasta 05/2025.
+3. Se mide la correlación de Spearman entre la brecha y el cambio, y se compara el cambio medio
+   del cuartil de mayor brecha con el del resto.
+
+La brecha tiene que superar a un criterio ingenuo, "priorizar las AGEB con menos salones". Las
+AGEB con pocos salones tienden a ganar algunos en cualquier actualización, aunque no haya ninguna
+brecha (regresión a la media). Por eso también se mide la correlación con el cambio que queda
+después de descontar el efecto lineal del número inicial de salones.
