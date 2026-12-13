@@ -42,7 +42,7 @@ ANCHO_REFERENCIA, ESCALA_REFERENCIA = 2560, 0.95
 CENTRO_DESTINO = (1420, 470)  # dónde queda el centro de la ciudad en la portada
 DEGRADADO_X = (760, 1060, 0.88)  # opacidad máxima hasta x=760, transparente desde x=1060
 DEGRADADO_Y = (880, 0.75)  # oscurece la franja inferior (pie de la portada)
-RECORTE_ZONAS = (345 / 1280, 55 / 720, 835 / 1280, 575 / 720)  # zona urbana, sin la interfaz
+RECORTE_ZONAS = (360 / 1280, 120 / 720, 850 / 1280, 530 / 720)  # zona urbana, sin la interfaz
 
 
 def _validar_16_9(img: Image.Image, nombre: str) -> None:

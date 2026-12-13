@@ -20,8 +20,8 @@ def test_recortar_zonas_usa_fracciones_de_la_imagen():
     chica = ik.recortar_zonas(Image.new("RGB", (1280, 720)))
     grande = ik.recortar_zonas(Image.new("RGB", (2560, 1440)))
 
-    assert chica.size == (490, 520)
-    assert grande.size == (980, 1040)
+    assert chica.size == (490, 410)
+    assert grande.size == (980, 820)
 
 
 def test_rechaza_imagenes_que_no_son_16_9():

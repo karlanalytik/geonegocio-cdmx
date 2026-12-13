@@ -96,7 +96,7 @@
                     255,
                     255
                   ],
-                  "size": 18,
+                  "size": 22,
                   "weight": 400,
                   "offset": [
                     0,
@@ -500,11 +500,11 @@
         "joins": []
       },
       "mapState": {
-        "bearing": 0.4377682403433482,
+        "bearing": 4.396995708154507,
         "dragRotate": true,
         "latitude": 19.32241987050306,
         "longitude": -99.09795713609287,
-        "pitch": 14.137715784687042,
+        "pitch": 36.33768821419504,
         "zoom": 9.657934910707594,
         "isSplit": false,
         "isViewportSynced": true,
@@ -623,7 +623,7 @@
   },
   "info": {
     "app": "kepler.gl",
-    "created_at": "Sun Dec 13 2026 15:06:24 GMT-0600 (hora estándar central)",
+    "created_at": "Sun Dec 13 2026 15:22:06 GMT-0600 (hora estándar central)",
     "appName": "kepler.gl",
     "appWebsite": "http://kepler.gl/",
     "source": "kepler.gl"
