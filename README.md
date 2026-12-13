@@ -12,10 +12,11 @@ de todas las páginas en miniatura. `#n` en la URL abre la página n. Para expor
 desde Chrome (`Cmd + P`), elige "Guardar como PDF", márgenes "Ninguno" y activa "Gráficos de
 fondo": sale una diapositiva por página en 16:9.
 
-Son 28 páginas principales (15 minutos de exposición repartidos entre los tres integrantes), con
-los resultados del modelado: comparación de modelos contra la línea base, mapa y ranking de las
-AGEB con mayor brecha, variables que explican la oferta, limitaciones (H2) y recomendaciones. La
-página 22 incrusta en un `<iframe>` el **mapa interactivo de la brecha**
+Son 29 páginas principales (15 minutos de exposición: Karla 4, Antonio 4 y Gustavo 7, según el
+guion de resultados), con los resultados del modelado: comparación de modelos contra la línea
+base, variables que explican la oferta, cobertura de los intervalos, mapa y ranking de las AGEB
+con mayor brecha, limitaciones (H2) y recomendaciones. La página 24 incrusta en un `<iframe>` el
+**mapa interactivo de la brecha**
 (`docs/presentacion/assets/mapa_brecha.html`): con internet se ve el mapa base de Esri; sin
 internet, los polígonos y los datos se ven igual sobre fondo blanco, porque Leaflet va local en
 `assets/leaflet/`. En el PDF esa página muestra la figura estática del mapa. Al final, el apéndice
@@ -43,8 +44,9 @@ cfg["seed"]
 ## Pipeline completo: orden de ejecución
 Las tres fuentes se unen por `agebkey` (entidad + municipio + localidad + AGEB, 13 caracteres).
 Cada paso usa la salida del anterior, así que se corren en este orden desde la raíz del repo:
-primero el ETL (pasos 1 a 5), después el modelado y la evaluación (pasos 6 a 11) y al final las
-figuras de la presentación (paso 12).
+primero el ETL (pasos 1 a 5), después el modelado y la evaluación (pasos 6 a 15) y al final las
+figuras de la presentación (paso 16). Los pasos 12 y 13 se corren con los tres niveles del
+intervalo (80 % por defecto, 90 % y 95 %).
 
 ```bash
 uv sync --frozen
@@ -60,9 +62,17 @@ uv run python -m geonegocio_cdmx.evaluation.brecha         # 7. intervalos, brec
 uv run python -m geonegocio_cdmx.evaluation.interpretacion # 8. efectos e importancia de variables
 uv run python -m geonegocio_cdmx.evaluation.cobertura_h2   # 9. validación de cobertura (H2)
 uv run python -m geonegocio_cdmx.evaluation.sensibilidad   # 10. sensibilidad del boosting
-uv run python -m geonegocio_cdmx.evaluation.mapa --poligonos data/processed/universo_agebs_2026-05.parquet  # 11. mapa de la brecha
+uv run python -m geonegocio_cdmx.evaluation.robustez_brecha  # 11. robustez de las candidatas
+uv run python -m geonegocio_cdmx.evaluation.espacial         # 12. diagnóstico espacial (80 %)
+uv run python -m geonegocio_cdmx.evaluation.espacial --nivel 0.9
+uv run python -m geonegocio_cdmx.evaluation.espacial --nivel 0.95
+uv run python -m geonegocio_cdmx.evaluation.zonas            # 13. zonas prioritarias (80 %)
+uv run python -m geonegocio_cdmx.evaluation.zonas --nivel 0.9
+uv run python -m geonegocio_cdmx.evaluation.zonas --nivel 0.95
+uv run python -m geonegocio_cdmx.evaluation.figuras          # 14. figuras de resultados
+uv run python -m geonegocio_cdmx.evaluation.mapa --poligonos data/processed/universo_agebs_2026-05.parquet  # 15. mapa de la brecha
 # Presentación
-uv run python -m geonegocio_cdmx.utils.figuras_presentacion  # 12. figuras y mapa interactivo
+uv run python -m geonegocio_cdmx.utils.figuras_presentacion  # 16. figuras y mapa interactivo
 ```
 
 Las descargas se registran en un `manifest.json` y no se repiten si ya existen; para forzarlas
@@ -159,22 +169,28 @@ Requiere haber corrido el ETL (`etl.download`, `etl.denue`, `etl.censo`, `etl.ag
 `etl.universo`). Todos los pasos se ejecutan desde la raíz del repo, en este orden, y escriben sus
 tablas en `reports/tablas/` (de ahí salen todas las cifras del reporte y la presentación):
 
-| Paso | Comando | Qué hace | Salidas |
-| ---- | ------- | -------- | ------- |
-| 1 | `uv run python -m geonegocio_cdmx.training.baseline` | Validación dejando fuera una alcaldía (16 pliegues): tasa por habitante (línea base), binomial negativa, boosting con pérdida de Poisson y modelo hurdle | `cv_modelos.csv`, `cv_por_alcaldia.csv`, `artifacts/predictions/oof_2026-05.parquet` |
-| 2 | `uv run python -m geonegocio_cdmx.evaluation.brecha` | Intervalos conformales al 80 %, brecha (esperado − observado), candidatas y candidatas robustas | `brecha_agebs.csv`, `cobertura_conformal.csv` |
-| 3 | `uv run python -m geonegocio_cdmx.evaluation.interpretacion` | Efectos de la binomial negativa e importancia por permutación del boosting | `efectos_binomial_negativa.csv`, `importancia_permutacion_gb.csv` |
-| 4 | `uv run python -m geonegocio_cdmx.evaluation.cobertura_h2` | Validación de cobertura (H2): brecha con 05/2024 contra el cambio hasta 05/2025 | `validacion_cobertura_h2.csv` |
-| 5 | `uv run python -m geonegocio_cdmx.evaluation.sensibilidad` | Sensibilidad del boosting a profundidad e iteraciones (no sirve para elegir el modelo) | `sensibilidad_boosting.csv` |
-| 6 | `uv run python -m geonegocio_cdmx.evaluation.mapa --poligonos data/processed/universo_agebs_2026-05.parquet` | Mapa de la brecha por AGEB | `reports/mapa/mapa_brecha.png` y `mapa_brecha.html` |
+| Paso | Comando                                                                                                      | Qué hace                                                                                                                                                                                        | Salidas                                                                                                                                                                     |
+| ---- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `uv run python -m geonegocio_cdmx.training.baseline`                                                         | Validación dejando fuera una alcaldía (16 pliegues): tasa por habitante (línea base), binomial negativa, boosting con pérdida de Poisson y modelo hurdle                                        | `cv_modelos.csv`, `cv_por_alcaldia.csv`, `artifacts/predictions/oof_2026-05.parquet`                                                                                        |
+| 2    | `uv run python -m geonegocio_cdmx.evaluation.brecha`                                                         | Intervalos conformales al 80 %, brecha (esperado − observado), candidatas y candidatas robustas                                                                                                 | `brecha_agebs.csv`, `cobertura_conformal.csv`                                                                                                                               |
+| 3    | `uv run python -m geonegocio_cdmx.evaluation.interpretacion`                                                 | Efectos de la binomial negativa e importancia por permutación del boosting                                                                                                                      | `efectos_binomial_negativa.csv`, `importancia_permutacion_gb.csv`                                                                                                           |
+| 4    | `uv run python -m geonegocio_cdmx.evaluation.cobertura_h2`                                                   | Validación de cobertura (H2): brecha con 05/2024 contra el cambio hasta 05/2025                                                                                                                 | `validacion_cobertura_h2.csv`                                                                                                                                               |
+| 5    | `uv run python -m geonegocio_cdmx.evaluation.sensibilidad`                                                   | Sensibilidad del boosting a profundidad e iteraciones (no sirve para elegir el modelo)                                                                                                          | `sensibilidad_boosting.csv`                                                                                                                                                 |
+| 6    | `uv run python -m geonegocio_cdmx.evaluation.robustez_brecha`                                                | Qué tan defendible es la lista de candidatas: niveles 80/90/95 %, concentración por alcaldía contra el azar y candidatas por cuartil de escolaridad, internet, población, superficie y densidad | `candidatas_por_nivel.csv`, `concentracion_alcaldias.csv`, `candidatas_por_cuartil.csv`, `candidatas_correlacion.csv`                                                       |
+| 7    | `uv run python -m geonegocio_cdmx.evaluation.espacial`                                                       | Diagnóstico espacial: I de Moran de los residuos y agrupamiento de candidatas vecinas, con pruebas de permutación (global y dentro de cada alcaldía)                                            | `autocorrelacion_espacial.csv`; con `--nivel 0.9` y `--nivel 0.95`: `_n90.csv`, `_n95.csv`                                                                                  |
+| 8    | `uv run python -m geonegocio_cdmx.evaluation.zonas`                                                          | Zonas prioritarias: grupos de AGEB candidatas contiguas, ordenadas por brecha total y comparadas con el azar dentro de cada alcaldía                                                            | `zonas_prioritarias.csv`, `zonas_agebs.csv`, `zonas_vs_azar.csv`, `reports/figuras/fig_zonas.png`; con `--nivel 0.9` y `--nivel 0.95` las mismas con sufijo `_n90` y `_n95` |
+| 9    | `uv run python -m geonegocio_cdmx.evaluation.figuras`                                                        | Figuras de resultados a partir de las tablas anteriores                                                                                                                                         | `reports/figuras/*.png`                                                                                                                                                     |
+| 10   | `uv run python -m geonegocio_cdmx.evaluation.mapa --poligonos data/processed/universo_agebs_2026-05.parquet` | Mapa de la brecha por AGEB                                                                                                                                                                      | `reports/mapa/mapa_brecha.png` y `mapa_brecha.html`                                                                                                                         |
+
+Los pasos 7 y 8 se corren tres veces (`--nivel 0.8` por defecto, `--nivel 0.9` y `--nivel 0.95`).
 
 La semilla (`seed` en `config.yaml`) fija el boosting y la validación. Las variables explicativas
 vienen solo del Censo 2020 (`features/build.py`); ninguna variable del DENUE entra como
 explicativa. Pruebas: `uv run pytest -q`.
 
 El modelo se ajusta con **2,389 AGEB**: las 2,431 del universo menos 17 sin población y 25 con
-alguna variable faltante. El boosting reduce 9 % la devianza de Poisson de la línea base (4.89
-contra 5.36) y señala 241 AGEB candidatas, de las cuales 162 son robustas (la binomial negativa
+alguna variable faltante. El boosting reduce 8.7 % la devianza de Poisson de la línea base
+(4.89 contra 5.36) y señala 241 AGEB candidatas, de las cuales 162 son robustas (la binomial negativa
 coincide). La validación H2 salió negativa: la brecha no anticipó dónde creció el directorio, así
 que las candidatas son una hipótesis para revisar en campo. El borrador de resultados, discusión y
 limitaciones está en `reports/reporte/borrador_resultados.md`.
@@ -192,7 +208,7 @@ limitaciones está en `reports/reporte/borrador_resultados.md`.
 | Preparación de los datos | `geonegocio_cdmx.etl.ageb`: marco geoestadístico (polígonos de las AGEB urbanas), con reglas DQ y cifras control | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.universo`: tabla por AGEB, universo del modelo (DENUE + Censo + marco), con reglas DQ y cifras control | Listo |
 | Modelado | `geonegocio_cdmx.training.baseline`: línea base (tasa por habitante), binomial negativa, boosting con pérdida de Poisson y modelo hurdle, con validación dejando fuera una alcaldía | Listo |
-| Evaluación | `geonegocio_cdmx.evaluation`: intervalos conformales, brecha y candidatas (`brecha`), interpretación, validación de cobertura H2, sensibilidad y mapa de la brecha | Listo |
+| Evaluación | `geonegocio_cdmx.evaluation`: intervalos conformales, brecha y candidatas (`brecha`), interpretación, validación de cobertura H2, sensibilidad, robustez de las candidatas, diagnóstico espacial, zonas prioritarias, figuras y mapa de la brecha | Listo |
 | Despliegue | Presentación ejecutiva (`docs/presentacion/`) con los resultados del modelado y el mapa interactivo de la brecha | Listo |
 | Reporte escrito | `reports/reporte/` (Quarto): secciones 2 a 15 escritas; faltan los antecedentes de la sección 3 y la revisión final | En curso |
 

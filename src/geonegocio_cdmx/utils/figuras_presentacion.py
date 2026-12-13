@@ -61,6 +61,8 @@ CLASES_TASA = ["0", "Hasta 15", "15 a 25", "25 a 40", "Más de 40"]
 CLASES_H3 = ["1 a 10", "11 a 25", "26 a 50", "Más de 50"]
 # Clases del mapa de brecha (``evaluation.brecha``): candidatas con los dos modelos, solo con el
 # boosting, el resto del modelo y las AGEB del universo que no entraron al ajuste.
+COBERTURA_NOMINAL = 0.80  # 1 - alpha de evaluation.conformal (alpha = 0.2)
+AGEB_MINIMAS_SUBCOBERTURA = 100  # con menos AGEB, la cobertura de una alcaldía es muy ruidosa
 CLASES_BRECHA = ["Robustas", "Solo con el boosting", "Resto de las AGEB", "Fuera del modelo"]
 # Mapa interactivo para el iframe: simplificación y precisión que lo dejan bajo LIMITE_KB.
 TOLERANCIA_MAPA_WEB_M = 35  # metros (``evaluation.mapa`` usa 15 m y pesa más de 1,000 KB)
@@ -374,6 +376,59 @@ def figura_importancia(cfg: dict, destino: Path) -> Path:
     return _guardar(fig, destino, "importancia_variables")
 
 
+def figura_cobertura(cfg: dict, destino: Path) -> Path:
+    """Cobertura empírica del intervalo conforme por alcaldía contra el nivel nominal.
+
+    Lee ``cobertura_conformal.csv`` (``evaluation.brecha``): una fila por alcaldía y una fila
+    ``TOTAL``. La alcaldía con menor cobertura entre las de 100 AGEB o más va en dorado: es el
+    subcubrimiento que más pesa en las candidatas.
+
+    Raises:
+        ValueError: Si la tabla no trae la fila ``TOTAL``.
+    """
+    tabla = _tabla(cfg, "cobertura_conformal", dtype={"mun": str})
+    es_total = tabla["mun"].eq("TOTAL")
+    if not es_total.any():
+        logger.error("cobertura_conformal.csv no trae la fila TOTAL")
+        raise ValueError("cobertura_conformal.csv no trae la fila TOTAL")
+    total = float(tabla.loc[es_total, "cobertura"].iloc[0])
+    alcaldias = tabla[~es_total].sort_values("cobertura")
+    grandes = alcaldias[alcaldias["n"] >= AGEB_MINIMAS_SUBCOBERTURA]
+    resaltada = grandes["alcaldia"].iloc[0] if len(grandes) else None
+    colores = [ACENTO if a == resaltada else GRIS for a in alcaldias["alcaldia"]]
+
+    fig, ax = plt.subplots(figsize=(10, 8))
+    posiciones = np.arange(len(alcaldias))
+    ax.barh(posiciones, alcaldias["cobertura"] * 100, color=colores, height=0.7)
+    for i, v in enumerate(alcaldias["cobertura"] * 100):
+        # Bajo el nominal la etiqueta va dentro de la barra para no cruzar la línea del 80 %.
+        dentro = v < COBERTURA_NOMINAL * 100
+        ax.text(
+            v,
+            i,
+            f"{v:.1f} %  " if dentro else f"  {v:.1f} %",
+            ha="right" if dentro else "left",
+            va="center",
+            fontsize=17,
+            color=TEXTO,
+        )
+    ax.axvline(COBERTURA_NOMINAL * 100, color=VERDE, linewidth=2.5)
+    ax.text(
+        COBERTURA_NOMINAL * 100,
+        len(alcaldias) - 0.2,
+        f" nominal {COBERTURA_NOMINAL:.0%}  ·  global {total:.1%}".replace("%", " %"),
+        color=VERDE,
+        fontsize=17,
+        va="bottom",
+    )
+    ax.set_yticks(posiciones, alcaldias["alcaldia"])
+    ax.set_xlim(50, 100)
+    ax.set_ylim(-0.6, len(alcaldias) + 0.6)
+    ax.set_xticks([])
+    ax.tick_params(axis="y", labelsize=17, length=0)
+    return _guardar(fig, destino, "cobertura_alcaldias")
+
+
 def clasificar_brecha(agebkey: pd.Series, ranking: pd.DataFrame) -> pd.Series:
     """Clase de cada AGEB del universo en el mapa de brecha.
 
@@ -545,6 +600,7 @@ def generar(cfg: dict | None = None) -> list[Path]:
         figura_mapa_tasa(cfg, destino),
         figura_mapa_h3(cfg, destino),
         figura_importancia(cfg, destino),
+        figura_cobertura(cfg, destino),
         figura_mapa_brecha(cfg, destino),
         exportar_mapa_interactivo(cfg, destino),
         copiar_figura_mapa_interactivo(cfg, destino),
