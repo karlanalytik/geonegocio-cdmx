@@ -71,3 +71,68 @@ def test_contar_por_h3_agrupa_puntos_de_la_misma_celda():
     conteo = fp.contar_por_h3(latitud, longitud, resolucion=8)
 
     assert sorted(conteo.tolist()) == [1, 2]
+
+
+def test_clasificar_brecha_distingue_robustas_candidatas_y_fuera_del_modelo():
+    agebkey = pd.Series(["0900200010010", "0900200010025", "0900200010030", "0900200010045"])
+    ranking = pd.DataFrame(
+        {
+            "ageb_key": ["0900200010010", "0900200010025", "0900200010030"],
+            "candidata": [True, True, False],
+            "robusta": [True, False, False],
+        }
+    )
+
+    clases = fp.clasificar_brecha(agebkey, ranking)
+
+    assert clases.tolist() == [
+        "Robustas",
+        "Solo con el boosting",
+        "Resto de las AGEB",
+        "Fuera del modelo",
+    ]
+
+
+def test_figura_importancia_desde_la_tabla_del_modelo(tmp_path):
+    cfg = _cfg(tmp_path)
+    pd.DataFrame(
+        {
+            "variable": ["log_pob", "pct_60ymas", "graproes"],
+            "aumento_deviance": [5.8, 1.3, 0.1],
+            "desv_est": [3.0, 0.9, 0.2],
+        }
+    ).to_csv(tmp_path / "reports" / "tablas" / "importancia_permutacion_gb.csv", index=False)
+    fp.aplicar_estilo()
+
+    ruta = fp.figura_importancia(cfg, tmp_path)
+
+    assert ruta.exists() and ruta.stat().st_size / 1024 < fp.LIMITE_KB
+
+
+HTML_MAPA = """<head><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head><body><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+const map = L.map('map').setView([19.38, -99.14], 10.5);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',
+  { attribution: 'CARTO', maxZoom: 18 }).addTo(map);
+const lab = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',
+  { pane: 'shadowPane' }).addTo(map);
+const capa = L.geoJSON(DATA).addTo(map);
+function leyenda() {}
+</script></body>"""
+
+
+def test_usar_leaflet_local_cambia_el_cdn_y_el_mapa_base():
+    local = fp.usar_leaflet_local(HTML_MAPA)
+
+    assert "unpkg.com" not in local and "cartocdn" not in local
+    assert 'href="leaflet/leaflet.css"' in local and 'src="leaflet/leaflet.js"' in local
+    assert local.count("L.tileLayer(") == 2 and "World_Light_Gray_Base" in local
+    assert "L.geoJSON(DATA).addTo(map);" in local
+    assert local.index("map.fitBounds(capa.getBounds()") < local.index("function leyenda()")
+    assert fp.ESTILO_PROYECCION + "</head>" in local
+    assert local.endswith("\n") and all(linea == linea.rstrip() for linea in local.splitlines())
+
+
+def test_usar_leaflet_local_falla_si_la_plantilla_cambio():
+    with pytest.raises(ValueError, match="mapa_plantilla"):
+        fp.usar_leaflet_local("<head></head><body>sin leaflet</body>")

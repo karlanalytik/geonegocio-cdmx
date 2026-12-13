@@ -4,16 +4,25 @@
 **Verla en línea:** https://karlanalytik.github.io/geonegocio-cdmx/presentacion/ (GitHub Pages
 publica la carpeta `docs/`; la raíz del sitio redirige a la presentación).
 
-La presentación del proyecto final está en `docs/presentacion/index.html`: un solo archivo HTML,
-sin dependencias externas, que funciona sin internet. Ábrelo con doble clic (o arrástralo a Chrome)
-y navega con las flechas, la barra espaciadora, RePág/AvPág o un clic; `Inicio`/`Fin` van a la
-primera y la última página, `N` muestra las notas del orador y `G` la vista de todas las páginas
-en miniatura. `#n` en la URL abre la página n. Para exportarla a PDF, imprime desde Chrome
-(`Cmd + P`), elige "Guardar como PDF", márgenes "Ninguno" y activa "Gráficos de fondo": sale una
-diapositiva por página en 16:9. Las figuras de `docs/presentacion/assets/` se generan desde las
-tablas de `reports/` con `uv run python -m geonegocio_cdmx.utils.figuras_presentacion`; las
-páginas marcadas como PENDIENTE esperan los resultados del modelado. Al final, el apéndice (A1–A6)
-respalda las preguntas y los anexos (R1–R5) reúnen fuentes, código, evidencia, referencias y glosario.
+La presentación del proyecto final está en `docs/presentacion/index.html`: un solo archivo HTML
+con sus figuras en `docs/presentacion/assets/`, sin CDN ni frameworks. Ábrelo con doble clic (o
+arrástralo a Chrome) y navega con las flechas, la barra espaciadora, RePág/AvPág o un clic;
+`Inicio`/`Fin` van a la primera y la última página, `N` muestra las notas del orador y `G` la vista
+de todas las páginas en miniatura. `#n` en la URL abre la página n. Para exportarla a PDF, imprime
+desde Chrome (`Cmd + P`), elige "Guardar como PDF", márgenes "Ninguno" y activa "Gráficos de
+fondo": sale una diapositiva por página en 16:9.
+
+Son 28 páginas principales (15 minutos de exposición repartidos entre los tres integrantes), con
+los resultados del modelado: comparación de modelos contra la línea base, mapa y ranking de las
+AGEB con mayor brecha, variables que explican la oferta, limitaciones (H2) y recomendaciones. La
+página 22 incrusta en un `<iframe>` el **mapa interactivo de la brecha**
+(`docs/presentacion/assets/mapa_brecha.html`): con internet se ve el mapa base de Esri; sin
+internet, los polígonos y los datos se ven igual sobre fondo blanco, porque Leaflet va local en
+`assets/leaflet/`. En el PDF esa página muestra la figura estática del mapa. Al final, el apéndice
+(A1–A9) respalda las preguntas y los anexos (R1–R6) reúnen fuentes, código, evidencia, referencias
+y glosario. Todas las figuras y el mapa interactivo se generan desde las tablas de `reports/` con
+`uv run python -m geonegocio_cdmx.utils.figuras_presentacion`, y cada cifra de la presentación
+indica en su nota de fuente la tabla de origen.
 
 ## Setup
 `uv sync --frozen`. Los datos van en `data/` y no se versionan.
@@ -31,21 +40,35 @@ cfg["paths"]["raw"]  # Path absoluto a data/raw
 cfg["seed"]
 ```
 
-## ETL completo: orden de ejecución
+## Pipeline completo: orden de ejecución
 Las tres fuentes se unen por `agebkey` (entidad + municipio + localidad + AGEB, 13 caracteres).
 Cada paso usa la salida del anterior, así que se corren en este orden desde la raíz del repo:
+primero el ETL (pasos 1 a 5), después el modelado y la evaluación (pasos 6 a 11) y al final las
+figuras de la presentación (paso 12).
 
 ```bash
 uv sync --frozen
+# ETL
 uv run python -m geonegocio_cdmx.etl.download   # 1. descarga la DENUE (todas las ediciones)
 uv run python -m geonegocio_cdmx.etl.denue      # 2. DENUE homologada y salones por AGEB
 uv run python -m geonegocio_cdmx.etl.censo      # 3. Censo 2020 por AGEB + cruce con la DENUE
 uv run python -m geonegocio_cdmx.etl.ageb       # 4. polígonos de las AGEB + cruce con todo
 uv run python -m geonegocio_cdmx.etl.universo   # 5. tabla por AGEB: universo del modelo
+# Modelado y evaluación
+uv run python -m geonegocio_cdmx.training.baseline         # 6. cuatro modelos, validación por alcaldía
+uv run python -m geonegocio_cdmx.evaluation.brecha         # 7. intervalos, brecha y candidatas
+uv run python -m geonegocio_cdmx.evaluation.interpretacion # 8. efectos e importancia de variables
+uv run python -m geonegocio_cdmx.evaluation.cobertura_h2   # 9. validación de cobertura (H2)
+uv run python -m geonegocio_cdmx.evaluation.sensibilidad   # 10. sensibilidad del boosting
+uv run python -m geonegocio_cdmx.evaluation.mapa --poligonos data/processed/universo_agebs_2026-05.parquet  # 11. mapa de la brecha
+# Presentación
+uv run python -m geonegocio_cdmx.utils.figuras_presentacion  # 12. figuras y mapa interactivo
 ```
 
 Las descargas se registran en un `manifest.json` y no se repiten si ya existen; para forzarlas
-usa `--force` en el paso correspondiente.
+usa `--force` en el paso correspondiente. Cada paso deja sus cifras control o sus tablas de
+resultados en `reports/tablas/`; el detalle del modelado está en
+[Modelado y evaluación](#modelado-y-evaluación).
 
 ## Descarga y preparación de los datos (DENUE)
 Fuente: INEGI, DENUE, descarga masiva de la CDMX completa (todos los sectores, un archivo por
@@ -127,6 +150,35 @@ suman los de la DENUE, el ETL se detiene. Las cifras control (AGEBs del universo
 AGEBs sin salones, sin población o con suprimidos, y salones dentro y fuera del universo)
 quedan en `reports/tablas/cifras_control_universo_agebs.csv`.
 
+## Modelado y evaluación
+
+Esta sección viene de [`reports/reporte/readme_modelado.md`](reports/reporte/readme_modelado.md),
+el README del modelado que acompaña al borrador del reporte.
+
+Requiere haber corrido el ETL (`etl.download`, `etl.denue`, `etl.censo`, `etl.ageb`,
+`etl.universo`). Todos los pasos se ejecutan desde la raíz del repo, en este orden, y escriben sus
+tablas en `reports/tablas/` (de ahí salen todas las cifras del reporte y la presentación):
+
+| Paso | Comando | Qué hace | Salidas |
+| ---- | ------- | -------- | ------- |
+| 1 | `uv run python -m geonegocio_cdmx.training.baseline` | Validación dejando fuera una alcaldía (16 pliegues): tasa por habitante (línea base), binomial negativa, boosting con pérdida de Poisson y modelo hurdle | `cv_modelos.csv`, `cv_por_alcaldia.csv`, `artifacts/predictions/oof_2026-05.parquet` |
+| 2 | `uv run python -m geonegocio_cdmx.evaluation.brecha` | Intervalos conformales al 80 %, brecha (esperado − observado), candidatas y candidatas robustas | `brecha_agebs.csv`, `cobertura_conformal.csv` |
+| 3 | `uv run python -m geonegocio_cdmx.evaluation.interpretacion` | Efectos de la binomial negativa e importancia por permutación del boosting | `efectos_binomial_negativa.csv`, `importancia_permutacion_gb.csv` |
+| 4 | `uv run python -m geonegocio_cdmx.evaluation.cobertura_h2` | Validación de cobertura (H2): brecha con 05/2024 contra el cambio hasta 05/2025 | `validacion_cobertura_h2.csv` |
+| 5 | `uv run python -m geonegocio_cdmx.evaluation.sensibilidad` | Sensibilidad del boosting a profundidad e iteraciones (no sirve para elegir el modelo) | `sensibilidad_boosting.csv` |
+| 6 | `uv run python -m geonegocio_cdmx.evaluation.mapa --poligonos data/processed/universo_agebs_2026-05.parquet` | Mapa de la brecha por AGEB | `reports/mapa/mapa_brecha.png` y `mapa_brecha.html` |
+
+La semilla (`seed` en `config.yaml`) fija el boosting y la validación. Las variables explicativas
+vienen solo del Censo 2020 (`features/build.py`); ninguna variable del DENUE entra como
+explicativa. Pruebas: `uv run pytest -q`.
+
+El modelo se ajusta con **2,389 AGEB**: las 2,431 del universo menos 17 sin población y 25 con
+alguna variable faltante. El boosting reduce 9 % la devianza de Poisson de la línea base (4.89
+contra 5.36) y señala 241 AGEB candidatas, de las cuales 162 son robustas (la binomial negativa
+coincide). La validación H2 salió negativa: la brecha no anticipó dónde creció el directorio, así
+que las candidatas son una hipótesis para revisar en campo. El borrador de resultados, discusión y
+limitaciones está en `reports/reporte/borrador_resultados.md`.
+
 ## Estado del proyecto
 
 | Etapa (CRISP-DM) | Entregable | Estado |
@@ -139,7 +191,9 @@ quedan en `reports/tablas/cifras_control_universo_agebs.csv`.
 | Preparación de los datos | `geonegocio_cdmx.etl.censo`: Censo 2020 por AGEB (demanda), con reglas DQ y cifras control | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.ageb`: marco geoestadístico (polígonos de las AGEB urbanas), con reglas DQ y cifras control | Listo |
 | Preparación de los datos | `geonegocio_cdmx.etl.universo`: tabla por AGEB, universo del modelo (DENUE + Censo + marco), con reglas DQ y cifras control | Listo |
-| Modelado y evaluación | Línea base, binomial negativa y árboles con validación espacial | Pendiente |
+| Modelado | `geonegocio_cdmx.training.baseline`: línea base (tasa por habitante), binomial negativa, boosting con pérdida de Poisson y modelo hurdle, con validación dejando fuera una alcaldía | Listo |
+| Evaluación | `geonegocio_cdmx.evaluation`: intervalos conformales, brecha y candidatas (`brecha`), interpretación, validación de cobertura H2, sensibilidad y mapa de la brecha | Listo |
+| Despliegue | Presentación ejecutiva (`docs/presentacion/`) con los resultados del modelado y el mapa interactivo de la brecha | Listo |
 | Reporte escrito | `reports/reporte/` (Quarto): secciones 2 a 15 escritas; faltan los antecedentes de la sección 3 y la revisión final | En curso |
 
 Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el reporte en
@@ -217,11 +271,18 @@ AGEBs rurales sin Censo ni polígono urbano, y AGEBs del Censo sin polígono. Ca
 esos casos en sus cifras control (`reports/tablas/`).
 
 ## Mapas de los salones
-Hay dos formas de verlos. **Mapas estáticos** (para el reporte y la presentación, sin internet):
+Hay tres formas de verlos. **Mapas estáticos** (para el reporte y la presentación, sin internet):
 `uv run python -m geonegocio_cdmx.utils.figuras_presentacion` genera, junto con las demás
 figuras, `mapa_tasa_ageb.png` (salones por cada 10 mil habitantes por AGEB; en dorado las AGEB
-habitadas sin salones y en gris las de menos de 100 habitantes) y `mapa_h3_salones.png` (salones
-por hexágono H3 de resolución 8) en `docs/presentacion/assets/`. **Exploración interactiva en
+habitadas sin salones y en gris las de menos de 100 habitantes), `mapa_h3_salones.png` (salones
+por hexágono H3 de resolución 8) y `mapa_brecha.png` (AGEB candidatas y robustas del modelo) en
+`docs/presentacion/assets/`. **Mapa interactivo de la brecha**: `evaluation.mapa` escribe
+`reports/mapa/mapa_brecha.html` (un solo archivo con los datos incrustados; carga Leaflet y el
+mapa base de CARTO desde internet, y CARTO ahora muestra la marca "API KEY REQUIRED" en sus
+teselas). La versión de la presentación, `docs/presentacion/assets/mapa_brecha.html`, la genera
+`utils.figuras_presentacion` con las mismas funciones: pesa menos de 1,000 KB (polígonos
+simplificados a 35 m), usa Leaflet local y el mapa base de Esri, y encuadra todas las AGEB al
+abrir. **Exploración interactiva en
 Kepler.gl**: `uv run python -m geonegocio_cdmx.utils.exportar_mapas` escribe en
 `data/processed/mapas/` (no se versiona) `salones_<edicion>.csv` (un punto por salón con `lat`,
 `lng`, nombre, tamaño, alcaldía y celdas H3 de resolución 8 y 9), `agebs_<edicion>.geojson`
@@ -235,7 +296,8 @@ guárdala junto a los demás resultados.
 - `src/geonegocio_cdmx/`: código del proyecto como paquete instalable; se importa como `geonegocio_cdmx.<módulo>` desde notebooks, scripts y tests (`config`, `etl`, `features`, `training`, `evaluation`, `inference`, `utils`).
 - `notebooks/eda/`: notebooks numerados por etapa (`01_calidad_denue`, ...), cada uno emparejado con un `.py` vía jupytext para revisar diffs; sincroniza con `uv run jupytext --sync notebooks/eda/<nombre>.py`.
 - `tests/`: pruebas con `uv run pytest`.
-- `reports/`: resultados que sí se versionan (cifras control, figuras y tablas).
+- `reports/`: resultados que sí se versionan: cifras control y tablas del modelo (`tablas/`), figuras (`figures/`), mapa de la brecha (`mapa/`) y borrador del reporte (`reporte/`).
+- `docs/`: sitio de GitHub Pages: presentación ejecutiva (`presentacion/`) y diagrama de fuentes (`img/`).
 - `data/`: datos locales, fuera de git (sólo se versiona la estructura).
   - `raw/`: datos originales, sin modificar.
   - `interim/`: datos intermedios de limpieza o transformación.
