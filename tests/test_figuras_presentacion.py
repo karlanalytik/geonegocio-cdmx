@@ -109,6 +109,63 @@ def test_figura_importancia_desde_la_tabla_del_modelo(tmp_path):
     assert ruta.exists() and ruta.stat().st_size / 1024 < fp.LIMITE_KB
 
 
+def test_figura_cobertura_desde_la_tabla_conformal(tmp_path):
+    cfg = _cfg(tmp_path)
+    pd.DataFrame(
+        {
+            "mun": ["004", "010", "012", "TOTAL"],
+            "cobertura": [0.71, 0.726, 0.805, 0.797],
+            "n": [31, 197, 205, 433],
+            "alcaldia": ["Cuajimalpa", "Álvaro Obregón", "Tlalpan", "TOTAL"],
+        }
+    ).to_csv(tmp_path / "reports" / "tablas" / "cobertura_conformal.csv", index=False)
+    fp.aplicar_estilo()
+
+    ruta = fp.figura_cobertura(cfg, tmp_path)
+
+    assert ruta.exists() and ruta.stat().st_size / 1024 < fp.LIMITE_KB
+
+
+def test_figura_cobertura_falla_sin_fila_total(tmp_path):
+    cfg = _cfg(tmp_path)
+    pd.DataFrame(
+        {"mun": ["004"], "cobertura": [0.71], "n": [31], "alcaldia": ["Cuajimalpa"]}
+    ).to_csv(tmp_path / "reports" / "tablas" / "cobertura_conformal.csv", index=False)
+
+    with pytest.raises(ValueError, match="TOTAL"):
+        fp.figura_cobertura(cfg, tmp_path)
+
+
+def test_clasificar_zonas_distingue_confianza_aisladas_y_fuera_del_modelo():
+    agebkey = pd.Series(["A", "B", "C", "D", "E"])
+    ranking = pd.DataFrame(
+        {"ageb_key": ["A", "B", "C", "D"], "candidata": [True, True, True, False]}
+    )
+    membresia = pd.DataFrame({"ageb_key": ["A", "B"], "zona": ["Z01", "Z01"], "c95": [True, False]})
+
+    clases = fp.clasificar_zonas(agebkey, ranking, membresia)
+
+    assert clases.tolist() == [
+        "En zona, también al 95 %",
+        "En zona (al 80 o 90 %)",
+        "Candidata aislada",
+        "Resto de las AGEB",
+        "Fuera del modelo",
+    ]
+
+
+def test_zonas_a_etiquetar_suma_las_completas_al_95_sin_repetir():
+    zonas = pd.DataFrame(
+        {
+            "zona": [f"Z{i:02d}" for i in range(1, 10)],
+            "agebs": [8, 7, 7, 6, 5, 6, 5, 4, 3],
+            "c95": [8, 1, 0, 1, 1, 0, 1, 4, 3],
+        }
+    )
+
+    assert fp.zonas_a_etiquetar(zonas) == ["Z01", "Z02", "Z03", "Z04", "Z05", "Z08", "Z09"]
+
+
 HTML_MAPA = """<head><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head><body><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 const map = L.map('map').setView([19.38, -99.14], 10.5);
