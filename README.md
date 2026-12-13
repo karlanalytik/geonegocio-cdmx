@@ -14,13 +14,13 @@ fondo": sale una diapositiva por página en 16:9.
 
 Son 29 páginas principales (15 minutos de exposición: Karla 4, Antonio 4 y Gustavo 7, según el
 guion de resultados), con los resultados del modelado: comparación de modelos contra la línea
-base, variables que explican la oferta, cobertura de los intervalos, mapa y ranking de las AGEB
-con mayor brecha, limitaciones (H2) y recomendaciones. La página 24 incrusta en un `<iframe>` el
+base, variables que explican la oferta, cobertura de los intervalos, zonas prioritarias de
+verificación, limitaciones (H2) y recomendaciones. La página 25 incrusta en un `<iframe>` el
 **mapa interactivo de la brecha**
 (`docs/presentacion/assets/mapa_brecha.html`): con internet se ve el mapa base de Esri; sin
 internet, los polígonos y los datos se ven igual sobre fondo blanco, porque Leaflet va local en
 `assets/leaflet/`. En el PDF esa página muestra la figura estática del mapa. Al final, el apéndice
-(A1–A9) respalda las preguntas y los anexos (R1–R6) reúnen fuentes, código, evidencia, referencias
+(A1–A10) respalda las preguntas y los anexos (R1–R6) reúnen fuentes, código, evidencia, referencias
 y glosario. Todas las figuras y el mapa interactivo se generan desde las tablas de `reports/` con
 `uv run python -m geonegocio_cdmx.utils.figuras_presentacion`, y cada cifra de la presentación
 indica en su nota de fuente la tabla de origen.
@@ -191,7 +191,10 @@ explicativa. Pruebas: `uv run pytest -q`.
 El modelo se ajusta con **2,389 AGEB**: las 2,431 del universo menos 17 sin población y 25 con
 alguna variable faltante. El boosting reduce 8.7 % la devianza de Poisson de la línea base
 (4.89 contra 5.36) y señala 241 AGEB candidatas, de las cuales 162 son robustas (la binomial negativa
-coincide). La validación H2 salió negativa: la brecha no anticipó dónde creció el directorio, así
+coincide). El número de candidatas es casi el que daría el azar (241 contra 239), pero se agrupan
+más de lo esperado: 154 AGEB forman 51 zonas contiguas (121 por azar) y tres zonas siguen siendo
+candidatas completas al 95 %; la lista de zonas está en `reports/tablas/zonas_prioritarias.csv`.
+La validación H2 salió negativa: la brecha no anticipó dónde creció el directorio, así
 que las candidatas son una hipótesis para revisar en campo. El borrador de resultados, discusión y
 limitaciones está en `reports/reporte/borrador_resultados.md`.
 

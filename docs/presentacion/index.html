@@ -269,21 +269,22 @@
 
 <!-- =============================== 2. Resumen ejecutivo =============================== -->
 <section class="slide" data-tipo="contenido">
-  <h1 class="titulo">Con datos públicos señalamos 162 AGEB con muchos menos salones de los que su población haría esperar</h1>
+  <h1 class="titulo">Con datos públicos armamos una lista corta de zonas con menos salones de los esperados, para verificarlas en campo</h1>
   <p class="subtitulo">Resumen ejecutivo: situación, complicación y resolución</p>
   <div class="cuerpo">
     <div class="scr">
       <div><h3>Situación</h3><p>La CDMX tiene <span class="dato">23,535 salones</span> de belleza; el 97 % son micronegocios que eligen dónde abrir sin datos de demanda por zona.</p></div>
       <div><h3>Complicación</h3><p>El DENUE no mide aperturas (se actualiza por lotes) y los conteos por AGEB están <span class="dato">sobredispersos y con exceso de ceros</span>.</p></div>
-      <div><h3>Resolución</h3><p>Un modelo de <i>gradient boosting</i> sobre <span class="dato">2,389 AGEB</span>, con el Censo 2020 como demanda, reduce 8.7 % el error de la línea base y señala <span class="dato">162 AGEB</span> con menos salones de los esperados.</p></div>
+      <div><h3>Resolución</h3><p>Un modelo de <i>gradient boosting</i> sobre <span class="dato">2,389 AGEB</span>, con el Censo 2020 como demanda, reduce 8.7 % el error de la línea base. Las AGEB bajo su intervalo <span class="dato">se agrupan en zonas</span> más de lo que daría el azar.</p></div>
     </div>
     <div class="caja" style="margin-top: 56px;">
-      <b>Recomendación:</b> visitar en campo las 162 AGEB, empezando por las de mayor brecha, antes de invertir: la brecha es una hipótesis que hay que verificar, no una prueba de demanda.
+      <b>Recomendación:</b> verificar en campo primero las tres zonas que se sostienen al 95 % (Benito Juárez / Álvaro Obregón y dos en Xochimilco) y luego las de mayor brecha, antes de invertir: la lista ordena dónde mirar, no demuestra déficit.
     </div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. reports/tablas/cifras_control_universo_agebs.csv; eda/02_finalistas.csv; cv_modelos.csv; brecha_agebs.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. reports/tablas/cifras_control_universo_agebs.csv; eda/02_finalistas.csv; cv_modelos.csv; brecha_agebs.csv; zonas_prioritarias.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Karla Soto" data-tiempo="1:00" data-rubrica="3.7">
-    <p>Empezar con la respuesta: el modelo estima cuántos salones esperaríamos por AGEB, y en 162 AGEB los observados quedan por debajo de lo esperado con dos modelos distintos.</p>
+    <p>Empezar con la respuesta: el modelo estima cuántos salones esperaríamos por AGEB y las que quedan por debajo de su intervalo se agrupan en zonas; esas zonas son la lista de verificación.</p>
+    <p>No decir "faltan salones en 241 AGEB": el azar solo daría unas 239 candidatas. Lo que sí es informativo es que se agrupan y que tres zonas se sostienen al 95 %.</p>
     <p>La complicación justifica el método: no podemos medir aperturas, así que trabajamos con un corte transversal y un modelo de conteo.</p>
     <p><b>Pregunta probable:</b> ¿qué significa "por debajo de lo esperado"? <b>Respuesta:</b> que los salones observados quedan bajo el límite inferior del intervalo al 80 % del boosting y también del de la binomial negativa.</p>
   </aside>
@@ -566,7 +567,7 @@
 
 <!-- =============================== 15. Explicación y equidad =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="5">
-  <h1 class="titulo">La población explica casi toda la oferta; el modelo falla más en el centro, donde la demanda no es solo residencial</h1>
+  <h1 class="titulo">La población explica casi toda la oferta; el modelo falla más donde hay mucha actividad y la demanda no es solo residencial</h1>
   <p class="subtitulo">Aumento de la devianza fuera de muestra al barajar cada variable del boosting</p>
   <div class="cuerpo">
     <div class="dos-col">
@@ -574,7 +575,7 @@
       <ul class="vinetas">
         <li>Una desviación más de población multiplica por <span class="dato">2.1</span> los salones esperados; el % de 60 años y más, por 1.4.</li>
         <li>El resto casi no aporta: la brecha es sobre todo "menos salones de los que le tocan por tamaño".</li>
-        <li>La devianza es mayor en Cuauhtémoc (8.6) y Miguel Hidalgo (7.7) que en Iztacalco (2.9): ahí pesa la población flotante, que el Censo no mide.</li>
+        <li>La devianza es mayor en Cuauhtémoc (8.6), Cuajimalpa (7.8, solo 31 AGEB) y Miguel Hidalgo (7.7) que en Iztacalco (2.9): la población flotante y el empleo no están en el Censo.</li>
       </ul>
     </div>
   </div>
@@ -582,7 +583,7 @@
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.6 interpretación y equidad">
     <p>Mensaje: esencialmente, los salones crecen con la población; lo decimos tal cual. Importancia: población 5.84, % de 60 años y más 1.26, el resto 0.21 o menos.</p>
     <p>Las dos lecturas coinciden: los factores de la binomial negativa (por desviación estándar) y la importancia por permutación del boosting.</p>
-    <p>En el centro, la demanda viene también de quien trabaja o transita ahí, no solo de quien vive ahí. No evaluamos el error por nivel socioeconómico: queda como extensión.</p>
+    <p>En las zonas de mucha actividad, la demanda viene también de quien trabaja o transita ahí, no solo de quien vive ahí. Cuajimalpa tiene solo 31 AGEB: su cifra es ruidosa. No evaluamos el error por nivel socioeconómico: queda como extensión.</p>
     <p><b>Pregunta probable:</b> ¿por qué el % de mujeres resta? <b>Respuesta:</b> probablemente por su relación con el % de 60 años y más (colinealidad); no lo interpretamos.</p>
   </aside>
 </section>
@@ -630,7 +631,7 @@
     </div>
   </div>
   <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv; eda/04_poblacion_por_tamano.csv; eda/04_salones_por_alcaldia_poblacion.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
-  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:20" data-rubrica="3.6 hallazgos (descriptivo)">
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:15" data-rubrica="3.6 hallazgos (descriptivo)">
     <p>Primer hallazgo, sin modelo: la oferta por habitante cambia mucho entre AGEB vecinas, y hay zonas habitadas sin ningún salón.</p>
     <p>Las 221 AGEB doradas son las 262 sin salones menos las 12 sin población y las 29 con menos de 100 habitantes.</p>
     <p><b>Pregunta probable:</b> ¿entonces las doradas son las oportunidades? <b>Respuesta:</b> no todavía: muchas son zonas casi sin comercio; el modelo dice cuáles tienen demanda para tener salones.</p>
@@ -639,24 +640,56 @@
 
 <!-- =============================== 14. Ranking =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="6">
-  <h1 class="titulo">241 AGEB quedan bajo su intervalo y 162 son robustas: importa dónde se concentran, no cuántas son</h1>
+  <h1 class="titulo">241 AGEB quedan bajo su intervalo, pero el azar daría 239: el número no mide déficit; su agrupación sí informa</h1>
   <p class="subtitulo">AGEB cuyos salones observados quedan bajo el intervalo al 80 %, fuera de muestra (DENUE 05/2026, Censo 2020)</p>
   <div class="cuerpo">
     <div class="dos-col" style="grid-template-columns: 1.3fr 1fr;">
       <div class="figura"><img src="assets/mapa_brecha.png" alt="AGEB candidatas y robustas en la CDMX"></div>
       <div class="cifras-col">
-        <div><div class="cifra">162</div><div class="cifra-texto">robustas de 241 candidatas (10.1 %): el boosting y la binomial negativa coinciden</div></div>
-        <div><div class="cifra">2 vs. 12</div><div class="cifra-texto">salones observados contra esperados en la AGEB robusta típica (mediana)</div></div>
-        <div><div class="cifra">22.3 %</div><div class="cifra-texto">de las AGEB de Álvaro Obregón son candidatas (44 de 197), contra 2.8 % en Tláhuac y 3.3 % en Cuauhtémoc</div></div>
+        <div><div class="cifra">241 vs. 239</div><div class="cifra-texto">candidatas contra las que daría el azar con intervalos al 80 %</div></div>
+        <div><div class="cifra">117 vs. 87</div><div class="cifra-texto">pares de candidatas vecinas dentro de la misma alcaldía: tienden a agruparse</div></div>
+        <div><div class="cifra">44 vs. 19.7</div><div class="cifra-texto">candidatas en Álvaro Obregón: la única alcaldía con exceso tras corregir por pruebas múltiples</div></div>
       </div>
     </div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020; Marco Geoestadístico 2020. brecha_agebs.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020; Marco Geoestadístico 2020. brecha_agebs.csv; candidatas_por_nivel.csv; autocorrelacion_espacial.csv; concentracion_alcaldias.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:25" data-rubrica="3.6 hallazgos">
+    <p>Mensaje: el modelo identifica AGEB con menos salones de los que su perfil predice y permite ordenarlas para verificarlas; no demuestra que en ellas falte oferta.</p>
+    <p>241 candidatas al 80 %, pero el azar por sí solo produce unas 239 (al 90 %: 121 contra 120; al 95 %: 56 contra 60). En el mapa, en verde oscuro, las 162 robustas: la binomial negativa coincide; la AGEB robusta típica tiene 2 salones donde se esperaban 12.</p>
+    <p>Sí hay estructura: dentro de cada alcaldía, 117 pares de candidatas vecinas contra 87 esperados (p = 0.003). La señal es moderada y se debilita con intervalos más anchos (al 95 %, p = 0.07).</p>
+    <p>Álvaro Obregón: 44 candidatas contra 19.7 por azar, la única con exceso tras corregir por pruebas múltiples. Ojo: ahí los intervalos cubren 72.6 % y no 80 %, así que parte del exceso viene de intervalos estrechos.</p>
+    <p><b>Pregunta probable:</b> ¿las 241 candidatas son zonas con déficit? <b>Respuesta:</b> no necesariamente: el azar produce unas 239. Solo Álvaro Obregón muestra un exceso colectivo. Tienden a agruparse, pero ninguna zona es excepcional por sí sola y un factor omitido (ingreso, corredores comerciales) produciría el mismo patrón. Son una lista de verificación, no un diagnóstico.</p>
+  </aside>
+</section>
+
+<!-- =============================== 14z. Zonas prioritarias =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="6">
+  <h1 class="titulo">Las candidatas forman zonas: tres se sostienen al 95 % y encabezan la lista de verificación</h1>
+  <p class="subtitulo">Zonas de dos o más AGEB candidatas contiguas, ordenadas por brecha total (esperados − observados)</p>
+  <div class="cuerpo">
+    <div class="dos-col" style="grid-template-columns: 0.9fr 1.1fr;">
+      <div class="figura"><img src="assets/mapa_zonas.png" alt="Zonas prioritarias de verificación en la CDMX"></div>
+      <div>
+        <table class="datos compacta">
+          <tr><th>Zona</th><th>Alcaldía</th><th class="num">AGEB</th><th class="num">Brecha</th><th class="num">Al 95 %</th></tr>
+          <tr><td>Z01</td><td>Álvaro Obregón</td><td class="num">8</td><td class="num">79.0</td><td class="num">3</td></tr>
+          <tr><td>Z02</td><td>Tlalpan</td><td class="num">7</td><td class="num">67.4</td><td class="num">1</td></tr>
+          <tr><td>Z03</td><td>M. Hidalgo / Á. Obregón</td><td class="num">7</td><td class="num">55.4</td><td class="num">0</td></tr>
+          <tr><td>Z04</td><td>Azcapotzalco / G. A. Madero</td><td class="num">6</td><td class="num">54.2</td><td class="num">1</td></tr>
+          <tr><td>Z05</td><td>Álvaro Obregón</td><td class="num">5</td><td class="num">51.8</td><td class="num">1</td></tr>
+        </table>
+        <div class="caja" style="margin-top: 28px;"><b>Completas al 95 %:</b> Z08 Benito Juárez / Álvaro Obregón (4 salones contra 47 esperados) y Z09 y Z16 en Xochimilco. 154 AGEB caen en zonas contra 121 por azar; ninguna zona es excepcional por sí sola.</div>
+      </div>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020; Marco Geoestadístico 2020. evaluation/zonas.py. zonas_prioritarias.csv; zonas_agebs.csv; zonas_vs_azar.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.6 hallazgos">
-    <p>Una AGEB es candidata si sus salones observados quedan bajo el límite inferior del intervalo al 80 %; es robusta si además la binomial negativa coincide. Son 241 candidatas y 162 robustas.</p>
-    <p>Por azar, con intervalos al 80 % cerca de 10 % de las AGEB quedaría bajo el límite: lo informativo es el ranking, la coincidencia de dos modelos y dónde se concentran. Por eso 241 no es "cuántas zonas faltan".</p>
-    <p>Concentración: 22.3 % de candidatas en Álvaro Obregón contra 2.8 % en Tláhuac, 3.3 % en Cuauhtémoc y 4.4 % en Iztapalapa. De las 162 robustas, 48 % están en Álvaro Obregón (35), Gustavo A. Madero (24) y Coyoacán (18).</p>
-    <p><b>Pregunta probable:</b> ¿por qué tantas en Álvaro Obregón? <b>Respuesta:</b> en parte es real, pero ahí los intervalos cubren 72.6 % y no 80 %: son demasiado estrechos y la cifra está inflada.</p>
+    <p>Mensaje: las candidatas tienden a agruparse y eso permite armar una lista corta de zonas para verificar primero.</p>
+    <p>Una zona son dos o más AGEB candidatas vecinas. Hay 51 zonas (42.7 esperadas por azar) con 154 AGEB (120.7 esperadas). Ninguna zona individual es estadísticamente excepcional (la más grande tiene 8 AGEB; el azar da hasta 15): la usamos como lista priorizada.</p>
+    <p>Tres zonas mantienen todas sus AGEB como candidatas incluso al 95 %: Z08 Benito Juárez / Álvaro Obregón (4 AGEB; 4 salones contra 47 esperados), Z09 Xochimilco (3 AGEB; 10 contra 53) y Z16 Xochimilco (2 AGEB; la mayor brecha por AGEB, 15.8).</p>
+    <p>Cautela: un factor omitido (ingreso, corredores comerciales) produciría el mismo patrón. No afirmamos déficit.</p>
+    <p><b>Pregunta probable:</b> ¿cómo se ordenaron las zonas? <b>Respuesta:</b> por brecha total (esperados menos observados), con la brecha por AGEB y el número de AGEB que siguen siendo candidatas al 90 y 95 % como medidas de confianza.</p>
+    <p><b>Pregunta probable:</b> ¿por qué el modelo no usa información espacial? <b>Respuesta:</b> es una extensión: los residuos tienen autocorrelación moderada (I de Moran de 0.13 a 0.18). Incorporar rezagos espaciales de las variables del Censo es el siguiente paso natural.</p>
   </aside>
 </section>
 
@@ -678,33 +711,6 @@
   </aside>
 </section>
 
-<!-- =============================== 14b. Ranking =============================== -->
-<section class="slide" data-tipo="contenido" data-seccion="6">
-  <h1 class="titulo">Las 10 AGEB con mayor brecha tienen de 1 a 11 salones donde se esperaban de 15 a 28</h1>
-  <p class="subtitulo">AGEB robustas ordenadas por brecha (esperados − observados), con el intervalo al 80 % del boosting</p>
-  <div class="cuerpo">
-    <table class="datos compacta">
-      <tr><th class="num">#</th><th>AGEB</th><th>Alcaldía</th><th class="num">Observados</th><th class="num">Esperados</th><th class="num">Intervalo al 80 %</th><th class="num">Brecha</th></tr>
-      <tr class="resaltada"><td class="num">1</td><td>0901300011169</td><td>Xochimilco</td><td class="num">5</td><td class="num">23.8</td><td class="num">13.2 – 38.5</td><td class="num">18.8</td></tr>
-      <tr><td class="num">2</td><td>0901000011699</td><td>Álvaro Obregón</td><td class="num">11</td><td class="num">28.4</td><td class="num">17.2 – 44.9</td><td class="num">17.4</td></tr>
-      <tr><td class="num">3</td><td>0901300011031</td><td>Xochimilco</td><td class="num">4</td><td class="num">20.9</td><td class="num">10.9 – 34.6</td><td class="num">16.9</td></tr>
-      <tr><td class="num">4</td><td>0901000011716</td><td>Álvaro Obregón</td><td class="num">7</td><td class="num">22.4</td><td class="num">12.5 – 37.1</td><td class="num">15.4</td></tr>
-      <tr><td class="num">5</td><td>0901400010191</td><td>Benito Juárez</td><td class="num">4</td><td class="num">19.4</td><td class="num">9.8 – 33.0</td><td class="num">15.4</td></tr>
-      <tr><td class="num">6</td><td>0901000011580</td><td>Álvaro Obregón</td><td class="num">5</td><td class="num">20.3</td><td class="num">10.8 – 34.3</td><td class="num">15.3</td></tr>
-      <tr><td class="num">7</td><td>0901400010971</td><td>Benito Juárez</td><td class="num">1</td><td class="num">15.4</td><td class="num">6.8 – 27.6</td><td class="num">14.4</td></tr>
-      <tr><td class="num">8</td><td>0901700011312</td><td>Venustiano Carranza</td><td class="num">3</td><td class="num">17.3</td><td class="num">8.2 – 29.8</td><td class="num">14.3</td></tr>
-      <tr><td class="num">9</td><td>0901200011621</td><td>Tlalpan</td><td class="num">2</td><td class="num">16.1</td><td class="num">7.4 – 28.6</td><td class="num">14.1</td></tr>
-      <tr><td class="num">10</td><td>0901400011024</td><td>Benito Juárez</td><td class="num">6</td><td class="num">20.1</td><td class="num">10.4 – 33.9</td><td class="num">14.1</td></tr>
-    </table>
-  </div>
-  <footer class="pie"><span class="fuente">Fuente: brecha_agebs.csv (evaluation.brecha). Mapa interactivo de todas las AGEB: reports/mapa/mapa_brecha.html.</span><span class="curso"></span><span class="numero"></span></footer>
-  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:20" data-rubrica="3.6 hallazgos (ranking con intervalo)">
-    <p>Son las primeras visitas de campo que proponemos: tres en Benito Juárez, tres en Álvaro Obregón y dos en Xochimilco.</p>
-    <p>En todas, los salones observados quedan por debajo del límite inferior del intervalo.</p>
-    <p><b>Pregunta probable:</b> ¿por qué Benito Juárez, si tiene mucha oferta? <b>Respuesta:</b> la brecha compara cada AGEB con lo que su población haría esperar, no con su alcaldía; puede haber salones que el DENUE no registró, por eso se verifica en campo.</p>
-  </aside>
-</section>
-
 <!-- =============================== 16. Limitaciones =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="6">
   <h1 class="titulo">H2 dio negativa: la brecha no anticipa altas del directorio y es una hipótesis para validar en campo</h1>
@@ -718,7 +724,7 @@
   </div>
   <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2024, 05/2025 y 05/2026; Marco Geoestadístico 2020. eda/02_finalistas.csv; eda/04_efecto_borde.csv; validacion_cobertura_h2.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="1:00" data-rubrica="3.6 limitaciones">
-    <p>Mensaje: H2 dio negativa y lo reportamos así. Entrenamos con 05/2024 y comparamos la brecha con el cambio hasta 05/2025: Spearman −0.003; el cambio medio en el cuartil de mayor brecha (1.237) es igual al del resto (1.279). La comparación entre ediciones mide la cobertura del directorio, no aperturas (justificación en la sección 10 del reporte).</p>
+    <p>Mensaje: H2 dio negativa y lo reportamos así. Entrenamos con 05/2024 y comparamos la brecha con el cambio hasta 05/2025: Spearman −0.003; el cambio medio en el cuartil de mayor brecha (1.237) es igual al del resto (1.279). La comparación entre ediciones mide la cobertura del directorio, no aperturas (justificación en la sección 11 del reporte, «Hallazgo negativo»).</p>
     <p>Una brecha alta puede ser falta de salones o salones que el DENUE no registró: hay que verificar en campo.</p>
     <p>En el borde con el Estado de México falta la competencia del otro lado del límite; esas AGEB se marcan.</p>
     <p>H2: con el directorio de 05/2024, la brecha no predijo dónde aparecieron salones con el lote 2024-11 (Spearman −0.003). Por eso la brecha es una hipótesis para revisar en campo. (Los 37 salones rurales fuera del universo están en la página de fuentes.)</p>
@@ -736,19 +742,20 @@
 
 <!-- =============================== 17. Recomendaciones =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="7">
-  <h1 class="titulo">Recomendamos priorizar las AGEB con brecha alta y verificarlas en campo antes de invertir</h1>
+  <h1 class="titulo">Recomendamos verificar en campo las zonas prioritarias antes de invertir: la lista ordena, no demuestra déficit</h1>
   <p class="subtitulo">Recomendaciones de negocio y extensiones</p>
   <div class="cuerpo">
     <ul class="vinetas">
-      <li><b>Usar la brecha como filtro, no como veredicto:</b> visitar primero las 162 AGEB robustas, empezando por las 10 de mayor brecha, para descartar sub-registro.</li>
-      <li><b>Empezar por las 35 robustas sin ningún salón:</b> AGEB de 1,151 habitantes o más donde el modelo esperaba unos 8.</li>
-      <li><b>Extensiones:</b> ingreso y rentas, competencia en giros relacionados, población flotante (empleo y movilidad), validación por bloques H3, el borde con el Estado de México y el siguiente Censo.</li>
+      <li><b>Empezar por las tres zonas que se sostienen al 95 %:</b> Benito Juárez / Álvaro Obregón (4 salones donde se esperaban 47) y dos en Xochimilco; después, las zonas de mayor brecha total.</li>
+      <li><b>Usar la lista como filtro, no como veredicto:</b> en cada visita, descartar primero salones que el DENUE no registró.</li>
+      <li><b>Extensiones:</b> ingreso y rentas, competencia en giros relacionados, población flotante (empleo y movilidad), rezagos espaciales del Censo, validación por bloques H3, el borde con el Estado de México y el siguiente Censo.</li>
     </ul>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. brecha_agebs.csv; eda/04_efecto_borde.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. zonas_prioritarias.csv; brecha_agebs.csv; autocorrelacion_espacial.csv; eda/04_efecto_borde.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Karla Soto" data-tiempo="0:45" data-rubrica="3.7 conclusiones y recomendaciones">
     <p>El producto prioriza dónde mirar; la decisión final requiere una visita de campo.</p>
-    <p>Las extensiones atacan las limitaciones que ya identificamos. En Álvaro Obregón, que concentra 35 robustas, los intervalos cubren 72.6 % y no 80 %: ahí hay que leer la lista con más cautela.</p>
+    <p>El producto es una lista priorizada de zonas (51 en total, en reports/tablas/zonas_prioritarias.csv); el ranking por AGEB está en el apéndice A10.</p>
+    <p>Las extensiones atacan las limitaciones que ya identificamos. En Álvaro Obregón, la única alcaldía con exceso de candidatas, los intervalos cubren 72.6 % y no 80 %: ahí hay que leer la lista con más cautela.</p>
     <p><b>Pregunta probable:</b> ¿cada cuánto se actualizaría? <b>Respuesta:</b> con cada edición del DENUE; el pipeline completo corre con los comandos del anexo R2.</p>
   </aside>
 </section>
@@ -760,10 +767,10 @@
   <p class="portada-sub" style="top: 320px;">¿Dónde faltan salones de belleza en la Ciudad de México?</p>
   <div class="portada-pie" style="bottom: 150px;">
     <span class="equipo">Karla Soto · Gustavo Pardo · Antonio Esparza</span>
-    <span class="curso-fecha">Respaldo en el apéndice (A1–A9) y referencias en los anexos (R1–R6)</span>
+    <span class="curso-fecha">Respaldo en el apéndice (A1–A10) y referencias en los anexos (R1–R6)</span>
   </div>
   <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
-  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—"><p>Abrir preguntas. El apéndice tiene respaldo para cifras control, CLEE, ceros, validación, H2, sensibilidad y resultados por alcaldía; los anexos, fuentes, código, evidencia, referencias y glosario.</p><p><b>Pregunta probable:</b> ¿se usó IA? <b>Respuesta:</b> sí, para código repetitivo, borradores de redacción y depuración; el análisis, la interpretación y las decisiones de modelado son del equipo. Está declarado en el reporte.</p></aside>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—"><p>Abrir preguntas. El apéndice tiene respaldo para cifras control, CLEE, ceros, validación, H2, sensibilidad, resultados por alcaldía y ranking de AGEB; los anexos, fuentes, código, evidencia, referencias y glosario.</p><p><b>Pregunta probable:</b> ¿se usó IA? <b>Respuesta:</b> sí, para código repetitivo, borradores de redacción y depuración; el análisis, la interpretación y las decisiones de modelado son del equipo. Está declarado en el reporte.</p></aside>
 </section>
 
 <!-- =============================== Apéndice =============================== -->
@@ -934,6 +941,29 @@
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="—" data-rubrica="defensa"><p>El boosting queda por debajo de la línea base en Coyoacán, Cuajimalpa, Iztapalapa y Tlalpan, con diferencias pequeñas. La cobertura condicional por alcaldía no está garantizada: la conformal garantiza la cobertura global.</p></aside>
 </section>
 
+
+<!-- =============================== A10. Ranking de AGEB =============================== -->
+<section class="slide" data-tipo="contenido" data-apendice="si">
+  <h1 class="titulo">Las 10 AGEB con mayor brecha tienen de 1 a 11 salones donde se esperaban de 15 a 28</h1>
+  <p class="subtitulo">Apéndice · AGEB robustas ordenadas por brecha (esperados − observados), con el intervalo al 80 % del boosting</p>
+  <div class="cuerpo">
+    <table class="datos compacta">
+      <tr><th class="num">#</th><th>AGEB</th><th>Alcaldía</th><th class="num">Observados</th><th class="num">Esperados</th><th class="num">Intervalo al 80 %</th><th class="num">Brecha</th></tr>
+      <tr class="resaltada"><td class="num">1</td><td>0901300011169</td><td>Xochimilco</td><td class="num">5</td><td class="num">23.8</td><td class="num">13.2 – 38.5</td><td class="num">18.8</td></tr>
+      <tr><td class="num">2</td><td>0901000011699</td><td>Álvaro Obregón</td><td class="num">11</td><td class="num">28.4</td><td class="num">17.2 – 44.9</td><td class="num">17.4</td></tr>
+      <tr><td class="num">3</td><td>0901300011031</td><td>Xochimilco</td><td class="num">4</td><td class="num">20.9</td><td class="num">10.9 – 34.6</td><td class="num">16.9</td></tr>
+      <tr><td class="num">4</td><td>0901000011716</td><td>Álvaro Obregón</td><td class="num">7</td><td class="num">22.4</td><td class="num">12.5 – 37.1</td><td class="num">15.4</td></tr>
+      <tr><td class="num">5</td><td>0901400010191</td><td>Benito Juárez</td><td class="num">4</td><td class="num">19.4</td><td class="num">9.8 – 33.0</td><td class="num">15.4</td></tr>
+      <tr><td class="num">6</td><td>0901000011580</td><td>Álvaro Obregón</td><td class="num">5</td><td class="num">20.3</td><td class="num">10.8 – 34.3</td><td class="num">15.3</td></tr>
+      <tr><td class="num">7</td><td>0901400010971</td><td>Benito Juárez</td><td class="num">1</td><td class="num">15.4</td><td class="num">6.8 – 27.6</td><td class="num">14.4</td></tr>
+      <tr><td class="num">8</td><td>0901700011312</td><td>Venustiano Carranza</td><td class="num">3</td><td class="num">17.3</td><td class="num">8.2 – 29.8</td><td class="num">14.3</td></tr>
+      <tr><td class="num">9</td><td>0901200011621</td><td>Tlalpan</td><td class="num">2</td><td class="num">16.1</td><td class="num">7.4 – 28.6</td><td class="num">14.1</td></tr>
+      <tr><td class="num">10</td><td>0901400011024</td><td>Benito Juárez</td><td class="num">6</td><td class="num">20.1</td><td class="num">10.4 – 33.9</td><td class="num">14.1</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: brecha_agebs.csv (evaluation.brecha). Mapa interactivo de todas las AGEB: reports/mapa/mapa_brecha.html.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="—" data-rubrica="3.6 hallazgos (respaldo)"><p>Respaldo de las zonas: el detalle por AGEB. La primera (Xochimilco, 5 salones contra 23.8 esperados) es el ejemplo del guion. La brecha compara cada AGEB con lo que su población haría esperar, no con su alcaldía; puede haber salones que el DENUE no registró, por eso se verifica en campo.</p></aside>
+</section>
 
 <!-- =============================== Anexos =============================== -->
 <section class="slide" data-tipo="contenido" data-anexo="si">
