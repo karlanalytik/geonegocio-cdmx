@@ -70,7 +70,7 @@ produciría el azar, de cuatro formas:
    directorio no registra, cabría esperar más candidatas en las AGEB de menor escolaridad o
    menor acceso a internet.
 4. **Estructura espacial.** Se mide si los residuos del modelo se parecen entre AGEB vecinas
-   (I de Moran, @moran1950), si las candidatas son vecinas entre sí más de lo esperado y si
+   (I de Moran), si las candidatas son vecinas entre sí más de lo esperado y si
    forman más zonas, o zonas más grandes, que las que daría el azar. En cada caso, la referencia
    es el resultado de revolver 999 veces las etiquetas **dentro de cada alcaldía**, para que las
    diferencias entre alcaldías no se confundan con agrupación local.

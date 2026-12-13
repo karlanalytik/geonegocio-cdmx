@@ -31,18 +31,47 @@ competidores que alcanza a ver. Rara vez sabe cuántos salones podría sostener 
 gente que vive en ella. Ese dato puede estimarse con información pública. El DENUE ubica a los
 establecimientos del país, y el propio INEGI lo propone como herramienta para identificar
 competidores y nuevas áreas de mercado [@inegi_denue_metodologia_2026]. El Censo de Población y
-Vivienda 2020 describe a la población de cada área geoestadística básica (AGEB)
-[@inegi_censo2020].
+Vivienda 2020 [@inegi_censo2020] describe a la población de cada área geoestadística básica
+(AGEB).
 
 Este trabajo une ambas fuentes para estimar cuántos salones cabría esperar en cada AGEB urbana
 de la Ciudad de México según su población, y compara esa cifra con los salones que hay. A la
 diferencia la llamamos *brecha de oferta*: donde es grande y positiva, hay menos salones de
 los esperados y conviene verificar por qué.
 
-::: {.callout-warning title="Pendiente"}
-Antecedentes: trabajos previos sobre localización comercial y estimación de oferta y demanda de
-servicios por zona, que sitúen este enfoque frente a la literatura.
-:::
+## Antecedentes {#sec-antecedentes}
+
+**Localización comercial.** El modelo de Huff [-@huff1964] estima el área de mercado de un
+centro comercial como una probabilidad: la de que un consumidor acuda a él crece con su tamaño y
+disminuye con la distancia. En salud, Luo y Wang [-@luo2003] miden la accesibilidad a médicos
+con el método de dos pasos de áreas de captación flotantes, que compara la oferta con la
+población que puede alcanzarla, y proponen usarlo para delimitar zonas con escasez de médicos.
+Ambos enfoques necesitan distancias o tiempos de traslado; este trabajo no los usa y compara
+cada AGEB solo con su propia población (@sec-limitaciones).
+
+**Número de negocios y tamaño del mercado.** Bresnahan y Reiss [-@bresnahan1991] estudian cinco
+giros minoristas y profesionales en mercados aislados de Estados Unidos y relacionan el número
+de negocios con el tamaño del mercado y la competencia. Schiff [-@schiff2015] encuentra que las
+ciudades más grandes y con población más concentrada tienen más variedad de restaurantes. Ambos
+relacionan la oferta de un giro con el tamaño de la población, la misma relación que este
+trabajo estima por AGEB.
+
+**Aprendizaje de máquina.** Karamshuk et al. [-@karamshuk2013] predicen qué tan concurridas
+serán las sucursales de tres cadenas en Nueva York con aprendizaje supervisado. Usan como
+variables los lugares cercanos y la movilidad de los usuarios de una red social de ubicación, y
+encuentran que combinar variables mejora la predicción. Este trabajo no cuenta con
+datos de movilidad y usa solo el Censo y el DENUE.
+
+**La Ciudad de México.** Cruz Muñoz [-@cruz2021] analiza el comercio de bienes duraderos en la
+zona metropolitana entre 1993 y 2013, con los Censos Económicos y la AGEB urbana como unidad
+geográfica. Encuentra que su distribución cambia según el nivel socioeconómico de la población,
+las vialidades principales y la forma del territorio.
+
+En la búsqueda hecha para este trabajo no se encontró un estudio que estime el número esperado
+de salones de belleza por AGEB. Este trabajo estima ese número con las características de la
+población, como los estudios de tamaño de mercado, pero a la escala de la AGEB. Además, evalúa
+el modelo en alcaldías que no vio y acompaña cada estimación de un intervalo
+(@sec-metodologia).
 
 ## Caso de uso {#sec-caso-uso}
 
@@ -65,7 +94,7 @@ las fuentes de datos, la @sec-eda resume el análisis exploratorio y la @sec-pre
 cómo se prepararon los datos. Siguen la metodología, la validación, los resultados y su
 interpretación, y el documento cierra con conclusiones, limitaciones y anexos.
 
-El trabajo sigue las etapas de CRISP-DM [@chapman2000; @wirth2000]: comprensión del negocio,
+El trabajo sigue las etapas de CRISP-DM [@chapman2000]: comprensión del negocio,
 comprensión de los datos, preparación, modelado, evaluación y despliegue. Cada etapa tiene su
 lugar en el repositorio del equipo (@sec-anexo-reproducibilidad), y el proceso fue iterativo,
 como prevé la metodología: el análisis exploratorio cambió el planteamiento

@@ -159,7 +159,7 @@ no tienen salones y entran al modelo con cero (@fig-universo).
 salones por AGEB, con una varianza de `{python} miles(ceros["Salones por AGEB: varianza"], 1)`:
 `{python} miles(ceros["Salones por AGEB: varianza / media"], 1)` veces la media. El modelo de
 Poisson supone que la varianza es igual a la media, así que no es adecuado; la binomial negativa
-agrega un parámetro para la dispersión [@cameron2013; @hilbe2011].
+agrega un parámetro para la dispersión [@cameron2013].
 
 **Exceso de ceros.** En las `{python} miles(ceros["Muestra del ajuste (AGEBs habitadas con datos completos)"])`
 AGEB habitadas y con datos completos hay `{python} miles(ceros["Ceros observados en la muestra"])`
@@ -250,7 +250,7 @@ mostrar(
 ```
 
 Como las vecinas se parecen, una validación cruzada con particiones al azar dejaría en el
-entrenamiento AGEB casi iguales a las de prueba y el error saldría optimista [@roberts2017]. La
+entrenamiento AGEB casi iguales a las de prueba y el error saldría optimista. La
 validación tiene que separar zonas. Las 16 alcaldías forman grupos muy desiguales (de `{python} miles(grupos.loc["Alcaldía (cve_mun)", "agebs_min"])` a
 `{python} miles(grupos.loc["Alcaldía (cve_mun)", "agebs_max"])` AGEB); una malla hexagonal H3
 [@h3] de resolución 6 da `{python} miles(grupos.loc["Bloque H3 resolución 6", "grupos"])`

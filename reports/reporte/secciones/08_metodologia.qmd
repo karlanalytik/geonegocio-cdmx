@@ -30,7 +30,7 @@ población.
 
 ## Binomial negativa
 
-La regresión binomial negativa [@hilbe2011; @cameron2013] modela
+La regresión binomial negativa [@hilbe2011] modela
 
 $$
 \log \mu_i = \beta_0 + \sum_k \beta_k z_{ik}, \qquad
@@ -98,7 +98,7 @@ con $\hat{\mu}_i$ fuera de muestra.
 
 Una brecha positiva puede deberse solo al azar. Para distinguir las brechas claras se construye
 un intervalo al 80 % para el número de salones con predicción conforme (*split conformal*)
-[@vovk2005; @lei2018; @angelopoulos2023]. Este método no supone una distribución para los datos.
+[@lei2018]. Este método no supone una distribución para los datos.
 
 1. Para cada AGEB se calcula el residuo escalado
    $s_i = (y_i - \hat{\mu}_i)/\sqrt{\hat{\mu}_i + 1}$. El divisor hace comparables los errores de
