@@ -99,10 +99,20 @@ Iztacalco o 3.25 en Milpa Alta (@tbl-alcaldias). En esas alcaldías es plausible
 dependa solo de la población residente (población flotante, empleo, turismo), que el Censo no
 captura.
 
+![Desempeño por modelo, global (izquierda) y por alcaldía (derecha), validación dejando fuera una
+alcaldía. El boosting es el mejor modelo global; la tasa por habitante lo supera en Coyoacán,
+Cuajimalpa, Iztapalapa y Tlalpan. Fuente: `reports/tablas/cv_modelos.csv` y
+`cv_por_alcaldia.csv`.](../figuras/fig_modelos.png){#fig-modelos}
+
 **Calibración de los intervalos.** Con cobertura nominal de 80 %, la cobertura empírica global es
 **79.7 %** (@tbl-alcaldias). Por alcaldía va de 71.0 % (Cuajimalpa, 31 AGEB) a 88.5 % (Magdalena
 Contreras, 52 AGEB). El subcubrimiento más relevante es Álvaro Obregón (72.6 %, 197 AGEB): ahí los
-intervalos son demasiado estrechos y la proporción de candidatas está probablemente inflada.
+intervalos son demasiado estrechos y la proporción de candidatas está probablemente inflada
+(@fig-cobertura).
+
+![Cobertura empírica del intervalo conformal al 80 % por alcaldía; en naranja, las que quedan más
+de cinco puntos por debajo de la nominal. Fuente:
+`reports/tablas/cobertura_conformal.csv`.](../figuras/fig_cobertura.png){#fig-cobertura}
 
 **Brecha y candidatas.** La *brecha* de una AGEB es el número esperado de salones menos el
 observado. Una AGEB es *candidata* si lo observado queda por debajo del límite inferior del
@@ -138,6 +148,10 @@ distribución, y @tbl-top las diez AGEB robustas con mayor brecha.
 05/2026, Censo 2020 y Marco Geoestadístico (INEGI). Versión interactiva en
 `reports/mapa/mapa_brecha.html`.](../mapa/mapa_brecha.png){#fig-mapa}
 
+![Salones esperados (modelo) y observados (DENUE) por AGEB. La línea punteada marca igualdad; las
+candidatas quedan por debajo de ella. Fuente: `reports/tablas/brecha_agebs.csv`.
+](../figuras/fig_esperado_observado.png){#fig-esperado-observado}
+
 | #   | AGEB          | Alcaldía            | Observados | Esperados | Intervalo 80 % | Brecha |
 | --- | ------------- | ------------------- | ---------- | --------- | -------------- | ------ |
 | 1   | 0901300011169 | Xochimilco          | 5          | 23.8      | 13.2 – 38.5    | 18.8   |
@@ -152,6 +166,81 @@ distribución, y @tbl-top las diez AGEB robustas con mayor brecha.
 | 10  | 0901400011024 | Benito Juárez       | 6          | 20.1      | 10.4 – 33.9    | 14.1   |
 
 : Las diez AGEB robustas con mayor brecha. Fuente: `reports/tablas/brecha_agebs.csv`. {#tbl-top}
+
+**Robustez de la lista de candidatas.** Como alrededor de 10 % de las AGEB queda bajo el límite
+inferior por azar, se contrastó la lista contra lo que produciría el azar. @tbl-niveles repite el
+ejercicio con intervalos al 80, 90 y 95 %: en los tres el número de candidatas coincide con el
+esperado por azar (por ejemplo 241 frente a 238.9 al 80 %). Eso es en parte consecuencia de la
+calibración conformal, que fija la proporción de observaciones fuera del intervalo, y por sí solo no
+descarta que existan déficits; la pregunta informativa es si las candidatas se *concentran*.
+@fig-concentracion compara, por alcaldía, las candidatas con las esperadas por azar mediante una
+prueba binomial unilateral con corrección de Benjamini-Hochberg entre las 16 alcaldías.
+
+| Nivel del intervalo | Candidatas | Esperadas por azar | Exceso | Robustas |
+| ------------------- | ---------- | ------------------ | ------ | -------- |
+| 80 %                | 241        | 238.9              | +2.1   | 162      |
+| 90 %                | 121        | 119.5              | +1.5   | 68       |
+| 95 %                | 56         | 59.7               | −3.7   | 25       |
+
+: Candidatas frente a las esperadas por azar según el nivel del intervalo (2,389 AGEB). Fuente:
+`reports/tablas/candidatas_por_nivel.csv`. {#tbl-niveles}
+
+Al 80 %, solo Álvaro Obregón tiene más candidatas de las esperadas tras la corrección (44 frente a
+19.7; razón 2.2; q < 0.001). Azcapotzalco (16 frente a 10.2) y Gustavo A. Madero (42 frente a 30.0)
+parecen elevadas sin corrección (p = 0.047 y 0.017) pero dejan de serlo con ella (q = 0.25 y 0.13).
+Al 95 %, ninguna alcaldía resulta significativa tras la corrección; Álvaro Obregón conserva la razón
+más alta entre las grandes (11 frente a 4.9; q = 0.18). En sentido contrario, Iztapalapa, Cuauhtémoc
+y Tláhuac tienen menos candidatas de las esperadas (20 frente a 45.3, 5 frente a 15.2 y 3 frente a
+10.9).
+
+![Candidatas por alcaldía (% de las AGEB) frente a lo esperado por azar, intervalos al 80 %. En
+naranja, las que superan el azar con q < 0.05 tras la corrección por pruebas múltiples. Fuente:
+`reports/tablas/concentracion_alcaldias.csv`.](../figuras/fig_concentracion.png){#fig-concentracion}
+
+También se revisó si la brecha se confunde con un sub-registro del directorio, que sería más probable
+en zonas de menor escolaridad o menor acceso a internet. @tbl-cuartiles muestra que las candidatas
+no se concentran ahí: el porcentaje de candidatas es 7.5 % en el cuartil de menor escolaridad y
+12.7 % en el de mayor, y 8.7 % frente a 12.1 % según el acceso a internet. Por población el patrón es
+otro: 4.2 % en el cuartil de AGEB más pequeñas y entre 10.2 % y 13.4 % en los demás. En las más
+pequeñas casi no puede haber candidatas porque el límite inferior se recorta en cero, y en las más
+grandes la proporción (13.4 %) supera a la nominal, señal de que los intervalos son algo estrechos
+ahí.
+
+| Variable               | Q1 (más bajo) | Q2   | Q3   | Q4 (más alto) |
+| ---------------------- | ------------- | ---- | ---- | ------------- |
+| Escolaridad promedio   | 7.5           | 12.1 | 8.0  | 12.7          |
+| Viviendas con internet | 8.7           | 10.1 | 9.5  | 12.1          |
+| Población              | 4.2           | 10.2 | 12.6 | 13.4          |
+
+: Porcentaje de AGEB candidatas por cuartil de cada variable (referencia por azar: 10 %). Fuente:
+`reports/tablas/candidatas_por_cuartil.csv`. {#tbl-cuartiles}
+
+![Porcentaje de AGEB candidatas por cuartil de escolaridad, acceso a internet y población. La línea
+punteada es el 10 % esperado por azar. Fuente:
+`reports/tablas/candidatas_por_cuartil.csv`.](../figuras/fig_cuartiles.png){#fig-cuartiles}
+
+**Estructura espacial.** El modelo no usa información de vecindad, así que se revisó si sus residuos
+y las candidatas se agrupan en el territorio (@tbl-espacial). Con AGEB contiguas como vecinas (5.8
+vecinos en promedio), el I de Moran de los residuos es 0.18, y 0.13 al descontar las diferencias
+entre alcaldías (permutando dentro de cada una). Además, las candidatas son vecinas entre sí más de
+lo esperable: 117 pares de candidatas contiguas frente a 86.9 esperados al barajar dentro de cada
+alcaldía (z = 3.5), y 62 pares de robustas frente a 42.7 (z = 3.1). Las candidatas no son, por tanto,
+un conjunto aleatorio de AGEB: se agrupan incluso dentro de una misma alcaldía. La magnitud es
+moderada, y la agrupación no distingue entre un déficit de oferta y factores omitidos que también
+varían de forma suave en el territorio (ingreso, corredores comerciales, población flotante).
+
+| Estadístico                 | Referencia de azar      | Observado | Esperado por azar | z    | p       |
+| --------------------------- | ----------------------- | --------- | ----------------- | ---- | ------- |
+| I de Moran de los residuos  | Entre todas las AGEB    | 0.177     | −0.001            | 14.8 | ≤ 0.001 |
+| I de Moran de los residuos  | Dentro de cada alcaldía | 0.133     | −0.007            | 10.8 | ≤ 0.001 |
+| Pares de candidatas vecinas | Entre todas las AGEB    | 117       | 70.9              | 5.7  | ≤ 0.001 |
+| Pares de candidatas vecinas | Dentro de cada alcaldía | 117       | 86.9              | 3.5  | 0.003   |
+| Pares de robustas vecinas   | Entre todas las AGEB    | 62        | 31.9              | 5.7  | ≤ 0.001 |
+| Pares de robustas vecinas   | Dentro de cada alcaldía | 62        | 42.7              | 3.1  | 0.003   |
+
+: Estructura espacial de los residuos y de las candidatas (2,388 AGEB con al menos un vecino;
+999 permutaciones, por lo que el menor p alcanzable es 0.001). Fuente:
+`reports/tablas/autocorrelacion_espacial.csv`. {#tbl-espacial}
 
 # 11. Interpretación y discusión
 
@@ -181,17 +270,31 @@ demás variables aportan poco y no deben leerse como hallazgos sustantivos indep
 : Efectos de la binomial negativa e importancia por permutación en el boosting. Fuentes:
 `reports/tablas/efectos_binomial_negativa.csv` e `importancia_permutacion_gb.csv`. {#tbl-efectos}
 
+![Importancia por permutación del boosting (izquierda) y efectos de la binomial negativa por
+desviación estándar con IC de 95 % (derecha). Fuente:
+`reports/tablas/importancia_permutacion_gb.csv` y
+`efectos_binomial_negativa.csv`.](../figuras/fig_importancia.png){#fig-importancia}
+
 **Cómo leer las candidatas.** Con intervalos al 80 % de colas simétricas, aun un modelo perfecto
-dejaría alrededor de 10 % de las AGEB por debajo del límite inferior por azar. Las 241 candidatas
-(10.1 %) están en ese orden de magnitud, de modo que el *número* de candidatas no mide el déficit
-de oferta; lo informativo es (a) el *ranking* por brecha, (b) la coincidencia de dos modelos
-(candidatas robustas) y (c) la concentración geográfica. En este último punto sí hay estructura: en
-Álvaro Obregón 44 de 197 AGEB (22.3 %) son candidatas frente a unas 20 esperadas por azar, y en
-Azcapotzalco y Gustavo A. Madero la proporción también supera a la esperada; en cambio,
-Iztapalapa (4.4 %), Cuauhtémoc (3.3 %) y Tláhuac (2.8 %) quedan muy por debajo, es decir, tienen
-más salones de los que su población haría esperar. Este contraste se calculó tratando las AGEB como
-independientes, lo que es una simplificación, y en Álvaro Obregón el subcubrimiento de los
-intervalos (72.6 %) infla en parte la proporción.
+dejaría alrededor de 10 % de las AGEB por debajo del límite inferior. Las 241 candidatas (10.1 %)
+coinciden con las 239 esperadas por azar, y lo mismo ocurre al 90 % y 95 % (@tbl-niveles), de modo
+que el *número* de candidatas no mide el déficit de oferta. Lo informativo es el *ranking* por
+brecha, la coincidencia de dos modelos (candidatas robustas) y la concentración geográfica. En este
+último punto solo hay una señal colectiva: Álvaro Obregón, con 44 candidatas frente a 19.7
+esperadas (q < 0.001 al 80 %). Su subcubrimiento (72.6 %) viene casi por completo de la cola
+inferior, es decir, el modelo sobreestima ahí; con intervalos al 95 % la diferencia ya no es
+significativa tras la corrección (q = 0.18). Con estos datos no se puede distinguir si se trata de un
+déficit de oferta o de características de la alcaldía que el Censo no captura (relieve, economía
+informal). En el resto de las alcaldías el *número* de candidatas es compatible con el azar, y
+Iztapalapa, Cuauhtémoc y Tláhuac tienen más salones de los que su población haría esperar. Sin
+embargo, dentro de las alcaldías las candidatas sí se agrupan en el espacio (@tbl-espacial): son
+vecinas entre sí más de lo que haría el azar, y los residuos del modelo muestran autocorrelación
+(I de Moran 0.13 a 0.18). Eso indica que la lista tiene estructura local y no es solo ruido, pero
+no permite concluir que falte oferta, porque cualquier factor omitido con variación territorial
+suave produciría el mismo patrón. Las pruebas por alcaldía suponen independencia entre AGEB, por lo
+que sus valores p son optimistas. En consecuencia, la brecha sirve para *priorizar la verificación*,
+y los lugares más sensatos para empezar son los grupos de candidatas contiguas; no es evidencia de
+que falte oferta.
 
 **Hallazgo negativo (H2).** Se evaluó si la brecha calculada con el directorio de 05/2024 anticipa
 dónde crecería el número de salones hacia 05/2025 (3,030 altas netas entre las 2,389 AGEB). No lo
@@ -212,12 +315,17 @@ oportunidad de mercado**.
    o visitan una zona; el error es mayor justo en Cuauhtémoc y Miguel Hidalgo.
 3. **El directorio no es el mercado.** El DENUE puede omitir o tardar en registrar negocios
    informales y pequeños, y sus actualizaciones llegan por lotes (H2). Un salón ausente del
-   directorio aparece como "brecha" sin serlo.
+   directorio aparece como "brecha" sin serlo. Las candidatas no se concentran en AGEB de baja
+   escolaridad ni de menor acceso a internet (@tbl-cuartiles), pero esas variables son proxies
+   imperfectos del sub-registro.
 4. **Brecha no es oportunidad.** El modelo no incluye ingreso, rentas, competencia en giros
    relacionados ni costos, y la brecha compara contra el patrón promedio de la ciudad, no contra un
    óptimo. Las candidatas son un criterio para priorizar visitas de campo.
 5. **Intervalos.** La conformal garantiza cobertura marginal, no condicional a cada alcaldía
-   (71 % a 88 %), y las AGEB vecinas no son independientes; la regla de "robusta" es heurística.
+   (71 % a 88 %), los intervalos son algo estrechos en las AGEB más grandes (13.4 % de candidatas en
+   el cuartil de mayor población frente a 10 % nominal), y las AGEB vecinas no son independientes
+   (I de Moran de los residuos de 0.13 a 0.18, @tbl-espacial), por lo que los valores p de las
+   pruebas por alcaldía son optimistas; la regla de "robusta" es heurística.
 6. **Hiperparámetros fijos.** No se hizo búsqueda de hiperparámetros: se fijaron de antemano y la
    malla de @tbl-sensibilidad solo muestra que el resultado es estable ante ellos (el error varía
    1.1 % entre la configuración usada y la mejor de la malla). Con tan pocas AGEB por alcaldía, una
