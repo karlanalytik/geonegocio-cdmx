@@ -117,16 +117,18 @@ L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png
 const lab = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',
   { pane: 'shadowPane' }).addTo(map);
 const capa = L.geoJSON(DATA).addTo(map);
+function leyenda() {}
 </script></body>"""
 
 
-def test_usar_leaflet_local_deja_el_mapa_sin_recursos_externos():
+def test_usar_leaflet_local_cambia_el_cdn_y_el_mapa_base():
     local = fp.usar_leaflet_local(HTML_MAPA)
 
-    assert "https://" not in local
+    assert "unpkg.com" not in local and "cartocdn" not in local
     assert 'href="leaflet/leaflet.css"' in local and 'src="leaflet/leaflet.js"' in local
-    assert "L.tileLayer" not in local and fp.ATRIBUCION in local
+    assert local.count("L.tileLayer(") == 2 and "World_Light_Gray_Base" in local
     assert "L.geoJSON(DATA).addTo(map);" in local
+    assert local.index("map.fitBounds(capa.getBounds()") < local.index("function leyenda()")
     assert fp.ESTILO_PROYECCION + "</head>" in local
     assert local.endswith("\n") and all(linea == linea.rstrip() for linea in local.splitlines())
 

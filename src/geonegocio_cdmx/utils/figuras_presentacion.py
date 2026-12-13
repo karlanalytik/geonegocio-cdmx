@@ -8,8 +8,9 @@ AGEB y conteo por hexágono H3) y, del modelado, el mapa de AGEB candidatas y la
 las variables. También deja una versión ligera del mapa interactivo de ``evaluation.mapa``
 (``mapa_brecha.html``) para incrustarla como ``<iframe>``: polígonos más simplificados para que pese
 menos de 1,000 KB, Leaflet servido desde ``assets/leaflet/`` (copia de Leaflet 1.9.4 de npm,
-licencia BSD-2) en lugar del CDN y sin el mapa base de CARTO, que ahora exige clave de API (sus
-teselas salen con la marca "API KEY REQUIRED"). Así el mapa funciona completo sin internet. Al
+licencia BSD-2) en lugar del CDN y el mapa base gris claro de Esri en lugar del de CARTO, que
+ahora exige clave de API (sus teselas salen con la marca "API KEY REQUIRED"). Con internet se ve
+el mapa base; sin internet, los polígonos y los datos se ven igual sobre fondo blanco. Al
 regenerar una tabla, la presentación se actualiza con::
 
     uv run python -m geonegocio_cdmx.utils.figuras_presentacion
@@ -66,11 +67,25 @@ TOLERANCIA_MAPA_WEB_M = 35  # metros (``evaluation.mapa`` usa 15 m y pesa más d
 PRECISION_MAPA_WEB = 1e-4  # grados (~11 m)
 LEAFLET_CDN = "https://unpkg.com/leaflet@1.9.4/dist/"
 LEAFLET_LOCAL = "leaflet/"
-# Capas de teselas de la plantilla (mapa base de CARTO): se quitan de la copia de la presentación.
+# Capas de teselas de la plantilla (mapa base de CARTO): se cambian por el de Esri, que no pide
+# clave. Fondo gris claro y, encima de los polígonos, solo las etiquetas (como en la plantilla).
 CAPA_TESELAS = re.compile(r"(?:const \w+ = )?L\.tileLayer\(.*?\)\.addTo\(map\);", re.DOTALL)
-ATRIBUCION = "map.attributionControl.addAttribution('DENUE y Censo 2020, INEGI');"
+ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/"
+MAPA_BASE = (
+    f"L.tileLayer('{ESRI}World_Light_Gray_Base/MapServer/tile/{{z}}/{{y}}/{{x}}',\n"
+    "      { attribution: 'Mapa base © Esri | DENUE y Censo 2020, INEGI', maxNativeZoom: 16,"
+    " maxZoom: 18 }).addTo(map);\n"
+    f"    L.tileLayer('{ESRI}World_Light_Gray_Reference/MapServer/tile/{{z}}/{{y}}/{{x}}',\n"
+    "      { pane: 'shadowPane', maxNativeZoom: 16, maxZoom: 18 }).addTo(map);"
+)
+# Al abrir, el mapa encuadra todas las AGEB y deja libre el panel de la derecha.
+ENCUADRE = (
+    "map.fitBounds(capa.getBounds(), { paddingTopLeft: [20, 20], "
+    "paddingBottomRight: [470, 20] });\n    "
+)
+ANCLA_ENCUADRE = "function leyenda() {"
 # Letra más grande en los paneles del mapa para que se lea al proyectar dentro de la diapositiva,
-# y fondo blanco en lugar del mapa base.
+# y fondo blanco mientras carga el mapa base (o si no hay internet).
 ESTILO_PROYECCION = (
     "<style>.leaflet-container{background:#fff}.panel{font-size:20px}#info{width:430px}"
     "#info h1{font-size:24px}.modo button{font-size:18px}.leaflet-popup-content{font-size:18px}"
@@ -400,20 +415,21 @@ def figura_mapa_brecha(cfg: dict, destino: Path) -> Path:
 
 
 def usar_leaflet_local(html: str) -> str:
-    """Deja el mapa web sin dependencias de internet y con letra para proyectar.
+    """Prepara el mapa web para el iframe de la presentación.
 
-    Cambia Leaflet del CDN por la copia de ``assets/leaflet/``, quita las dos capas del mapa base
-    de CARTO (conserva la atribución de los datos) y agrega el estilo de la presentación.
+    Cambia Leaflet del CDN por la copia de ``assets/leaflet/``, cambia el mapa base de CARTO por
+    el de Esri (fondo y etiquetas), encuadra todas las AGEB al abrir y agrega el estilo de la
+    presentación. Solo el mapa base necesita internet.
 
     Args:
         html: Mapa web que escribe ``evaluation.mapa.mapa_web``.
 
     Returns:
-        El mismo HTML sin recursos externos.
+        El HTML listo para ``assets/mapa_brecha.html``.
 
     Raises:
-        ValueError: Si el HTML no carga Leaflet del CDN esperado o no trae las dos capas de
-            teselas (cambió la plantilla).
+        ValueError: Si el HTML no carga Leaflet del CDN esperado, no trae las dos capas de
+            teselas o no tiene dónde encuadrar el mapa (cambió la plantilla).
     """
     capas = CAPA_TESELAS.findall(html)
     if len(capas) != 2:
@@ -421,9 +437,13 @@ def usar_leaflet_local(html: str) -> str:
         raise ValueError(
             f"El mapa web trae {len(capas)} capas de teselas; revisa evaluation/mapa_plantilla.html"
         )
-    # La primera capa se cambia por la atribución de los datos y la segunda se quita.
-    html = CAPA_TESELAS.sub(ATRIBUCION, html, count=1)
-    html = CAPA_TESELAS.sub("", html, count=1)
+    # En una sola pasada: la primera capa se cambia por las dos de Esri y la segunda se quita.
+    inicio_primera = CAPA_TESELAS.search(html).start()
+    html = CAPA_TESELAS.sub(lambda capa: MAPA_BASE if capa.start() == inicio_primera else "", html)
+    if html.count(ANCLA_ENCUADRE) != 1:
+        logger.error("El mapa web no tiene la función leyenda() para encuadrar el mapa")
+        raise ValueError("El mapa web cambió; revisa evaluation/mapa_plantilla.html")
+    html = html.replace(ANCLA_ENCUADRE, ENCUADRE + ANCLA_ENCUADRE)
     for archivo in ("leaflet.css", "leaflet.js"):
         url = LEAFLET_CDN + archivo
         if url not in html:
