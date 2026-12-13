@@ -16,7 +16,18 @@ uv run python -m geonegocio_cdmx.etl.ageb       # 4. Marco Geoestadístico
 uv run python -m geonegocio_cdmx.etl.universo   # 5. tabla por AGEB
 ```
 
-Cada paso escribe sus cifras control en `reports/tablas/`. Este documento se genera con
+Después, el modelado y la evaluación:
+
+```bash
+uv run python -m geonegocio_cdmx.training.baseline         # 6. validación por alcaldía de los cuatro modelos
+uv run python -m geonegocio_cdmx.evaluation.brecha         # 7. intervalos, brecha y candidatas
+uv run python -m geonegocio_cdmx.evaluation.interpretacion # 8. efectos e importancia de las variables
+uv run python -m geonegocio_cdmx.evaluation.cobertura_h2   # 9. validación de H2
+uv run python -m geonegocio_cdmx.evaluation.sensibilidad   # 10. sensibilidad del boosting
+uv run python -m geonegocio_cdmx.evaluation.mapa --poligonos data/processed/universo_agebs_2026-05.parquet  # 11. mapa
+```
+
+Cada paso escribe sus cifras control o sus resultados en `reports/tablas/`. Este documento se genera con
 `uv run quarto render reports/reporte/reporte.qmd` y lee todas sus cifras de esas tablas.
 
 ## Inventario de descargas {#sec-anexo-descargas}

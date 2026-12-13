@@ -35,6 +35,8 @@
 
 - Sumar los establecimientos del Estado de México en una franja alrededor del límite, para
   corregir el efecto de borde.
+- Repetir la validación con los bloques H3 de resolución 6 (@sec-eda-espacial) en lugar de las
+  alcaldías, como prueba de robustez: son más numerosos y de tamaño más parejo.
 - Medir la competencia por distancia con una malla hexagonal H3 [@h3].
 - Actualizar el modelo con cada edición del DENUE y con el siguiente Censo de Población.
 

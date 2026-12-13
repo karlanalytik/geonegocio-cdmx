@@ -283,8 +283,12 @@ ahí los competidores observados son menos que los reales.
 1. **Variable respuesta:** número de salones por AGEB en el DENUE `{python} EDICION`; las AGEB
    sin salones entran con cero.
 2. **Modelos:** como hay sobredispersión y exceso de ceros, se comparan la binomial negativa, un
-   modelo de dos partes y un modelo de árboles, todos contra una línea base.
+   modelo de dos partes y un gradient boosting con pérdida de Poisson, todos contra una línea
+   base (@sec-metodologia).
 3. **Población:** entra en logaritmo, como variable con su propio coeficiente.
-4. **Validación:** por grupos de AGEB vecinas, nunca al azar; el error se reporta por grupo.
+4. **Validación:** por grupos de AGEB vecinas, nunca al azar; el error se reporta por grupo. Se
+   usan las 16 alcaldías: cada pliegue deja fuera una zona completa de la ciudad y el error se
+   puede leer por alcaldía. Los bloques H3, más parejos, quedan como prueba de robustez
+   (@sec-limitaciones).
 5. **Interpretación:** una brecha alta puede deberse a que faltan salones o a que el directorio
    no los registra; es una señal para verificar en campo, no un veredicto.

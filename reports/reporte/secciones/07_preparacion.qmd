@@ -85,8 +85,8 @@ mostrar(pd.DataFrame(filas, columns=["Concepto", "Valor"]), {"Valor": "{:,.0f}"}
 El universo conserva el `{python} miles(cc_univ.salones_universo_pct, 2)` % de los salones
 (@tbl-universo). Los que quedan fuera están en localidades rurales del sur y el poniente, que no
 tienen datos del Censo urbano, o en las dos AGEB del Censo que el Marco clasifica como rurales.
-Las AGEB sin población o con indicadores ocultos se marcan, pero no se descartan; qué hacer con
-ellas se decide en el modelado.
+El universo marca las AGEB sin población o con indicadores ocultos, pero no las borra. Cuáles
+entran al modelo se explica en @sec-preparacion-base.
 
 ## Valores faltantes e inconsistencias {#sec-preparacion-faltantes}
 
@@ -111,31 +111,92 @@ atípicos: `{python} miles(consistencia["más de 6 habitantes por vivienda parti
 más de seis habitantes por vivienda particular y
 `{python} miles(consistencia["con población y 0 viviendas particulares"])` con población pero sin
 viviendas particulares, porque su población vive en viviendas colectivas (asilos, reclusorios,
-cuarteles). En ellas la población total exagera la demanda de salones, así que se marcan para el
-modelado.
+cuarteles). Estas últimas salen del modelo, porque sus porcentajes de vivienda no tienen
+denominador; las de más de seis habitantes por vivienda no se excluyen por ese motivo.
 
 **Ubicación de los establecimientos.** `{python} miles(cc_marco.punto_en_otra_ageb)` establecimientos
 caen en una AGEB distinta de la que indica su clave y `{python} miles(cc_marco.punto_fuera_de_agebs_urbanas)`
 fuera de las AGEB urbanas (@sec-eda-geo). Como los salones se cuentan por clave, no se corrigen;
 solo se registran como cifra control.
 
-## Transformaciones e ingeniería de variables
+## Variables del modelo {#sec-preparacion-variables}
 
-El análisis exploratorio ya fijó dos transformaciones:
+Las variables explicativas salen solo del Censo 2020 (@tbl-variables-modelo). Describen el tamaño
+de la población, su composición por sexo y edad, su escolaridad, su relación con el empleo y los
+bienes de sus viviendas. Los conteos se convierten en porcentajes para que las AGEB grandes y
+chicas sean comparables; solo la población conserva su escala, en logaritmo.
 
-- **Población en logaritmo**, como variable con su propio coeficiente, porque los salones crecen
-  menos que la población (@sec-eda-demanda). Las AGEB sin población no pueden entrar con esta
-  variable.
-- **Porcentajes de vivienda calculados sobre `tvivparhab`**, el total de viviendas particulares
-  habitadas. Según el diccionario del INEGI, los indicadores de bienes de la vivienda (automóvil,
-  internet) cuentan también las viviendas sin información de ocupantes, que `vivpar_hab` no
-  incluye.
+| Variable | Cálculo con los indicadores del Censo | Qué aproxima |
+|---|---|---|
+| Población (log) | $\log(1 + \texttt{pobtot})$ | Tamaño de la demanda |
+| % mujeres | `pobfem` / `pobtot` | Composición por sexo |
+| % de 18 años y más | `p_18ymas` / `pobtot` | Población adulta |
+| % de 60 años y más | `p_60ymas` / `pobtot` | Envejecimiento |
+| Escolaridad | `graproes`, grado promedio de escolaridad | Nivel educativo |
+| Tasa de actividad | `pea` / `p_18ymas` | Participación en el mercado de trabajo |
+| % ocupada | `pocupada` / `pea` | Empleo |
+| % de viviendas con automóvil | `vph_autom` / `tvivparhab` | Nivel de ingreso |
+| % de viviendas con internet | `vph_inter` / `tvivparhab` | Nivel de ingreso |
+
+: Variables explicativas de los modelos. {#tbl-variables-modelo}
+
+El análisis exploratorio fijó dos decisiones:
+
+- **La población entra en logaritmo**, como variable con su propio coeficiente, porque los
+  salones crecen menos que la población (@sec-eda-demanda).
+- **Los porcentajes de vivienda se calculan sobre `tvivparhab`**, el total de viviendas
+  particulares habitadas. Según el diccionario del INEGI, los indicadores de bienes de la vivienda
+  cuentan también las viviendas sin información de ocupantes, que `vivpar_hab` no incluye.
+
+La tasa de actividad es una aproximación: el Censo cuenta la población económicamente activa
+desde los 12 años, y aquí se divide entre la de 18 años y más. Ninguna variable se imputa. La
+estandarización que necesitan la binomial negativa y la regresión logística se calcula dentro de
+cada pliegue de la validación (@sec-metodologia), para no usar información de las AGEB de prueba.
 
 Las coordenadas se guardan en WGS84 (EPSG:4326); las áreas y distancias se calculan en metros,
 con la proyección UTM zona 14 norte (EPSG:32614).
 
-::: {.callout-warning title="Pendiente"}
-Variables finales del modelo (módulo `features`): proporciones por edad y sexo, densidad de
-población, índice de bienes de la vivienda y su justificación; qué hacer con las AGEB sin
-población, con valores ocultos o con población en viviendas colectivas.
-:::
+## Base del modelo {#sec-preparacion-base}
+
+```{python}
+brecha_agebs = tabla("brecha_agebs")
+n_base = len(brecha_agebs)
+n_sin_viviendas = consistencia["con población y 0 viviendas particulares"]
+n_faltantes = cc_univ.agebs_universo - cc_univ.agebs_sin_poblacion - n_base
+n_ocultos_fuera = n_faltantes - n_sin_viviendas
+n_ocultos_dentro = cc_univ.agebs_con_suprimidos - n_ocultos_fuera
+ceros_base = int((brecha_agebs["n_salones"] == 0).sum())
+```
+
+El modelo se ajusta con las AGEB del universo que tienen población y todas las variables
+(@tbl-base). Salen dos grupos:
+
+- **Las `{python} miles(cc_univ.agebs_sin_poblacion)` AGEB sin población.** Sin habitantes no
+  hay demanda que comparar con la oferta.
+- **Las `{python} miles(n_faltantes)` AGEB con alguna variable faltante.** De ellas,
+  `{python} miles(n_ocultos_fuera)` tienen valores ocultos por confidencialidad y
+  `{python} miles(n_sin_viviendas)` no tienen viviendas particulares. La AGEB restante con valores
+  ocultos sí entra, porque el valor oculto no es de una variable del modelo.
+
+Las AGEB con población y sin salones se conservan con cero: son
+`{python} miles(ceros_base)` (`{python} miles(100 * ceros_base / n_base, 1)` % de la base).
+
+```{python}
+#| label: tbl-base
+#| tbl-cap: "De la tabla por AGEB a la base del modelo."
+filas = [
+    ("Universo: AGEB con Censo y polígono", cc_univ.agebs_universo),
+    ("Sin población", -cc_univ.agebs_sin_poblacion),
+    ("Con valores ocultos en alguna variable del modelo", -n_ocultos_fuera),
+    ("Sin viviendas particulares (población en viviendas colectivas)", -n_sin_viviendas),
+    ("Base del modelo", n_base),
+    ("  con salones", n_base - ceros_base),
+    ("  sin salones (cero)", ceros_base),
+]
+mostrar(pd.DataFrame(filas, columns=["AGEB", "Número"]), {"Número": "{:,.0f}"})
+```
+
+La base del modelo tiene `{python} miles(brecha_agebs["n_salones"].sum())` salones, el
+`{python} miles(100 * brecha_agebs["n_salones"].sum() / cc_univ.salones_universo, 1)` % de los
+del universo. Las cifras de @sec-eda-respuesta describen el universo completo; las de las
+secciones siguientes, esta base.

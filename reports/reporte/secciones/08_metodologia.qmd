@@ -1,17 +1,128 @@
 # Metodología y modelos utilizados {#sec-metodologia}
 
-::: {.callout-warning title="Pendiente"}
-Depende del módulo `training` y de dos decisiones abiertas:
+## Esquema general
 
-- **Línea base.** El documento de planeación del 2 de diciembre usa la binomial negativa simple
-  como base. La alternativa es una base más simple, la tasa de salones por habitante, y tratar
-  la binomial negativa como un modelo a comparar.
-- **Modelo flexible.** El documento de planeación propone bosque aleatorio o LightGBM; la
-  alternativa es un solo modelo, gradient boosting con pérdida de Poisson
-  [@friedman2001; @pedregosa2011], que ya está en scikit-learn.
+Todos los modelos estiman lo mismo: el número esperado de salones de cada AGEB,
+$\hat{\mu}_i$, a partir de las nueve variables del Censo 2020 descritas en
+@sec-preparacion-variables. Ninguna variable del DENUE entra como explicativa, así que el conteo
+que se quiere predecir no puede filtrarse hacia las variables.
 
-Contenido previsto: línea base; binomial negativa con las características de la población
-[@hilbe2011; @seabold2010], con razones de tasas; modelo de dos partes (*hurdle*)
-[@mullahy1986]; modelo de árboles con hiperparámetros ajustados dentro de cada pliegue, e
-intervalos de predicción conformes [@angelopoulos2023].
-:::
+Los modelos van de lo más simple a lo más flexible (@tbl-modelos-resumen). Cada uno se entrena y
+se evalúa con el mismo esquema: se deja fuera una alcaldía, se entrena con las otras 15 y se
+predice la alcaldía que quedó fuera (@sec-evaluacion). Así, cada AGEB recibe una predicción de un
+modelo que no la vio, y con esas predicciones se calcula su brecha.
+
+| Modelo | Qué supone | Por qué se incluye |
+|---|---|---|
+| Tasa por habitante (línea base) | Los salones son proporcionales a la población | Es la regla más simple; un modelo útil debe superarla |
+| Binomial negativa | El logaritmo de $\mu_i$ es lineal en las variables; la varianza crece más rápido que la media | Modelo de conteo estándar para datos sobredispersos; sus coeficientes se interpretan |
+| Modelo de dos partes (*hurdle*) | Tener salones y cuántos tener se explican por separado | Hay más AGEB sin salones de las que espera la binomial negativa (@fig-ceros) |
+| Gradient boosting con pérdida de Poisson | Relaciones no lineales e interacciones que no se especifican de antemano | Modelo flexible; prueba si esa flexibilidad mejora la predicción (H1) |
+
+: Modelos comparados. {#tbl-modelos-resumen}
+
+## Línea base: tasa por habitante
+
+La línea base reparte los salones según la población. Con las AGEB de entrenamiento se calcula la
+tasa de la ciudad, $\hat{\tau} = \sum y_j / \sum \text{pob}_j$, y para cada AGEB de prueba
+$\hat{\mu}_i = \hat{\tau} \cdot \text{pob}_i$. No usa ninguna otra característica de la
+población.
+
+## Binomial negativa
+
+La regresión binomial negativa [@hilbe2011; @cameron2013] modela
+
+$$
+\log \mu_i = \beta_0 + \sum_k \beta_k z_{ik}, \qquad
+\operatorname{Var}(y_i) = \mu_i + \alpha \mu_i^2 ,
+$$
+
+donde $z_{ik}$ es la variable $k$ estandarizada y $\alpha$ es el parámetro de dispersión, que se
+estima junto con los coeficientes (implementación de `statsmodels`, @seabold2010). Si
+$\alpha = 0$, el modelo se reduce a una Poisson.
+
+Las variables se estandarizan con la media y la desviación estándar de las AGEB de entrenamiento
+y se acotan a $\pm 3$ desviaciones. Sin ese límite, una AGEB con un valor extremo en una alcaldía
+que el modelo no vio puede recibir una predicción desproporcionada, porque el enlace logarítmico
+amplifica los valores grandes.
+
+Con variables estandarizadas, $e^{\beta_k}$ es el factor por el que se multiplica el número
+esperado de salones cuando la variable $k$ aumenta una desviación estándar y las demás no cambian.
+Esos factores se interpretan en @sec-discusion.
+
+## Modelo de dos partes (*hurdle*)
+
+El modelo de dos partes [@mullahy1986] separa dos preguntas:
+
+1. **¿La AGEB tiene al menos un salón?** Una regresión logística con las mismas variables
+   estandarizadas estima $p_i = P(y_i > 0)$.
+2. **Si tiene, ¿cuántos?** Un gradient boosting con pérdida de Poisson, entrenado solo con las
+   AGEB que tienen salones, estima $m_i$.
+
+El número esperado es $\hat{\mu}_i = p_i \cdot m_i$. La segunda parte no usa una distribución
+truncada en cero, así que es una aproximación al *hurdle* clásico. Basta para saber si tratar los
+ceros por separado mejora la predicción.
+
+## Gradient boosting con pérdida de Poisson
+
+El gradient boosting [@friedman2001] suma muchos árboles de decisión pequeños; cada árbol corrige
+los errores de los anteriores. Con la pérdida de Poisson, el modelo predice $\log \mu_i$, así que
+sus predicciones son siempre positivas y el error se mide igual que en un modelo de conteo. Se usa
+la implementación `HistGradientBoostingRegressor` de scikit-learn [@pedregosa2011], con estos
+hiperparámetros:
+
+- profundidad máxima de 3 por árbol;
+- tasa de aprendizaje de 0.05;
+- 300 iteraciones;
+- al menos 20 AGEB por hoja;
+- la semilla del archivo de configuración del proyecto.
+
+Los hiperparámetros se fijaron antes de ver los resultados y no se ajustaron con la validación.
+Elegirlos con la misma validación que mide el error haría que ese error saliera optimista. En
+@sec-resultados se muestra que la conclusión no cambia con otras configuraciones.
+
+La población entra en los cuatro modelos como lo indicó el análisis exploratorio
+(@sec-eda-demanda): en la línea base, como proporcionalidad; en los otros tres, como el logaritmo
+de la población con su propio coeficiente, no como término de exposición.
+
+## Brecha e intervalos de predicción {#sec-metodologia-brecha}
+
+El modelo principal para la brecha es el que mejor predice en la validación: el gradient
+boosting (@sec-resultados). Para cada AGEB, la brecha es
+
+$$
+\text{brecha}_i = \hat{\mu}_i - y_i ,
+$$
+
+con $\hat{\mu}_i$ fuera de muestra.
+
+Una brecha positiva puede deberse solo al azar. Para distinguir las brechas claras se construye
+un intervalo al 80 % para el número de salones con predicción conforme (*split conformal*)
+[@vovk2005; @lei2018; @angelopoulos2023]. Este método no supone una distribución para los datos.
+
+1. Para cada AGEB se calcula el residuo escalado
+   $s_i = (y_i - \hat{\mu}_i)/\sqrt{\hat{\mu}_i + 1}$. El divisor hace comparables los errores de
+   AGEB con pocos y con muchos salones, porque en un conteo la varianza crece con la media.
+2. Para las AGEB de una alcaldía, los cuantiles 10 % y 90 % de $s$ se calculan **solo con los
+   residuos de las otras 15 alcaldías**, con la corrección de muestra finita del método. Así
+   ninguna alcaldía participa en su propia calibración.
+3. El intervalo es
+   $\left[\hat{\mu}_i + q_{0.1}\sqrt{\hat{\mu}_i + 1},\; \hat{\mu}_i + q_{0.9}\sqrt{\hat{\mu}_i + 1}\right]$,
+   recortado en cero.
+
+Una AGEB es **candidata** si sus salones observados quedan por debajo del límite inferior del
+intervalo, y **robusta** si, además, el intervalo construido igual con la binomial negativa
+también la marca como candidata. La segunda condición pide que dos modelos distintos coincidan.
+
+## Implementación
+
+El flujo está en el paquete del repositorio:
+
+- `features.build` construye las variables;
+- `training.baseline` entrena los cuatro modelos con la validación por alcaldía y guarda las
+  predicciones fuera de muestra;
+- `evaluation.brecha` calcula los intervalos, la brecha y las candidatas;
+- otros módulos de `evaluation` calculan la interpretación, la sensibilidad y la validación de H2.
+
+Cada paso escribe sus resultados en `reports/tablas/`, y de ahí salen todas las cifras de este
+documento. Los comandos están en @sec-anexo-reproducibilidad.

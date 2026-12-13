@@ -40,8 +40,8 @@ esperados.
    calidad.
 2. Comparar varios modelos de conteo, de los más simples a los más flexibles, contra una línea
    base.
-3. Evaluar los modelos con validación cruzada espacial: entrenar en unas zonas de la ciudad y
-   medir el error en otras.
+3. Evaluar los modelos con validación cruzada espacial: entrenar con 15 alcaldías y medir el
+   error en la que quedó fuera.
 4. Calcular la brecha de cada AGEB con un intervalo de incertidumbre y ordenar las AGEB de mayor
    a menor brecha.
 5. Identificar qué características de la población se asocian con más salones y en qué zonas se
@@ -59,15 +59,19 @@ esperados.
 ## Hipótesis
 
 **H1.** Un modelo de conteo con las características de la población del Censo 2020 predice el
-número de salones por AGEB mejor que la línea base. Se mide con la devianza de Poisson en
-validación cruzada espacial.
+número de salones por AGEB mejor que la línea base. Se mide con la devianza de Poisson,
+dejando fuera una alcaldía a la vez.
 
-::: {.callout-warning title="Pendiente"}
-**H2.** Falta decidir su formulación. La hipótesis original (la brecha anticipa aperturas) no
-puede probarse con el DENUE (@sec-eda-denue). La alternativa en discusión es una validación de
-cobertura: entrenar con la edición 05/2024 y comprobar si la brecha anticipa en qué AGEB el lote
-de los Censos Económicos 2024 agregó salones.
-:::
+**H2.** Si la brecha refleja en parte salones que el directorio todavía no registraba, las AGEB
+con mayor brecha en la edición 05/2024 deberían ser las que más salones ganaron hasta la edición
+05/2025. En ese periodo, el DENUE incorporó el lote de los Censos Económicos 2024
+(@sec-eda-denue).
+
+La hipótesis original era que la brecha anticipa aperturas de salones. No puede probarse con el
+DENUE, porque la fecha de alta indica cuándo entró el negocio al directorio y no cuándo abrió
+(@sec-eda-denue). Por eso H2 se plantea como una validación de la cobertura del directorio. Lo
+que prueba es si la brecha anticipa dónde se completó el registro, no si hay oportunidad de
+negocio. Su resultado se presenta en @sec-discusion.
 
 ## Justificación del uso de aprendizaje de máquina
 
