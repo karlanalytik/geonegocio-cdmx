@@ -1,0 +1,7 @@
+estadistico,referencia,valor,esperado_nulo,z,p_valor,agebs,positivas
+moran_residuos,todas las AGEB,0.17733809012130358,-0.0006159729829281558,14.756363429295497,0.001,2388,
+moran_residuos,dentro de alcaldía,0.13264719106419826,-0.006610725149200877,10.75381721893426,0.001,2388,
+pares_candidatas_vecinas,todas las AGEB,9.0,3.83983983983984,2.5799591071426304,0.021,2388,56.0
+pares_candidatas_vecinas,dentro de alcaldía,9.0,5.153153153153153,1.7977637338706918,0.071,2388,56.0
+pares_robustas_vecinas,todas las AGEB,3.0,0.7897897897897898,2.5532297853958896,0.041,2388,25.0
+pares_robustas_vecinas,dentro de alcaldía,3.0,0.7837837837837838,2.5441586835767107,0.039,2388,25.0

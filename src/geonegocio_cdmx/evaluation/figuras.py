@@ -186,10 +186,14 @@ def fig_concentracion(con: pd.DataFrame, nivel: float = 0.8) -> Figure:
 
 
 def fig_cuartiles(cuart: pd.DataFrame, azar: float = 10.0) -> Figure:
-    """% de candidatas por cuartil de escolaridad, acceso a internet y población."""
+    """% de candidatas por cuartil de cada variable (escolaridad, internet, población, etc.)."""
     vars_ = list(dict.fromkeys(cuart["variable"]))
-    fig, ejes = plt.subplots(1, len(vars_), figsize=(11, 3.8), sharey=True)
-    for ax, v in zip(np.atleast_1d(ejes), vars_, strict=True):
+    cols = min(3, len(vars_))
+    filas = -(-len(vars_) // cols)
+    fig, ejes = plt.subplots(filas, cols, figsize=(3.6 * cols, 3.2 * filas), sharey=True,
+                             squeeze=False)  # fmt: skip
+    planos = list(ejes.ravel())
+    for ax, v in zip(planos, vars_, strict=False):
         g = cuart[cuart["variable"] == v]
         ax.bar(range(len(g)), g["pct_candidatas"], color=ACENTO, zorder=3)
         ax.axhline(azar, color="black", lw=1, ls="--", zorder=4)
@@ -197,9 +201,14 @@ def fig_cuartiles(cuart: pd.DataFrame, azar: float = 10.0) -> Figure:
         ax.set_title(v, fontsize=10)
         ax.grid(axis="y", color="#E5E5E5", zorder=0)
         _estilo(ax)
-    np.atleast_1d(ejes)[0].set_ylabel("AGEB candidatas (%)")
-    fig.suptitle("¿Dónde caen las candidatas? (línea: esperado por azar, 10 %)",
-                 x=0.01, ha="left", fontsize=12)  # fmt: skip
+    for ax in planos[len(vars_):]:
+        ax.set_axis_off()
+    for fila in range(filas):
+        ejes[fila, 0].set_ylabel("AGEB candidatas (%)")
+    if len(planos) > len(vars_):
+        planos[-1].text(0.0, 0.6, "Línea punteada:\n10 % esperado por azar", fontsize=9,
+                        transform=planos[-1].transAxes)  # fmt: skip
+    fig.suptitle("¿Dónde caen las candidatas?", x=0.01, ha="left", fontsize=12)
     fig.tight_layout()
     return fig
 

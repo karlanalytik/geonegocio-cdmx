@@ -2,3 +2,5 @@ variable,spearman,p_valor
 Escolaridad (años),0.0462,0.024
 Viviendas con internet (%),0.0478,0.0195
 Población,-0.1646,0.0
+Superficie (km²),-0.1425,0.0
+Densidad (hab/km²),0.0409,0.0457

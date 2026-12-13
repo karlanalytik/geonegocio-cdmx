@@ -80,3 +80,9 @@ def test_candidatas_agrupadas_se_detectan_incluso_dentro_de_la_alcaldia():
     res = _corre(d)
     assert res.loc[("pares_candidatas_vecinas", "dentro de alcaldía"), "p_valor"] < 0.01
     assert res.loc[("pares_candidatas_vecinas", "todas las AGEB"), "valor"] > 10
+
+
+def test_sufijo_de_archivo_solo_para_niveles_distintos_del_80():
+    from geonegocio_cdmx.evaluation.espacial import sufijo
+
+    assert sufijo(0.8) == "" and sufijo(0.9) == "_n90" and sufijo(0.95) == "_n95"

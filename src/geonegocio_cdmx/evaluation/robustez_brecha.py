@@ -7,9 +7,10 @@ Aquí se contrasta contra lo esperado por azar y se revisa si la brecha se confu
 1. ``por_nivel``: candidatas y robustas al 80, 90 y 95 % frente a las esperadas por azar.
 2. ``concentracion``: candidatas por alcaldía frente a las esperadas por azar (prueba binomial
    unilateral, con corrección de Benjamini-Hochberg entre las 16 alcaldías).
-3. ``por_cuartil``: candidatas por cuartil de escolaridad, acceso a internet y población. Si se
-   concentran donde el directorio registra peor (menor escolaridad, menor acceso), la brecha puede
-   reflejar sub-registro y no falta de oferta.
+3. ``por_cuartil``: candidatas por cuartil de escolaridad, acceso a internet, población,
+   superficie y densidad. Si se concentran donde el directorio registra peor (menor escolaridad,
+   menor acceso), la brecha puede reflejar sub-registro; si se concentran en AGEB extensas o poco
+   densas, la superficie sería un factor omitido por el modelo (que solo ve población).
 
 Referencia de azar: con intervalos de nivel 1 - alpha, la cola inferior tiene masa nominal
 alpha / 2, así que se esperan n * alpha / 2 candidatas. La prueba binomial supone independencia
@@ -34,7 +35,8 @@ from geonegocio_cdmx.features.build import UNIVERSO, cargar_base
 LOGGER = logging.getLogger(__name__)
 NIVELES = (0.2, 0.1, 0.05)  # alpha: intervalos al 80, 90 y 95 %
 VARIABLES = {"graproes": "Escolaridad (años)", "pct_internet": "Viviendas con internet (%)",
-             "pobtot": "Población"}  # fmt: skip
+             "pobtot": "Población", "area_km2": "Superficie (km²)",
+             "densidad": "Densidad (hab/km²)"}  # fmt: skip
 ETIQUETAS = ["Q1 (más bajo)", "Q2", "Q3", "Q4 (más alto)"]
 
 
@@ -80,12 +82,13 @@ def por_cuartil(
     ranking: pd.DataFrame, base: pd.DataFrame
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Candidatas por cuartil de cada variable y correlación de Spearman con la brecha relativa."""
+    variables = {k: v for k, v in VARIABLES.items() if k in base.columns}
     df = ranking[["ageb_key", "n_salones", "esperado", "candidata", "robusta"]].merge(
-        base[["ageb_key", *VARIABLES]], on="ageb_key", how="inner"
+        base[["ageb_key", *variables]], on="ageb_key", how="inner"
     )
     df["brecha_relativa"] = (df["esperado"] - df["n_salones"]) / df["esperado"].clip(lower=0.5)
     filas, corr = [], []
-    for var, nombre in VARIABLES.items():
+    for var, nombre in variables.items():
         q = pd.qcut(df[var].rank(method="first"), 4, labels=False)
         for i, grupo in df.groupby(q):
             filas.append({
@@ -109,6 +112,9 @@ def main() -> None:
     pred_dir = cfg["paths"]["models"].parent / "predictions"
     oof = pd.read_parquet(pred_dir / "oof_2026-05.parquet")
     base = cargar_base(cfg["paths"]["processed"] / UNIVERSO)
+    area = pd.read_parquet(cfg["paths"]["processed"] / UNIVERSO, columns=["agebkey", "area_km2"])
+    base = base.merge(area.rename(columns={"agebkey": "ageb_key"}), on="ageb_key", how="left")
+    base["densidad"] = base["pobtot"] / base["area_km2"]
 
     niv = por_nivel(oof)
     con = concentracion(oof)

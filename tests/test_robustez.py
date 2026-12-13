@@ -50,3 +50,16 @@ def test_por_cuartil_cubre_todas_las_agebs(universo_sintetico):
         assert g["agebs"].sum() == len(ranking)
         assert g["pct_candidatas"].between(0, 100).all()
     assert corr["spearman"].between(-1, 1).all()
+
+
+def test_por_cuartil_usa_superficie_y_densidad_si_estan_disponibles(universo_sintetico):
+    df, oof = _oof(universo_sintetico)
+    ranking, _ = construir(oof)
+    rng = np.random.default_rng(1)
+    df = df.assign(
+        pct_internet=rng.uniform(0.2, 0.9, len(df)), area_km2=rng.uniform(0.05, 2.0, len(df))
+    )
+    df["densidad"] = df["pobtot"] / df["area_km2"]
+    cuart, corr = por_cuartil(ranking, df)
+    assert len(cuart) == 20 and len(corr) == 5
+    assert {"Superficie (km²)", "Densidad (hab/km²)"} <= set(cuart["variable"])
