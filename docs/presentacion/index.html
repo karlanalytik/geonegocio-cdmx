@@ -179,10 +179,11 @@
   .slide.portada-mapa { background: #0E0E0E url("assets/portada_kepler_h3.jpg") center / cover no-repeat; }
   .portada-mapa .portada-titulo { right: 900px; font-size: 72px; font-weight: 500; line-height: 1.1; letter-spacing: -0.005em; }
   .portada-mapa .portada-sub { top: 475px; right: 900px; font-size: 30px; }
-  .portada-mapa .portada-cifras { top: 655px; }
+  .portada-mapa .portada-titulo, .portada-mapa .portada-sub { text-wrap: balance; }
+  .portada-mapa .portada-cifras { top: 540px; }
   .portada-mapa .portada-cifras b { color: #E8D9A8; }
-  .portada-mapa .portada-pie { border-top-color: rgba(255, 255, 255, 0.2); }
-  .credito-mapa { position: absolute; right: 120px; bottom: 34px; font-size: 16px; opacity: 0.6; }
+  .portada-mapa .portada-pie { border-top-color: rgba(255, 255, 255, 0.15); }
+  .credito-mapa { position: absolute; right: 120px; bottom: 34px; font-size: 16px; opacity: 0.45; }
   .sep-etiqueta { position: absolute; top: 180px; left: 120px; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
   .sep-titulo { position: absolute; top: 225px; left: 120px; right: 120px; margin: 0; font-size: 76px; font-weight: 600; }
   .agenda { position: absolute; top: 420px; left: 120px; right: 120px; list-style: none; margin: 0; padding: 0; font-size: 34px; line-height: 1.6; }
@@ -258,9 +259,8 @@
 
 <!-- =============================== 1. Portada =============================== -->
 <section class="slide verde portada-mapa" data-tipo="portada">
-  <div class="kicker">Proyecto final · Aprendizaje de máquina</div>
+  <div class="kicker">ITAM · Aprendizaje de máquina · Proyecto final</div>
   <h1 class="portada-titulo">¿Dónde faltan salones de belleza en la Ciudad de México?</h1>
-  <p class="portada-sub">Un modelo de conteo por AGEB que compara los salones esperados según la población con los que existen, para priorizar qué zonas revisar antes de abrir.</p>
   <div class="portada-cifras">
     <div><b>23,535</b><span>salones de belleza</span></div>
     <div><b>2,431</b><span>AGEB urbanas analizadas</span></div>
@@ -268,9 +268,9 @@
   </div>
   <div class="portada-pie">
     <span class="equipo">Karla Soto · Gustavo Pardo · Antonio Esparza</span>
-    <span class="curso-fecha">Aprendizaje de máquina – estadístico · ITAM · 15 de diciembre de 2026</span>
+    <span class="curso-fecha">15 de diciembre de 2026</span>
   </div>
-  <span class="credito-mapa">Salones de belleza por hexágono H3 (resolución 8), DENUE 05/2026 · Kepler.gl · Mapa base © CARTO, © OpenStreetMap</span>
+  <span class="credito-mapa">Fondo: salones por hexágono H3, DENUE 05/2026 · Mapa base © CARTO, © OpenStreetMap</span>
   <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—">
     <p>Presentarnos y el problema en una frase: dónde conviene abrir un salón de belleza en la CDMX. Las tres cifras de la franja salen de reports/tablas/cifras_control_universo_agebs.csv.</p>
     <p>El fondo es la oferta: los 23,535 salones agregados en hexágonos H3; la altura y el color crecen con el número de salones. Configuración en reports/mapa/kepler_portada.json; capas de utils/exportar_mapas.py.</p>
