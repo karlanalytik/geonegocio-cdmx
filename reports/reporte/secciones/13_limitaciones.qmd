@@ -64,6 +64,6 @@
   semejanza entre vecinas.
 - Sumar los establecimientos del Estado de México en una franja alrededor del límite, para
   corregir el efecto de borde.
-- Medir la competencia por distancia con una malla hexagonal H3 [@h3].
+- Medir la competencia por distancia con una malla hexagonal H3.
 - Repetir el análisis para otros giros y actualizarlo con cada edición del DENUE y con el
   siguiente Censo de Población.

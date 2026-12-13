@@ -70,8 +70,8 @@ El equipo revisó el texto y es responsable de su contenido.
 ## Glosario {#sec-anexo-glosario}
 
 AGEB
-: Área geoestadística básica. La AGEB urbana agrupa de 1 a 50 manzanas de una localidad urbana
-  [@inegi_cartografia2020]; es la unidad de análisis.
+: Área geoestadística básica. La AGEB urbana agrupa de 1 a 50 manzanas de una localidad urbana;
+  es la unidad de análisis.
 
 Brecha de oferta
 : Salones esperados según la población de la AGEB menos salones observados.
@@ -85,15 +85,15 @@ DENUE
 
 I de Moran
 : Medida de autocorrelación espacial: qué tanto se parecen las zonas vecinas más de lo que se
-  esperaría al azar [@moran1950].
+  esperaría al azar.
 
 Modelo de dos partes (*hurdle*)
 : Modelo de conteo que separa la probabilidad de que el conteo sea positivo del número de
-  eventos cuando lo es [@mullahy1986].
+  eventos cuando lo es.
 
 SCIAN
 : Sistema de Clasificación Industrial de América del Norte; la clase 812110 corresponde a
-  salones y clínicas de belleza y peluquerías [@inegi_scian2023].
+  salones y clínicas de belleza y peluquerías.
 
 Sobredispersión
 : Varianza de un conteo mayor que su media.

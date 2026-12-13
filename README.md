@@ -194,7 +194,7 @@ limitaciones está en `reports/reporte/borrador_resultados.md`.
 | Modelado | `geonegocio_cdmx.training.baseline`: línea base (tasa por habitante), binomial negativa, boosting con pérdida de Poisson y modelo hurdle, con validación dejando fuera una alcaldía | Listo |
 | Evaluación | `geonegocio_cdmx.evaluation`: intervalos conformales, brecha y candidatas (`brecha`), interpretación, validación de cobertura H2, sensibilidad y mapa de la brecha | Listo |
 | Despliegue | Presentación ejecutiva (`docs/presentacion/`) con los resultados del modelado y el mapa interactivo de la brecha | Listo |
-| Reporte escrito | `reports/reporte/` (Quarto): secciones 2 a 15 escritas; faltan los antecedentes de la sección 3 y la revisión final | En curso |
+| Reporte escrito | `reports/reporte/` (Quarto): secciones 2 a 15 escritas; falta la revisión final | En curso |
 
 Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el reporte en
 `reports/tablas/eda/`. Los notebooks se versionan ejecutados (los datos no se versionan) y se

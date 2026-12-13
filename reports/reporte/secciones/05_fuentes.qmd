@@ -25,7 +25,7 @@ hash (@sec-anexo-descargas).
 El DENUE registra el nombre, la ubicación, la actividad (clase SCIAN) y el tamaño (estrato de
 personal ocupado) de los establecimientos activos del país, salvo los del sector agropecuario.
 No incluye a los negocios ambulantes ni a los puestos que se montan y desmontan cada día
-[@inegi_denue_metodologia_2026; @inegi_denue_comunicado_2026].
+[@inegi_denue_metodologia_2026].
 
 El directorio no se actualiza igual para todos los negocios. Los grandes se actualizan cada año;
 los micro, pequeños y medianos, solo en parte y con registros administrativos; los propios
