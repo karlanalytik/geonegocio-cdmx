@@ -103,9 +103,10 @@ un intervalo al 80 % para el número de salones con predicción conforme (*split
 1. Para cada AGEB se calcula el residuo escalado
    $s_i = (y_i - \hat{\mu}_i)/\sqrt{\hat{\mu}_i + 1}$. El divisor hace comparables los errores de
    AGEB con pocos y con muchos salones, porque en un conteo la varianza crece con la media.
-2. Para las AGEB de una alcaldía, los cuantiles 10 % y 90 % de $s$ se calculan **solo con los
-   residuos de las otras 15 alcaldías**, con la corrección de muestra finita del método. Así
-   ninguna alcaldía participa en su propia calibración.
+2. Para las AGEB de una alcaldía, los cuantiles 10 % y 90 % de $s$ se calculan con los
+   residuos fuera de muestra de las otras 15 alcaldías, con la corrección de muestra finita del
+   método. Es una aproximación a la predicción conforme dividida: esos residuos vienen de
+   modelos entrenados con datos que incluyen la alcaldía evaluada.
 3. El intervalo es
    $\left[\hat{\mu}_i + q_{0.1}\sqrt{\hat{\mu}_i + 1},\; \hat{\mu}_i + q_{0.9}\sqrt{\hat{\mu}_i + 1}\right]$,
    recortado en cero.

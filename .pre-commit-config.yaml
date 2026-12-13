@@ -1,5 +1,10 @@
 # Revisiones automáticas antes de cada commit.
 # Activar una vez con: uv run pre-commit install
+
+# El reporte renderizado (HTML de ~7 MB con las figuras incrustadas) se versiona tal como lo
+# genera Quarto: no se revisa ni se modifica.
+exclude: ^reports/reporte/reporte\.html$
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
