@@ -1,0 +1,423 @@
+```{python}
+NOMBRES_MODELO = {
+    "gradient_boosting": "Gradient boosting (Poisson)",
+    "hurdle": "Dos partes (logística + boosting)",
+    "binomial_negativa": "Binomial negativa",
+    "tasa_por_habitante": "Tasa por habitante (línea base)",
+}
+nombre_alcaldia = cobertura.set_index("mun")["alcaldia"]
+
+base = cv_modelos.loc["tasa_por_habitante"]
+gb = cv_modelos.loc["gradient_boosting"]
+nb = cv_modelos.loc["binomial_negativa"]
+hurdle = cv_modelos.loc["hurdle"]
+mejora_gb = 100 * (1 - gb.deviance_poisson / base.deviance_poisson)
+
+dev_alcaldia = cv_alcaldia.pivot(index="alcaldia", columns="modelo", values="deviance_poisson")
+dev_alcaldia.index = dev_alcaldia.index.map(nombre_alcaldia)
+gana_base = dev_alcaldia.gradient_boosting < dev_alcaldia.tasa_por_habitante
+gana_nb = dev_alcaldia.gradient_boosting < dev_alcaldia.binomial_negativa
+pierde_base = sorted(dev_alcaldia.index[~gana_base])
+orden_gb = dev_alcaldia.gradient_boosting.sort_values()
+
+sens = tabla("sensibilidad_boosting")
+usada = sens.query("max_depth == 3 and max_iter == 300").iloc[0]
+mejor = sens.loc[sens.deviance_poisson.idxmin()]
+
+cob = cobertura.set_index("alcaldia")
+cob_total = cob.loc["TOTAL", "cobertura"]
+cob_alc = cob.drop("TOTAL")["cobertura"].sort_values()
+
+candidatas = brecha_agebs.groupby("alcaldia").agg(
+    agebs=("ageb_key", "size"), candidatas=("candidata", "sum"), robustas=("robusta", "sum")
+)
+candidatas["pct"] = 100 * candidatas.candidatas / candidatas.agebs
+n_cand = int(brecha_agebs.candidata.sum())
+n_rob = int(brecha_agebs.robusta.sum())
+pct_cand = 100 * n_cand / len(brecha_agebs)
+
+```
+
+# Resultados y comparación de modelos {#sec-resultados}
+
+## Comparación global
+
+El gradient boosting con pérdida de Poisson tiene la menor devianza fuera de muestra:
+`{python} miles(gb.deviance_poisson, 3)`, contra `{python} miles(base.deviance_poisson, 3)` de
+la línea base, una reducción de `{python} miles(mejora_gb, 1)` % (@tbl-modelos). La binomial
+negativa y el modelo de dos partes quedan entre ambos. **H1 se cumple:** las características de
+la población del Censo predicen el número de salones mejor que la sola población.
+
+El modelo de dos partes no supera al boosting. Separar los ceros no mejora la predicción, así
+que el exceso de ceros de @fig-ceros no requiere un modelo aparte.
+
+```{python}
+#| label: tbl-modelos
+#| tbl-cap: "Desempeño fuera de muestra, dejando fuera una alcaldía a la vez. Menor es mejor."
+mostrar(
+    cv_modelos.reset_index()
+    .assign(modelo=lambda d: d["modelo"].map(NOMBRES_MODELO))
+    .rename(
+        columns={
+            "modelo": "Modelo",
+            "deviance_poisson": "Devianza de Poisson",
+            "mae": "MAE (salones por AGEB)",
+        }
+    ),
+    {"Devianza de Poisson": "{:.3f}", "MAE (salones por AGEB)": "{:.3f}"},
+)
+```
+
+## Sensibilidad a los hiperparámetros
+
+Para saber si la ventaja del boosting depende de los hiperparámetros fijados, se repitió la misma
+validación con tres profundidades (2, 3 y 4) y tres números de iteraciones (150, 300 y
+500) (@tbl-sensibilidad). Las `{python} len(sens)` configuraciones superan a la línea base: su
+devianza va de `{python} miles(sens.deviance_poisson.min(), 2)` a
+`{python} miles(sens.deviance_poisson.max(), 2)`, contra `{python} miles(base.deviance_poisson, 2)`.
+`{python} int((sens.deviance_poisson < nb.deviance_poisson).sum())` de ellas superan también a la
+binomial negativa.
+
+La configuración usada queda a
+`{python} miles(usada.deviance_poisson - mejor.deviance_poisson, 3)` de la mejor de la malla
+(profundidad `{python} int(mejor.max_depth)`, `{python} int(mejor.max_iter)` iteraciones). El
+error crece con árboles más profundos y más iteraciones, una señal de sobreajuste. No se cambió a
+la mejor configuración: elegirla con esta misma validación haría que el error reportado saliera
+optimista. La tabla solo muestra que la conclusión no depende de esa elección.
+
+```{python}
+#| label: tbl-sensibilidad
+#| tbl-cap: "Sensibilidad del boosting a la profundidad y al número de iteraciones. La configuración usada es profundidad 3 con 300 iteraciones."
+mostrar(
+    sens.rename(
+        columns={
+            "max_depth": "Profundidad",
+            "max_iter": "Iteraciones",
+            "deviance_poisson": "Devianza de Poisson",
+            "mae": "MAE",
+        }
+    ),
+    {"Devianza de Poisson": "{:.3f}", "MAE": "{:.3f}"},
+)
+```
+
+## Diferencias entre alcaldías
+
+La mejora no es igual en toda la ciudad (@tbl-alcaldias). El boosting supera a la línea base en
+`{python} int(gana_base.sum())` de las 16 alcaldías y a la binomial negativa en
+`{python} int(gana_nb.sum())`. En `{python} lista(pierde_base)`, la línea base es un poco mejor.
+
+El error es mucho mayor en algunas alcaldías. La devianza del boosting es
+`{python} miles(orden_gb["Cuauhtémoc"], 2)` en Cuauhtémoc,
+`{python} miles(orden_gb["Cuajimalpa"], 2)` en Cuajimalpa y
+`{python} miles(orden_gb["Miguel Hidalgo"], 2)` en Miguel Hidalgo, las tres más altas. En
+cambio, es de `{python} miles(orden_gb.iloc[0], 2)` en `{python} orden_gb.index[0]` y de
+`{python} miles(orden_gb.iloc[1], 2)` en `{python} orden_gb.index[1]`. Cuauhtémoc y Miguel
+Hidalgo tienen mucha actividad económica: su demanda de salones depende también de quienes
+trabajan, estudian o pasean ahí, y el Censo solo cuenta a quienes viven ahí. La cifra de
+Cuajimalpa es menos confiable, porque se calcula con solo
+`{python} miles(candidatas.loc["Cuajimalpa", "agebs"])` AGEB.
+
+## Cobertura de los intervalos
+
+Con una cobertura nominal de 80 %, la cobertura empírica global es
+**`{python} miles(100 * cob_total, 1)` %**. Por alcaldía va de
+`{python} miles(100 * cob_alc.iloc[0], 1)` % en `{python} cob_alc.index[0]`
+(`{python} miles(cob.loc[cob_alc.index[0], "n"])` AGEB) a
+`{python} miles(100 * cob_alc.iloc[-1], 1)` % en `{python} cob_alc.index[-1]`
+(`{python} miles(cob.loc[cob_alc.index[-1], "n"])` AGEB). El caso más relevante es Álvaro
+Obregón: con `{python} miles(cob.loc["Álvaro Obregón", "n"])` AGEB, su cobertura es de
+`{python} miles(100 * cob.loc["Álvaro Obregón", "cobertura"], 1)` %. Ahí los intervalos son
+demasiado estrechos y quedan más AGEB fuera de lo que deberían.
+
+## Brecha y AGEB candidatas
+
+Hay `{python} miles(n_cand)` AGEB candidatas (`{python} miles(pct_cand, 1)` % de la base), es
+decir, con menos salones observados que el límite inferior de su intervalo. De ellas,
+`{python} miles(n_rob)` son robustas: la binomial negativa también las marca.
+@fig-esperado-observado compara los salones esperados con los observados en todas las AGEB,
+@tbl-alcaldias y @fig-mapa muestran cómo se distribuyen las candidatas, y @tbl-top lista las diez
+robustas con mayor brecha. Cómo leer estas cifras se discute en @sec-discusion.
+
+![Salones esperados por el modelo y observados en el DENUE, por AGEB. La línea punteada marca la igualdad; las candidatas quedan por debajo de ella.](../figuras/fig_esperado_observado.png){#fig-esperado-observado width=70%}
+
+```{python}
+#| label: tbl-alcaldias
+#| tbl-cap: "Desempeño, cobertura de los intervalos y AGEB candidatas por alcaldía, ordenadas por porcentaje de candidatas."
+por_alcaldia = (
+    candidatas.join(dev_alcaldia[["gradient_boosting", "tasa_por_habitante"]])
+    .join(cob["cobertura"])
+    .sort_values("pct", ascending=False)
+)
+total = pd.DataFrame(
+    {
+        "agebs": [len(brecha_agebs)],
+        "candidatas": [n_cand],
+        "robustas": [n_rob],
+        "pct": [pct_cand],
+        "gradient_boosting": [gb.deviance_poisson],
+        "tasa_por_habitante": [base.deviance_poisson],
+        "cobertura": [cob_total],
+    },
+    index=["Ciudad de México"],
+)
+mostrar(
+    pd.concat([por_alcaldia, total])
+    .assign(cobertura=lambda d: 100 * d["cobertura"])
+    .reset_index(names="alcaldia")[
+        ["alcaldia", "agebs", "gradient_boosting", "tasa_por_habitante", "cobertura",
+         "candidatas", "robustas", "pct"]
+    ]
+    .rename(
+        columns={
+            "alcaldia": "Alcaldía",
+            "agebs": "AGEB",
+            "gradient_boosting": "Devianza boosting",
+            "tasa_por_habitante": "Devianza línea base",
+            "cobertura": "Cobertura (%)",
+            "candidatas": "Candidatas",
+            "robustas": "Robustas",
+            "pct": "Candidatas (%)",
+        }
+    ),
+    {
+        "AGEB": "{:,.0f}",
+        "Devianza boosting": "{:.2f}",
+        "Devianza línea base": "{:.2f}",
+        "Cobertura (%)": "{:.1f}",
+        "Candidatas": "{:,.0f}",
+        "Robustas": "{:,.0f}",
+        "Candidatas (%)": "{:.1f}",
+    },
+)
+```
+
+![Brecha por AGEB (izquierda) y AGEB candidatas (derecha). La versión interactiva está en `reports/mapa/mapa_brecha.html`.](../mapa/mapa_brecha.png){#fig-mapa}
+
+```{python}
+#| label: tbl-top
+#| tbl-cap: "Las diez AGEB robustas con mayor brecha."
+top = brecha_agebs[brecha_agebs.robusta].nlargest(10, "brecha")
+mostrar(
+    top.assign(
+        intervalo=lambda d: d["lo"].map("{:.1f}".format) + " – " + d["hi"].map("{:.1f}".format)
+    )[["ageb_key", "alcaldia", "n_salones", "esperado", "intervalo", "brecha"]].rename(
+        columns={
+            "ageb_key": "AGEB",
+            "alcaldia": "Alcaldía",
+            "n_salones": "Observados",
+            "esperado": "Esperados",
+            "intervalo": "Intervalo al 80 %",
+            "brecha": "Brecha",
+        }
+    ),
+    {"Esperados": "{:.1f}", "Brecha": "{:.1f}"},
+)
+```
+
+```{python}
+niveles = tabla("candidatas_por_nivel")
+conc = tabla("concentracion_alcaldias")
+conc80 = conc[conc.nivel == 0.8].set_index("alcaldia")
+conc95 = conc[conc.nivel == 0.95].set_index("alcaldia")
+signif80 = conc80[conc80.q_valor < 0.05]
+cuartiles = tabla("candidatas_por_cuartil").set_index(["variable", "cuartil"])["pct_candidatas"]
+espacial = {
+    nivel: tabla(f"autocorrelacion_espacial{sufijo}").set_index(["estadistico", "referencia"])
+    for nivel, sufijo in [(80, ""), (90, "_n90"), (95, "_n95")]
+}
+zonas = tabla("zonas_prioritarias").set_index("zona")
+zonas95 = tabla("zonas_prioritarias_n95")
+azar = {
+    nivel: tabla(f"zonas_vs_azar{sufijo}").set_index("estadistico")
+    for nivel, sufijo in [(80, ""), (90, "_n90"), (95, "_n95")]
+}
+completas95 = zonas[zonas.c95 == zonas.agebs]
+por_ageb = zonas.brecha_por_ageb.sort_values(ascending=False)
+izt95 = zonas95[zonas95.alcaldia == "Iztapalapa"].iloc[0]
+fuera_top = [z for z in completas95.index if z not in zonas.head(10).index][0]
+
+
+def q(valor: float) -> str:
+    """Formato de un valor p o q: '< 0.001' o con tres decimales."""
+    return "< 0.001" if valor < 0.001 else f"{valor:.3f}"
+```
+
+## Robustez de las candidatas
+
+**Nivel del intervalo.** En los tres niveles, el número de candidatas es casi igual al que daría
+el azar (@tbl-niveles). Esto se debe en parte a la calibración conforme, que fija la proporción
+de valores observados fuera del intervalo. Por sí solo, no descarta ni confirma que falten
+salones en algún lugar: la pregunta informativa es si las candidatas se concentran.
+
+```{python}
+#| label: tbl-niveles
+#| tbl-cap: "Candidatas y candidatas esperadas por azar según el nivel del intervalo."
+mostrar(
+    niveles.assign(nivel=lambda d: (100 * d["nivel"]).map("{:.0f} %".format))[
+        ["nivel", "candidatas", "esperadas_azar", "exceso", "robustas"]
+    ].rename(
+        columns={
+            "nivel": "Intervalo",
+            "candidatas": "Candidatas",
+            "esperadas_azar": "Esperadas por azar",
+            "exceso": "Diferencia",
+            "robustas": "Robustas",
+        }
+    ),
+    {"Candidatas": "{:,.0f}", "Esperadas por azar": "{:.1f}", "Diferencia": "{:+.1f}", "Robustas": "{:,.0f}"},
+)
+```
+
+**Concentración por alcaldía.** Con intervalos al 80 %, solo
+`{python} lista(list(signif80.index))` tiene más candidatas de las esperadas después de la
+corrección por pruebas múltiples: `{python} miles(conc80.loc["Álvaro Obregón", "candidatas"])`
+contra `{python} miles(conc80.loc["Álvaro Obregón", "esperadas_azar"], 1)`, con un valor q
+`{python} q(conc80.loc["Álvaro Obregón", "q_valor"])` (@fig-concentracion). Azcapotzalco y
+Gustavo A. Madero parecen altas sin la corrección (valores p de
+`{python} q(conc80.loc["Azcapotzalco", "p_valor"])` y
+`{python} q(conc80.loc["Gustavo A. Madero", "p_valor"])`), pero dejan de serlo con ella (valores q
+de `{python} q(conc80.loc["Azcapotzalco", "q_valor"])` y
+`{python} q(conc80.loc["Gustavo A. Madero", "q_valor"])`). Con intervalos al 95 %, ninguna
+alcaldía es significativa; Álvaro Obregón tiene un valor q de
+`{python} q(conc95.loc["Álvaro Obregón", "q_valor"])`. En sentido contrario, Iztapalapa,
+Cuauhtémoc y Tláhuac tienen menos candidatas de las esperadas.
+
+![Porcentaje de AGEB candidatas por alcaldía con intervalos al 80 %. La línea punteada es el 10 % esperado por azar; en naranja, las alcaldías que lo superan con un valor q menor que 0.05.](../figuras/fig_concentracion.png){#fig-concentracion width=80%}
+
+**Perfil de las AGEB.** Las candidatas no se concentran en las AGEB de menor escolaridad ni de
+menor acceso a internet, donde sería más probable que el directorio omitiera
+salones (@fig-cuartiles). Son
+`{python} miles(cuartiles["Escolaridad (años)", "Q1 (más bajo)"], 1)` % en el cuartil de menor
+escolaridad y `{python} miles(cuartiles["Escolaridad (años)", "Q4 (más alto)"], 1)` % en el de
+mayor. Tampoco se concentran en las AGEB más extensas o menos densas, que en el mapa se ven
+más. Por población sí hay un patrón: son
+`{python} miles(cuartiles["Población", "Q1 (más bajo)"], 1)` % en el cuartil de AGEB más
+pequeñas, donde el límite inferior del intervalo se recorta en cero y casi no puede haber
+candidatas, y `{python} miles(cuartiles["Población", "Q4 (más alto)"], 1)` % en el de las más
+grandes, donde los intervalos son algo estrechos.
+
+![Porcentaje de AGEB candidatas por cuartil de cinco características. La línea punteada es el 10 % esperado por azar.](../figuras/fig_cuartiles.png){#fig-cuartiles}
+
+## Estructura espacial
+
+El modelo no usa información de las AGEB vecinas, así que se revisó si sus errores y sus
+candidatas se agrupan en el territorio (@tbl-espacial). Los residuos se parecen entre vecinas:
+el I de Moran es de
+`{python} miles(espacial[80].loc[("moran_residuos", "dentro de alcaldía"), "valor"], 2)` aun
+dentro de cada alcaldía. Con intervalos al 80 %, las candidatas son vecinas entre sí más de lo
+esperado: `{python} miles(espacial[80].loc[("pares_candidatas_vecinas", "dentro de alcaldía"), "valor"])`
+pares contra `{python} miles(espacial[80].loc[("pares_candidatas_vecinas", "dentro de alcaldía"), "esperado_nulo"], 1)`.
+La señal se debilita con intervalos más anchos, y como se hicieron muchas pruebas, los valores p
+entre 0.03 y 0.07 se leen como indicios. Las candidatas no son un conjunto aleatorio de AGEB,
+pero la agrupación es moderada.
+
+```{python}
+#| label: tbl-espacial
+#| tbl-cap: "Estructura espacial de los residuos y de las candidatas. El azar se simula revolviendo 999 veces las etiquetas, entre todas las AGEB o dentro de cada alcaldía; el menor valor p posible es 0.001."
+filas = [
+    ("I de Moran de los residuos", 80, "moran_residuos", "todas las AGEB"),
+    ("I de Moran de los residuos", 80, "moran_residuos", "dentro de alcaldía"),
+    ("Pares de candidatas vecinas, 80 %", 80, "pares_candidatas_vecinas", "todas las AGEB"),
+    ("Pares de candidatas vecinas, 80 %", 80, "pares_candidatas_vecinas", "dentro de alcaldía"),
+    ("Pares de candidatas vecinas, 90 %", 90, "pares_candidatas_vecinas", "dentro de alcaldía"),
+    ("Pares de candidatas vecinas, 95 %", 95, "pares_candidatas_vecinas", "dentro de alcaldía"),
+    ("Pares de robustas vecinas, 80 %", 80, "pares_robustas_vecinas", "dentro de alcaldía"),
+    ("Pares de robustas vecinas, 90 %", 90, "pares_robustas_vecinas", "dentro de alcaldía"),
+    ("Pares de robustas vecinas, 95 %", 95, "pares_robustas_vecinas", "dentro de alcaldía"),
+]
+mostrar(
+    pd.DataFrame(
+        [
+            {
+                "Estadístico": nombre,
+                "Azar": "Dentro de cada alcaldía" if ref == "dentro de alcaldía" else "Entre todas las AGEB",
+                "Observado": espacial[nivel].loc[(est, ref), "valor"],
+                "Esperado por azar": espacial[nivel].loc[(est, ref), "esperado_nulo"],
+                "z": espacial[nivel].loc[(est, ref), "z"],
+                "Valor p": espacial[nivel].loc[(est, ref), "p_valor"],
+            }
+            for nombre, nivel, est, ref in filas
+        ]
+    ),
+    {"Observado": "{:,.3g}", "Esperado por azar": "{:,.3f}", "z": "{:.1f}", "Valor p": "{:.3f}"},
+)
+```
+
+## Zonas de verificación
+
+Las candidatas al 80 % forman `{python} len(zonas)` zonas, con
+`{python} miles(zonas.agebs.sum())` AGEB en total (@sec-metodologia-zonas). @tbl-zonas lista las
+diez de mayor brecha total y @fig-zonas las ubica.
+
+```{python}
+#| label: tbl-zonas
+#| tbl-cap: "Las diez zonas de mayor brecha total (candidatas al 80 %). Las columnas 90 % y 95 % cuentan las AGEB de la zona que siguen siendo candidatas con esos intervalos."
+mostrar(
+    zonas.head(10).reset_index()[
+        ["zona", "alcaldia", "agebs", "robustas", "c90", "c95", "observados", "esperados",
+         "brecha_total", "brecha_por_ageb", "poblacion"]
+    ].rename(
+        columns={
+            "zona": "Zona",
+            "alcaldia": "Alcaldía",
+            "agebs": "AGEB",
+            "robustas": "Robustas",
+            "c90": "90 %",
+            "c95": "95 %",
+            "observados": "Observados",
+            "esperados": "Esperados",
+            "brecha_total": "Brecha total",
+            "brecha_por_ageb": "Brecha por AGEB",
+            "poblacion": "Población",
+        }
+    ),
+    {"Esperados": "{:.1f}", "Brecha total": "{:.1f}", "Brecha por AGEB": "{:.1f}", "Población": "{:,.0f}"},
+)
+```
+
+![Zonas de verificación. El color indica la confianza: candidatas con intervalos al 80 %, también al 90 % y también al 95 %. Se numeran las diez zonas de mayor brecha total; las candidatas aisladas, que no forman zona, no se colorean. El tamaño en el mapa depende de la superficie de cada AGEB, no de su importancia.](../figuras/fig_zonas.png){#fig-zonas}
+
+Las zonas superan poco a las que daría el azar (@tbl-zonas-azar). Al 80 % hay más AGEB
+en zonas de las esperadas (`{python} miles(azar[80].loc["agebs_en_zonas", "observado"])` contra
+`{python} miles(azar[80].loc["agebs_en_zonas", "esperado_azar"], 1)`), pero el número de zonas
+apenas supera al azar y la zona más grande no es mayor que la esperada. **Ninguna zona es
+excepcional por sí sola:** la lista sirve para ordenar la verificación, no para señalar focos
+significativos.
+
+```{python}
+#| label: tbl-zonas-azar
+#| tbl-cap: "Zonas observadas y esperadas por azar, al revolver 999 veces las candidatas dentro de cada alcaldía. Entre paréntesis, el valor p."
+nombres_azar = {
+    "zonas": "Número de zonas",
+    "agebs_en_zonas": "AGEB en zonas",
+    "zona_mas_grande": "AGEB de la zona más grande",
+}
+mostrar(
+    pd.DataFrame(
+        {
+            f"{nivel} %": [
+                f"{azar[nivel].loc[e, 'observado']:.0f} vs. {azar[nivel].loc[e, 'esperado_azar']:.1f} "
+                f"({azar[nivel].loc[e, 'p_valor']:.3f})"
+                for e in nombres_azar
+            ]
+            for nivel in (80, 90, 95)
+        },
+        index=list(nombres_azar.values()),
+    ).reset_index(names="Estadístico (observado vs. azar)")
+)
+```
+
+Tres zonas conservan todas sus AGEB como candidatas incluso con intervalos al 95 %:
+`{python} lista([f"{z} ({completas95.loc[z, 'alcaldia']}, {completas95.loc[z, 'observados']} salones observados contra {miles(completas95.loc[z, 'esperados'], 1)} esperados)" for z in completas95.index])`.
+`{python} fuera_top` no está entre
+las diez de mayor brecha total, porque tiene solo
+`{python} miles(zonas.loc[fuera_top, "agebs"])` AGEB, pero es la de mayor brecha por AGEB
+(`{python} miles(por_ageb.iloc[0], 1)`), seguida de `{python} por_ageb.index[1]`
+(`{python} miles(por_ageb.iloc[1], 1)`) y `{python} por_ageb.index[2]`
+(`{python} miles(por_ageb.iloc[2], 1)`); la lista completa está en
+`reports/tablas/zonas_prioritarias.csv`. Con intervalos al 95 % quedan
+`{python} len(zonas95)` zonas, entre ellas `{python} miles(izt95.agebs)` AGEB contiguas de Iztapalapa sin ningún salón
+registrado (`{python} miles(izt95.esperados, 1)` esperados) y
+`{python} miles(izt95.poblacion)` habitantes. Un caso así puede deberse a que el directorio omite
+salones o a un uso de suelo particular, y es de los más baratos de verificar.

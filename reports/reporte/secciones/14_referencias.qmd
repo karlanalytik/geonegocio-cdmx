@@ -1,0 +1,4 @@
+# Referencias bibliográficas {#sec-referencias}
+
+::: {#refs}
+:::

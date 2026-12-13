@@ -194,11 +194,26 @@ limitaciones está en `reports/reporte/borrador_resultados.md`.
 | Modelado | `geonegocio_cdmx.training.baseline`: línea base (tasa por habitante), binomial negativa, boosting con pérdida de Poisson y modelo hurdle, con validación dejando fuera una alcaldía | Listo |
 | Evaluación | `geonegocio_cdmx.evaluation`: intervalos conformales, brecha y candidatas (`brecha`), interpretación, validación de cobertura H2, sensibilidad y mapa de la brecha | Listo |
 | Despliegue | Presentación ejecutiva (`docs/presentacion/`) con los resultados del modelado y el mapa interactivo de la brecha | Listo |
-| Reporte escrito | Borrador de resultados, discusión y limitaciones en `reports/reporte/borrador_resultados.md` | En curso |
+| Reporte escrito | `reports/reporte/` (Quarto): secciones 2 a 15 escritas; faltan los antecedentes de la sección 3 y la revisión final | En curso |
 
 Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el reporte en
 `reports/tablas/eda/`. Los notebooks se versionan ejecutados (los datos no se versionan) y se
 regeneran con `uv run jupytext --to ipynb --execute notebooks/eda/<nombre>.py`.
+
+## Reporte escrito
+El reporte está en `reports/reporte/`: `reporte.qmd` reúne las secciones de `secciones/` (un
+archivo por sección, numerado como la sección de los lineamientos del proyecto: `02_resumen` a
+`15_anexos`; la 1 es la portada, que va en el encabezado de `reporte.qmd`, para que varias
+personas editen sin conflictos) y `referencias.bib` las
+fuentes, con la liga al documento oficial de cada una. No recalcula nada: lee las cifras de
+`reports/tablas/` y las figuras de `reports/figures/`, así que requiere haber corrido antes el
+ETL y los EDA. Se genera un HTML autocontenido con:
+
+```bash
+uv run quarto render reports/reporte/reporte.qmd   # escribe reports/reporte/reporte.html
+```
+
+El HTML no se versiona (`.gitignore`).
 
 ## Modelo de datos
 Las tres fuentes se unen por `agebkey` (entidad + municipio + localidad + AGEB, 13 caracteres):

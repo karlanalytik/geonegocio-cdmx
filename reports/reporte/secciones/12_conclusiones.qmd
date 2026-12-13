@@ -1,0 +1,84 @@
+```{python}
+iztapalapa = candidatas.loc["Iztapalapa"]
+gam = candidatas.loc["Gustavo A. Madero"]
+zonas_gam = zonas[zonas.alcaldia.str.contains("Gustavo A. Madero")]
+gam_sin_salones = zonas_gam[zonas_gam.observados == 0].iloc[0]
+zona_izt95 = zonas[(zonas.alcaldia == "Iztapalapa") & (zonas.c95 > 0)].index[0]
+```
+
+# Conclusiones y recomendaciones {#sec-conclusiones}
+
+## Respuesta a las preguntas de investigación
+
+1. **¿Cuántos salones cabría esperar en cada AGEB según su población?** El gradient boosting
+   da, para cada AGEB, un número esperado de salones con un intervalo al 80 %, calculado con un
+   modelo que no vio esa AGEB (@sec-metodologia). En conjunto, los intervalos contienen el valor
+   observado en el `{python} miles(100 * cob_total, 1)` % de las AGEB.
+2. **¿Qué AGEB tienen claramente menos salones de los esperados?** Hay
+   `{python} miles(n_cand)` candidatas y `{python} miles(n_rob)` robustas, agrupadas en
+   `{python} len(zonas)` zonas (@tbl-zonas). Su número es el que daría el azar, así que lo útil
+   es su orden por brecha y su nivel de confianza. Solo Álvaro Obregón tiene más candidatas de
+   las esperadas después de corregir por pruebas múltiples, y ninguna zona es excepcional por sí
+   sola (@sec-discusion).
+3. **¿Un modelo con las características de la población predice mejor que una línea base?**
+   Sí. El boosting reduce la devianza de la tasa por habitante en `{python} miles(mejora_gb, 1)` %
+   y la supera en `{python} int(gana_base.sum())` de las 16 alcaldías (@tbl-modelos). La ventaja
+   no depende de los hiperparámetros elegidos (@tbl-sensibilidad).
+4. **¿Qué características de la población se asocian con más o menos salones?** Sobre todo el
+   tamaño de la población y, en segundo lugar, el porcentaje de personas de 60 años y más. Las
+   demás variables aportan poco (@tbl-efectos).
+5. **¿En qué alcaldías se equivoca más el modelo?** En Cuauhtémoc y Miguel Hidalgo, con mucha
+   actividad económica y una demanda que no depende solo de quienes viven ahí, y en Cuajimalpa,
+   donde la cifra se calcula con pocas AGEB.
+
+## Hipótesis
+
+- **H1 se cumple.** Las características de la población del Censo 2020 predicen el número de
+  salones por AGEB mejor que la sola población: `{python} miles(mejora_gb, 1)` % menos devianza,
+  en alcaldías que el modelo no vio, y mejor en `{python} int(gana_base.sum())` de las 16.
+- **Sobre la brecha:** el modelo identifica zonas con menos salones de los que su perfil predice
+  y permite ordenarlas para verificarlas; no demuestra que en ellas falte oferta.
+- **H2 no se cumple.** La brecha no anticipa dónde se completó el directorio entre 05/2024 y
+  05/2025. Ese crecimiento refleja sobre todo la carga del lote 2024-11 y no aperturas
+  (@sec-discusion-h2), así que la brecha no puede validarse con ediciones posteriores del mismo
+  directorio.
+
+## Qué significa para el caso de uso
+
+La pregunta del caso de uso (@sec-caso-uso) era en qué zonas de Iztapalapa o de Gustavo A.
+Madero hay menos salones de los que debería haber. Las dos alcaldías dan respuestas distintas:
+
+- **Iztapalapa** tiene `{python} miles(iztapalapa.candidatas)` candidatas entre
+  `{python} miles(iztapalapa.agebs)` AGEB (`{python} miles(iztapalapa.pct, 1)` %), menos de las
+  que daría el azar: en conjunto, tiene tantos salones como su población haría esperar. Aun así,
+  dentro de la zona `{python} zona_izt95` hay dos AGEB contiguas que siguen siendo candidatas
+  con intervalos al 95 % y no tienen ningún salón registrado (@sec-resultados). Es el primer
+  lugar que conviene verificar ahí.
+- **Gustavo A. Madero** tiene `{python} miles(gam.candidatas)` candidatas
+  (`{python} miles(gam.pct, 1)` %). No son más de las esperadas una vez corregidas las pruebas
+  múltiples, pero forman `{python} len(zonas_gam)` zonas. En la zona
+  `{python} gam_sin_salones.name`, sus `{python} miles(gam_sin_salones.agebs)` AGEB no tienen
+  ningún salón registrado, contra `{python} miles(gam_sin_salones.esperados, 1)` esperados.
+
+## Recomendaciones
+
+- **Verificar antes de decidir.** Tratar las zonas de @tbl-zonas como una lista de visita.
+  Empezar por las que conservan todas sus AGEB con intervalos al 95 % y por las AGEB contiguas
+  sin ningún salón registrado, que son las más baratas de revisar. La visita, o una segunda
+  fuente, dice si el salón realmente falta o si existe pero no está en el directorio, y permite
+  ver lo que el modelo no incluye: rentas, ingreso de los vecinos y competencia de giros
+  parecidos.
+- **No usar la brecha como señal de oportunidad comercial** sin agregar variables de demanda y
+  competencia que este análisis no tiene.
+- **Reportar el orden y la confianza, no el número de candidatas.** El número de candidatas
+  depende del nivel del intervalo y coincide con el azar; el orden por brecha y la permanencia
+  con intervalos más anchos sí distinguen unas zonas de otras.
+- **Leer con cuidado las alcaldías con mucha actividad económica**, donde el modelo se equivoca
+  más. En Álvaro Obregón, los intervalos son demasiado estrechos, así que su número de
+  candidatas está inflado.
+- **Usar la verificación como control de calidad del directorio.** Si las visitas encuentran
+  salones que el DENUE no registra, la brecha sirve también para ubicar omisiones.
+- **Mantener y mejorar el producto.** Volver a correr el flujo con cada edición del DENUE y con
+  el siguiente Censo de Población. Las mejoras prioritarias son aproximar la población flotante,
+  agregar variables de los alrededores de cada AGEB y validar una muestra de candidatas robustas
+  con una segunda fuente (@sec-limitaciones).
