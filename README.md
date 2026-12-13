@@ -162,9 +162,6 @@ quedan en `reports/tablas/cifras_control_universo_agebs.csv`.
 
 ## Modelado y evaluación
 
-Esta sección viene de [`reports/reporte/readme_modelado.md`](reports/reporte/readme_modelado.md),
-el README del modelado que acompaña al borrador del reporte.
-
 Requiere haber corrido el ETL (`etl.download`, `etl.denue`, `etl.censo`, `etl.ageb`,
 `etl.universo`). Todos los pasos se ejecutan desde la raíz del repo, en este orden, y escriben sus
 tablas en `reports/tablas/` (de ahí salen todas las cifras del reporte y la presentación):
@@ -195,25 +192,19 @@ coincide). El número de candidatas es casi el que daría el azar (241 contra 23
 más de lo esperado: 154 AGEB forman 51 zonas contiguas (121 por azar) y tres zonas siguen siendo
 candidatas completas al 95 %; la lista de zonas está en `reports/tablas/zonas_prioritarias.csv`.
 La validación H2 salió negativa: la brecha no anticipó dónde creció el directorio, así
-que las candidatas son una hipótesis para revisar en campo. El borrador de resultados, discusión y
-limitaciones está en `reports/reporte/borrador_resultados.md`.
+que las candidatas son una hipótesis para revisar en campo. Los resultados, la discusión y las
+limitaciones están en el reporte escrito (`reports/reporte/reporte.html`).
 
-## Estado del proyecto
+## Análisis exploratorio
+Los notebooks de `notebooks/eda/` documentan la comprensión de los datos:
 
-| Etapa (CRISP-DM) | Entregable | Estado |
-|---|---|---|
-| Comprensión de los datos | `notebooks/eda/01_calidad_denue`: qué mide el DENUE y qué no (`id` estable, CLEE reasignada, altas por lotes del Censo Económico) | Listo |
-| Comprensión de los datos | `notebooks/eda/02_eleccion_giro`: planteamiento (brecha de oferta por AGEB) y elección del giro (salones de belleza) | Listo |
-| Comprensión de los datos | `notebooks/eda/03_salones_por_ageb`: variable respuesta (sobredispersión, ceros estructurales, grupos por alcaldía) | Listo |
-| Comprensión de los datos | `notebooks/eda/04_validacion_datos`: de las descargas a la tabla por AGEB (inventario, cifras control de cada fuente, validación visual de los polígonos, cruce, universo, semejanza entre AGEBs, AGEB contra población, salones por habitante por alcaldía, ceros y dispersión, coordenadas repetidas, efecto de borde y propuesta de H3) | Listo |
-| Preparación de los datos | `geonegocio_cdmx.etl.download` y `geonegocio_cdmx.etl.denue`, con reglas DQ y cifras control | Listo |
-| Preparación de los datos | `geonegocio_cdmx.etl.censo`: Censo 2020 por AGEB (demanda), con reglas DQ y cifras control | Listo |
-| Preparación de los datos | `geonegocio_cdmx.etl.ageb`: marco geoestadístico (polígonos de las AGEB urbanas), con reglas DQ y cifras control | Listo |
-| Preparación de los datos | `geonegocio_cdmx.etl.universo`: tabla por AGEB, universo del modelo (DENUE + Censo + marco), con reglas DQ y cifras control | Listo |
-| Modelado | `geonegocio_cdmx.training.baseline`: línea base (tasa por habitante), binomial negativa, boosting con pérdida de Poisson y modelo hurdle, con validación dejando fuera una alcaldía | Listo |
-| Evaluación | `geonegocio_cdmx.evaluation`: intervalos conformales, brecha y candidatas (`brecha`), interpretación, validación de cobertura H2, sensibilidad, robustez de las candidatas, diagnóstico espacial, zonas prioritarias, figuras y mapa de la brecha | Listo |
-| Despliegue | Presentación ejecutiva (`docs/presentacion/`) con los resultados del modelado y el mapa interactivo de la brecha | Listo |
-| Reporte escrito | `reports/reporte/` (Quarto): secciones 2 a 15 escritas; falta la revisión final | En curso |
+- `01_calidad_denue`: qué mide el DENUE y qué no (`id` estable, CLEE reasignada, altas por lotes
+  del Censo Económico).
+- `02_eleccion_giro`: planteamiento (brecha de oferta por AGEB) y elección del giro (salones de
+  belleza).
+- `03_salones_por_ageb`: variable respuesta (sobredispersión, ceros, grupos por alcaldía).
+- `04_validacion_datos`: de las descargas a la tabla por AGEB (cifras control de cada fuente,
+  cruce, universo, semejanza entre AGEB, efecto de borde y propuesta de H3).
 
 Las figuras de los EDA están en `reports/figures/eda/` y las tablas que usa el reporte en
 `reports/tablas/eda/`. Los notebooks se versionan ejecutados (los datos no se versionan) y se
@@ -225,14 +216,16 @@ archivo por sección, numerado como la sección de los lineamientos del proyecto
 `15_anexos`; la 1 es la portada, que va en el encabezado de `reporte.qmd`, para que varias
 personas editen sin conflictos) y `referencias.bib` las
 fuentes, con la liga al documento oficial de cada una. No recalcula nada: lee las cifras de
-`reports/tablas/` y las figuras de `reports/figures/`, así que requiere haber corrido antes el
-ETL y los EDA. Se genera un HTML autocontenido con:
+`reports/tablas/` y las figuras de `reports/figures/` y `reports/figuras/`, que están versionadas,
+así que se puede generar sin correr el pipeline. Se genera un HTML autocontenido con:
 
 ```bash
 uv run quarto render reports/reporte/reporte.qmd   # escribe reports/reporte/reporte.html
 ```
 
-El HTML no se versiona (`.gitignore`).
+El HTML (`reports/reporte/reporte.html`) se versiona: es la versión del reporte que se entrega.
+Incluye las figuras dentro del archivo, por eso pesa unos 7 MB y queda fuera de las revisiones de
+pre-commit (`.pre-commit-config.yaml`).
 
 ## Modelo de datos
 Las tres fuentes se unen por `agebkey` (entidad + municipio + localidad + AGEB, 13 caracteres):

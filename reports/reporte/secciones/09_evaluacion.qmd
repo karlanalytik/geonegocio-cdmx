@@ -50,8 +50,8 @@ variables del Censo tiene menor devianza que la tasa por habitante.
 
 Un intervalo al 80 % debe contener el número observado de salones en cerca del 80 % de las AGEB.
 Se mide la **cobertura empírica**, global y por alcaldía, con los intervalos de @sec-metodologia-brecha.
-Como cada alcaldía se calibra solo con las otras 15, esa cobertura no está inflada por usar los
-mismos datos para calibrar y evaluar.
+Los residuos de cada alcaldía no entran en el cálculo de sus propios cuantiles, aunque el método
+es una aproximación, como se explica en @sec-metodologia-brecha.
 
 ## Robustez de las candidatas
 

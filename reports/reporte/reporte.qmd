@@ -1,5 +1,5 @@
 ---
-title: "¿Dónde falta oferta de salones de belleza en la Ciudad de México?"
+title: "¿Dónde hay menos salones de belleza de los esperados en la Ciudad de México?"
 subtitle: "Proyecto final de Aprendizaje de Máquina · Maestría en Ciencia de Datos"
 author:
   - name: Antonio Esparza

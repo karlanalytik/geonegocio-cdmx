@@ -19,8 +19,7 @@ artifacts/**
 *.pkl
 *.joblib
 
-# Reporte en Quarto: archivos generados al renderizar
-reports/reporte/*.html
+# Reporte en Quarto: archivos intermedios del render (el reporte.html sí se versiona)
 reports/reporte/*_files/
 reports/reporte/.quarto/
 
