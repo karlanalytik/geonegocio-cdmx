@@ -59,14 +59,14 @@ ediciones se hace por `id`, como indica el INEGI [@inegi_denue_metodologia_2026]
 ![Altas y bajas entre ediciones consecutivas del DENUE de la Ciudad de México, contadas por `id` y por CLEE (escala logarítmica).](../figures/eda/01_altas_bajas_id_clee.png){#fig-id-clee}
 
 **El directorio se actualiza por lotes.** La fecha de alta (`fecha_alta`) indica cuándo entró
-el negocio al directorio, no cuándo abrió. Los registros se concentran en unos cuantos meses
-(@fig-lotes), y los más recientes corresponden a los Censos Económicos 2024: según el INEGI, las
+el negocio al directorio, no cuándo abrió. Los registros se concentran en unos cuantos
+meses (@fig-lotes), y los más recientes corresponden a los Censos Económicos 2024: según el INEGI, las
 ediciones de noviembre de 2024 y mayo de 2025 se actualizaron con la base de esos censos
 [@inegi_denue_metodologia_2026]. En salones, entre 05/2024 y 05/2025 hubo
 `{python} miles(lote.altas)` altas (`{python} miles(lote.altas_con_fecha_alta_2024_11)` con fecha
 de alta de noviembre de 2024) y `{python} miles(lote.bajas)` bajas. Al año siguiente hubo
-`{python} miles(quieto.altas)` altas y `{python} miles(quieto.bajas)` bajas
-(@tbl-movimientos-salones). Entre un censo y otro, el directorio casi no registra aperturas ni
+`{python} miles(quieto.altas)` altas y `{python} miles(quieto.bajas)`
+bajas (@tbl-movimientos-salones). Entre un censo y otro, el directorio casi no registra aperturas ni
 cierres.
 
 ![Establecimientos de la edición 2026-05 por mes de incorporación al directorio, para todo el DENUE de la Ciudad de México y para los salones (escala logarítmica).](../figures/eda/01_fecha_alta_lotes.png){#fig-lotes}
@@ -100,8 +100,8 @@ El giro se propuso antes de ver los datos y después se comparó con las 931 cla
 DENUE de la Ciudad de México. Para medir una brecha de oferta, el giro debe tener muchos
 establecimientos, estar en muchas AGEB y atender a clientes que viven cerca. Además, su número
 por AGEB debe seguir la actividad económica de la zona sin ser simplemente proporcional a la
-población, porque entonces la brecha no diría nada nuevo. Con estos criterios quedan 28 clases
-(@fig-embudo); salones de belleza pasa el filtro con las 25 combinaciones de umbrales probadas.
+población, porque entonces la brecha no diría nada nuevo. Con estos criterios quedan 28
+clases (@fig-embudo); salones de belleza pasa el filtro con las 25 combinaciones de umbrales probadas.
 
 ![Clases SCIAN que pasan cada criterio del embudo, de forma acumulada (escala logarítmica).](../figures/eda/02_embudo.png){#fig-embudo width=80%}
 
@@ -165,14 +165,13 @@ agrega un parámetro para la dispersión [@cameron2013; @hilbe2011].
 AGEB habitadas y con datos completos hay `{python} miles(ceros["Ceros observados en la muestra"])`
 sin salones. Una Poisson con la población espera `{python} miles(ceros["Ceros esperados: Poisson con población"])`;
 una binomial negativa con población, área y perfil del Censo,
-`{python} miles(ceros["Ceros esperados: binomial negativa con población, área y perfil"])`
-(@fig-ceros). Ni la población ni sus características explican todos los ceros. Por eso la
+`{python} miles(ceros["Ceros esperados: binomial negativa con población, área y perfil"])` (@fig-ceros). Ni la población ni sus características explican todos los ceros. Por eso la
 binomial negativa se comparará con un modelo de dos partes (*hurdle*), que estima por separado
 si hay salones y, cuando los hay, cuántos [@mullahy1986].
 
 ![AGEB sin salones observadas y esperadas por tres modelos ajustados sobre las mismas AGEB habitadas.](../figures/eda/04_ceros_esperados.png){#fig-ceros width=85%}
 
-La mayoría de los ceros no son oportunidades. De las AGEB sin salones,
+La mayoría de los ceros no indican que falten salones. De las AGEB sin salones,
 `{python} miles(ceros["Sin salones con menos de 20 negocios de otros giros"])`
 (`{python} miles(ceros["Sin salones con menos de 20 negocios de otros giros (%)"])` %) tienen menos
 de 20 negocios de cualquier otro giro: son zonas casi sin vida comercial. Solo
@@ -196,8 +195,7 @@ coeficiente, y no como término de exposición (*offset*), que fijaría ese coef
 Agregada por alcaldía, la oferta va de `{python} miles(alcaldias.salones_por_10mil_hab.min(), 1)`
 salones por cada 10 mil habitantes en `{python} alcaldias.loc[alcaldias.salones_por_10mil_hab.idxmin(), "alcaldia"]`
 a `{python} miles(alcaldias.salones_por_10mil_hab.max(), 1)` en
-`{python} alcaldias.loc[alcaldias.salones_por_10mil_hab.idxmax(), "alcaldia"]`
-(@fig-alcaldias).
+`{python} alcaldias.loc[alcaldias.salones_por_10mil_hab.idxmax(), "alcaldia"]` (@fig-alcaldias).
 
 ![Salones por cada 10 mil habitantes en cada alcaldía (población urbana del Censo 2020).](../figures/eda/04_salones_por_alcaldia_poblacion.png){#fig-alcaldias width=85%}
 
@@ -288,7 +286,7 @@ ahí los competidores observados son menos que los reales.
 3. **Población:** entra en logaritmo, como variable con su propio coeficiente.
 4. **Validación:** por grupos de AGEB vecinas, nunca al azar; el error se reporta por grupo. Se
    usan las 16 alcaldías: cada pliegue deja fuera una zona completa de la ciudad y el error se
-   puede leer por alcaldía. Los bloques H3, más parejos, quedan como prueba de robustez
-   (@sec-limitaciones).
+   puede leer por alcaldía. Los bloques H3, más parejos, quedan como prueba de
+   robustez (@sec-limitaciones).
 5. **Interpretación:** una brecha alta puede deberse a que faltan salones o a que el directorio
    no los registra; es una señal para verificar en campo, no un veredicto.

@@ -81,8 +81,8 @@ Los hiperparámetros se fijaron antes de ver los resultados y no se ajustaron co
 Elegirlos con la misma validación que mide el error haría que ese error saliera optimista. En
 @sec-resultados se muestra que la conclusión no cambia con otras configuraciones.
 
-La población entra en los cuatro modelos como lo indicó el análisis exploratorio
-(@sec-eda-demanda): en la línea base, como proporcionalidad; en los otros tres, como el logaritmo
+La población entra en los cuatro modelos como lo indicó el análisis
+exploratorio (@sec-eda-demanda): en la línea base, como proporcionalidad; en los otros tres, como el logaritmo
 de la población con su propio coeficiente, no como término de exposición.
 
 ## Brecha e intervalos de predicción {#sec-metodologia-brecha}
@@ -114,6 +114,16 @@ Una AGEB es **candidata** si sus salones observados quedan por debajo del límit
 intervalo, y **robusta** si, además, el intervalo construido igual con la binomial negativa
 también la marca como candidata. La segunda condición pide que dos modelos distintos coincidan.
 
+## Zonas de verificación {#sec-metodologia-zonas}
+
+Una lista de AGEB sueltas es difícil de recorrer en campo. Por eso las candidatas que se tocan
+entre sí se agrupan en **zonas**: una zona son dos o más AGEB candidatas conectadas, y dos AGEB
+están conectadas si sus polígonos comparten al menos un punto del borde. Las zonas se ordenan
+por su **brecha total**, la suma de los salones esperados menos los observados en todas sus AGEB.
+Para cada zona se cuenta también cuántas de sus AGEB siguen siendo candidatas con intervalos al
+90 % y al 95 %, que son más anchos. Esa cuenta sirve como medida de confianza: una zona que
+conserva sus AGEB con intervalos más anchos depende menos del nivel elegido.
+
 ## Implementación
 
 El flujo está en el paquete del repositorio:
@@ -122,6 +132,8 @@ El flujo está en el paquete del repositorio:
 - `training.baseline` entrena los cuatro modelos con la validación por alcaldía y guarda las
   predicciones fuera de muestra;
 - `evaluation.brecha` calcula los intervalos, la brecha y las candidatas;
+- `evaluation.robustez_brecha`, `evaluation.espacial` y `evaluation.zonas` hacen las pruebas de
+  robustez y forman las zonas;
 - otros módulos de `evaluation` calculan la interpretación, la sensibilidad y la validación de H2.
 
 Cada paso escribe sus resultados en `reports/tablas/`, y de ahí salen todas las cifras de este

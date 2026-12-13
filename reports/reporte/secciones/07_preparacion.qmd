@@ -82,8 +82,8 @@ filas = [
 mostrar(pd.DataFrame(filas, columns=["Concepto", "Valor"]), {"Valor": "{:,.0f}"})
 ```
 
-El universo conserva el `{python} miles(cc_univ.salones_universo_pct, 2)` % de los salones
-(@tbl-universo). Los que quedan fuera están en localidades rurales del sur y el poniente, que no
+El universo conserva el `{python} miles(cc_univ.salones_universo_pct, 2)` % de los
+salones (@tbl-universo). Los que quedan fuera están en localidades rurales del sur y el poniente, que no
 tienen datos del Censo urbano, o en las dos AGEB del Censo que el Marco clasifica como rurales.
 El universo marca las AGEB sin población o con indicadores ocultos, pero no las borra. Cuáles
 entran al modelo se explica en @sec-preparacion-base.
@@ -168,8 +168,8 @@ n_ocultos_dentro = cc_univ.agebs_con_suprimidos - n_ocultos_fuera
 ceros_base = int((brecha_agebs["n_salones"] == 0).sum())
 ```
 
-El modelo se ajusta con las AGEB del universo que tienen población y todas las variables
-(@tbl-base). Salen dos grupos:
+El modelo se ajusta con las AGEB del universo que tienen población y todas las
+variables (@tbl-base). Salen dos grupos:
 
 - **Las `{python} miles(cc_univ.agebs_sin_poblacion)` AGEB sin población.** Sin habitantes no
   hay demanda que comparar con la oferta.

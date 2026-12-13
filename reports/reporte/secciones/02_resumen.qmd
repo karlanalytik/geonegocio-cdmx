@@ -10,8 +10,11 @@ r_gana = int((r_dev.gradient_boosting < r_dev.tasa_por_habitante).sum())
 r_brecha = tabla("brecha_agebs", dtype={"ageb_key": str})
 r_cand = int(r_brecha.candidata.sum())
 r_rob = int(r_brecha.robusta.sum())
-r_pct_alc = (100 * r_brecha.groupby("alcaldia").candidata.mean()).sort_values(ascending=False)
+r_azar = tabla("candidatas_por_nivel").set_index("nivel").loc[0.8, "esperadas_azar"]
+r_conc = tabla("concentracion_alcaldias").query("nivel == 0.8 and q_valor < 0.05")
 r_cob = tabla("cobertura_conformal").set_index("mun").loc["TOTAL", "cobertura"]
+r_zonas = tabla("zonas_prioritarias").set_index("zona")
+r_95 = r_zonas[r_zonas.c95 == r_zonas.agebs]
 r_h2 = tabla("validacion_cobertura_h2", index_col=0)["valor"]
 ```
 
@@ -30,27 +33,38 @@ con cero.
 **Método.** Se estima cuántos salones cabría esperar en cada AGEB a partir de nueve
 características de su población. La *brecha* es la diferencia entre los salones esperados y los
 observados. Se compararon cuatro modelos contra una línea base, la tasa de salones por
-habitante. Para medir el error, se dejó fuera una alcaldía a la vez, así que cada AGEB se
-predice con un modelo que no la vio. Cada brecha va acompañada de un intervalo al 80 %.
+habitante. Para medir el error se dejó fuera una alcaldía a la vez, así que cada AGEB se predice
+con un modelo que no la vio. Cada AGEB tiene un intervalo al 80 % para su número de salones; las
+que quedan por debajo son *candidatas*, y las candidatas que se tocan forman *zonas*.
 
 **Resultados.**
 
-- Un gradient boosting con pérdida de Poisson es el mejor modelo: reduce el error de la línea
-  base en `{python} miles(r_mejora, 1)` % y la supera en `{python} r_gana` de las 16 alcaldías.
-- Lo que más explica el número de salones es el tamaño de la población, seguido del porcentaje
-  de personas de 60 años y más.
-- En conjunto, los intervalos cumplen lo que prometen: contienen el valor observado en el
+- **El modelo predice mejor que la línea base (H1 se cumple).** Un gradient boosting con pérdida
+  de Poisson reduce el error de la tasa por habitante en `{python} miles(r_mejora, 1)` % y la
+  supera en `{python} r_gana` de las 16 alcaldías. Lo que más explica el número de salones es el
+  tamaño de la población; las demás variables aportan poco.
+- En conjunto, los intervalos contienen el valor observado en el
   `{python} miles(100 * r_cob, 1)` % de las AGEB.
-- `{python} miles(r_cand)` AGEB tienen menos salones que el límite inferior de su intervalo, y en
-  `{python} miles(r_rob)` coincide un segundo modelo. Se concentran en
-  `{python} r_pct_alc.index[0]` (`{python} miles(r_pct_alc.iloc[0], 1)` % de sus AGEB),
-  `{python} r_pct_alc.index[1]` y `{python} r_pct_alc.index[2]`.
-- La brecha de 2024 no anticipa dónde el directorio agregó salones al año siguiente (correlación
-  de `{python} miles(r_h2["spearman_brecha_vs_cambio"], 3)`), porque esos cambios reflejan
-  actualizaciones del registro.
+- Hay `{python} miles(r_cand)` candidatas, y en `{python} miles(r_rob)` coincide un segundo
+  modelo. El azar por sí solo produciría unas `{python} miles(r_azar)`, así que **el número de
+  candidatas no mide cuántos salones faltan**. Lo útil es su orden por brecha y su ubicación.
+- Solo `{python} lista(list(r_conc.alcaldia))` tiene más candidatas de las esperadas después de
+  corregir por pruebas múltiples.
+- Las candidatas forman `{python} len(r_zonas)` zonas. Ninguna es excepcional por sí sola, pero
+  `{python} len(r_95)` conservan todas sus AGEB incluso con intervalos al 95 %:
+  `{python} lista([f"{z} ({r_95.loc[z, 'alcaldia']})" for z in r_95.index])`.
+- **La brecha no anticipa dónde se completó el directorio (H2 no se cumple).** Su correlación con
+  el cambio de salones entre 2024 y 2025 es de
+  `{python} miles(r_h2["spearman_brecha_vs_cambio"], 3)`. Ese crecimiento refleja sobre todo la
+  carga del lote 2024-11 del DENUE y no aperturas.
 
-**Recomendación.** Usar las AGEB candidatas robustas, ordenadas por brecha, para decidir qué
-zonas visitar primero. La brecha es una hipótesis para verificar en campo: puede deberse a que
-faltan salones o a que el directorio no los registra, y no considera ingreso, rentas ni
-competencia. En las alcaldías con muchas oficinas y comercio, donde el modelo se equivoca más,
-debe leerse con más cuidado.
+**Conclusión.** El modelo identifica zonas con menos salones de los que su perfil predice y
+permite ordenarlas para verificarlas; no demuestra que en ellas falte oferta.
+
+**Recomendación.** Usar la lista de zonas para decidir qué verificar primero, empezando por las
+que se mantienen con intervalos al 95 %. La verificación, en campo o con otra fuente, dice si el
+salón realmente falta o si existe pero no está en el directorio. En las alcaldías con mucha
+actividad económica, donde el modelo se equivoca más, la brecha se lee con más cuidado.
+
+**Qué no se afirma.** Que falte oferta en alguna zona. El modelo no ve ingreso, rentas,
+población flotante ni corredores comerciales, y cualquiera de ellos produciría el mismo patrón.

@@ -53,6 +53,28 @@ Se mide la **cobertura empírica**, global y por alcaldía, con los intervalos d
 Como cada alcaldía se calibra solo con las otras 15, esa cobertura no está inflada por usar los
 mismos datos para calibrar y evaluar.
 
+## Robustez de las candidatas
+
+Con un intervalo al 80 % de colas iguales, cerca del 10 % de las AGEB quedaría por debajo del
+límite inferior aunque el modelo fuera correcto. Por eso las candidatas se contrastan con lo que
+produciría el azar, de cuatro formas:
+
+1. **Nivel del intervalo.** Se cuentan las candidatas con intervalos al 80, 90 y 95 % y se
+   comparan con las esperadas por azar: 10, 5 y 2.5 % de las AGEB.
+2. **Concentración por alcaldía.** En cada alcaldía, una prueba binomial unilateral compara sus
+   candidatas con las esperadas por azar. Como se hacen 16 pruebas, los valores p se corrigen
+   con el procedimiento de Benjamini y Hochberg [@benjamini1995] y se reportan como valores q.
+   La prueba supone que las AGEB son independientes, así que sus valores p son optimistas.
+3. **Perfil de las AGEB.** Se calcula el porcentaje de candidatas por cuartil de escolaridad,
+   internet, población, superficie y densidad. Si la brecha reflejara sobre todo salones que el
+   directorio no registra, cabría esperar más candidatas en las AGEB de menor escolaridad o
+   menor acceso a internet.
+4. **Estructura espacial.** Se mide si los residuos del modelo se parecen entre AGEB vecinas
+   (I de Moran, @moran1950), si las candidatas son vecinas entre sí más de lo esperado y si
+   forman más zonas, o zonas más grandes, que las que daría el azar. En cada caso, la referencia
+   es el resultado de revolver 999 veces las etiquetas **dentro de cada alcaldía**, para que las
+   diferencias entre alcaldías no se confundan con agrupación local.
+
 ## Validación de H2
 
 H2 (@sec-problema) se prueba con otra edición del DENUE:

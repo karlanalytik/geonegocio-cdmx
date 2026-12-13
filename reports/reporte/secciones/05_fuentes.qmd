@@ -7,8 +7,8 @@ n_ediciones = len(cfg["denue"]["ediciones"])
 
 El proyecto usa tres fuentes públicas del Instituto Nacional de Estadística y Geografía
 (INEGI), que se unen por la clave de la AGEB (@tbl-fuentes, @fig-fuentes). Cada archivo se
-descarga con un proceso automático que registra su URL, la fecha y su hash
-(@sec-anexo-descargas).
+descarga con un proceso automático que registra su URL, la fecha y su
+hash (@sec-anexo-descargas).
 
 | Fuente | Edición | Unidad | Aporta |
 |---|---|---|---|
@@ -73,8 +73,8 @@ verifica la ubicación de los establecimientos y se forman los grupos de la vali
 
 ## Variables
 
-La @tbl-variables resume la tabla por AGEB que resulta de unir las tres fuentes
-(@sec-preparacion-universo). La variable respuesta es `n_salones`; `cve_mun` identifica la
+La @tbl-variables resume la tabla por AGEB que resulta de unir las tres
+fuentes (@sec-preparacion-universo). La variable respuesta es `n_salones`; `cve_mun` identifica la
 alcaldía; las demás describen a la población y la vivienda de la AGEB.
 
 ```{python}

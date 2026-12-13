@@ -7,7 +7,9 @@
   son micronegocios, los que el DENUE actualiza con menos frecuencia
   [@inegi_denue_metodologia_2026]. Una brecha alta puede deberse a que faltan salones o a que el
   directorio no los tiene. H2 muestra que el directorio se completa por lotes, en lugares que la
-  brecha no anticipa (@sec-discusion-h2).
+  brecha no anticipa (@sec-discusion-h2). Las candidatas no se concentran en las AGEB de menor
+  escolaridad o menor acceso a internet (@fig-cuartiles), pero esas variables solo aproximan
+  dónde es más probable que el directorio omita salones.
 - **Desfase temporal.** La población viene del Censo 2020 y los salones del DENUE
   `{python} EDICION`. Lo que cambió la población entre ambas fechas no se ve en los datos. Es un
   desfase de medición, no una fuga de información: el modelo no usa nada posterior a lo que
@@ -16,8 +18,8 @@
   pasan por ella. En zonas de oficinas o comercio, la demanda real puede ser mayor que la
   medida, y ahí el error del modelo es mayor (@sec-resultados).
 - **Efecto de borde.** Los datos solo cubren la Ciudad de México. En las AGEB junto al límite,
-  no se ven los salones del Estado de México ni de Morelos que compiten con ellas
-  (@sec-eda-geo).
+  no se ven los salones del Estado de México ni de Morelos que compiten con
+  ellas (@sec-eda-geo).
 - **Cobertura rural y exclusiones.** El universo excluye las localidades rurales, y la base del
   modelo, las AGEB sin población o con variables faltantes (@sec-preparacion-base). El modelo no
   dice nada sobre ellas.
@@ -27,8 +29,8 @@
 ## Limitaciones del método
 
 - **La brecha no mide demanda.** Los salones esperados son los que suele haber en AGEB con un
-  perfil parecido de población, y el modelo los aprende de la oferta que ya existe en la ciudad
-  (@sec-problema). La brecha compara cada AGEB con ese patrón, no con el número de clientes ni
+  perfil parecido de población, y el modelo los aprende de la oferta que ya existe en la
+  ciudad (@sec-problema). La brecha compara cada AGEB con ese patrón, no con el número de clientes ni
   con su gasto, que no están en los datos. Una brecha positiva dice que hay menos salones de los
   esperados, no que exista demanda sin atender. Sus habitantes pueden atenderse en otra AGEB,
   cerca de donde trabajan o en un corredor comercial vecino. Por la misma razón, si toda la
@@ -39,9 +41,13 @@
   primero, no para decidir dónde invertir.
 - **Los intervalos.** El método conforme garantiza la cobertura para la ciudad en conjunto, no
   para cada alcaldía, y ahí va de `{python} miles(100 * cob_alc.iloc[0])` % a
-  `{python} miles(100 * cob_alc.iloc[-1])` % (@sec-resultados). Además, supone que las AGEB son
-  intercambiables, y las vecinas no son independientes. La regla de "robusta" es un criterio
-  práctico, no una prueba estadística.
+  `{python} miles(100 * cob_alc.iloc[-1])` % (@sec-resultados). Son algo estrechos en las AGEB
+  más pobladas, donde hay más candidatas de las esperadas (@fig-cuartiles). Además, el método
+  supone que las AGEB son intercambiables, y los errores del modelo se parecen entre vecinas
+  (@tbl-espacial).
+- **Las pruebas de concentración.** La prueba binomial por alcaldía supone AGEB independientes;
+  con errores parecidos entre vecinas, sus valores p son optimistas. La regla de "robusta" y las
+  zonas son criterios prácticos para ordenar la verificación, no pruebas estadísticas.
 - **Hiperparámetros fijos.** No se hizo una búsqueda de hiperparámetros; la malla de
   @tbl-sensibilidad solo muestra que el resultado es estable. Elegirlos con una validación
   anidada, dentro de cada pliegue, sería una extensión razonable.
@@ -53,7 +59,7 @@
 - Repetir la validación con los bloques H3 de resolución 6 (@sec-eda-espacial) en lugar de las
   alcaldías, como prueba de robustez: son más numerosos y de tamaño más parejo.
 - Aproximar la población flotante con otros giros del DENUE o con datos de movilidad, para
-  mejorar el modelo en el centro de la ciudad.
+  mejorar el modelo en las alcaldías con mucha actividad económica.
 - Agregar variables de los alrededores de cada AGEB o un modelo espacial, que aproveche la
   semejanza entre vecinas.
 - Sumar los establecimientos del Estado de México en una franja alrededor del límite, para

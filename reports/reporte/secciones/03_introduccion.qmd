@@ -36,7 +36,8 @@ Vivienda 2020 describe a la población de cada área geoestadística básica (AG
 
 Este trabajo une ambas fuentes para estimar cuántos salones cabría esperar en cada AGEB urbana
 de la Ciudad de México según su población, y compara esa cifra con los salones que hay. A la
-diferencia la llamamos *brecha de oferta*: donde es grande y positiva, podría faltar oferta.
+diferencia la llamamos *brecha de oferta*: donde es grande y positiva, hay menos salones de
+los esperados y conviene verificar por qué.
 
 ::: {.callout-warning title="Pendiente"}
 Antecedentes: trabajos previos sobre localización comercial y estimación de oferta y demanda de
@@ -67,5 +68,5 @@ interpretación, y el documento cierra con conclusiones, limitaciones y anexos.
 El trabajo sigue las etapas de CRISP-DM [@chapman2000; @wirth2000]: comprensión del negocio,
 comprensión de los datos, preparación, modelado, evaluación y despliegue. Cada etapa tiene su
 lugar en el repositorio del equipo (@sec-anexo-reproducibilidad), y el proceso fue iterativo,
-como prevé la metodología: el análisis exploratorio cambió el planteamiento inicial
-(@sec-problema).
+como prevé la metodología: el análisis exploratorio cambió el planteamiento
+inicial (@sec-problema).
