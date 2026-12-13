@@ -1,0 +1,4 @@
+estadistico,observado,esperado_azar,p95_azar,p_valor
+zonas,6.0,4.3,7.0,0.225
+agebs_en_zonas,15.0,9.4,15.0,0.074
+zona_mas_grande,4.0,2.6,4.0,0.096
