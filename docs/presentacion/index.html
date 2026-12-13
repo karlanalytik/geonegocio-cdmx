@@ -143,6 +143,10 @@
   table.datos td { border-bottom: 1px solid var(--gris-claro); padding: 10px 16px; }
   table.datos td.num, table.datos th.num { text-align: right; font-variant-numeric: tabular-nums; }
   table.datos tr.resaltada td { font-weight: 600; color: var(--verde); }
+  /* Mapa interactivo en iframe; la imagen de respaldo solo aparece al imprimir (PDF). */
+  .interactivo { width: 100%; height: 100%; }
+  .interactivo iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--gris-claro); }
+  .interactivo .respaldo { display: none; max-width: 100%; max-height: 100%; margin: 0 auto; }
   .formula { font-size: 40px; font-weight: 600; color: var(--verde); margin: 8px 0 28px; }
 
   /* ---------- Portada, separadores y cierre: verde ITAM con texto blanco ---------- */
@@ -233,6 +237,8 @@
     #escenario { position: static; transform: none !important; width: 1920px; height: auto; }
     .slide { position: relative; display: block !important; page-break-after: always; break-after: page; }
     #panel-notas, #verificacion { display: none !important; }
+    .interactivo iframe { display: none !important; }
+    .interactivo .respaldo { display: block !important; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
   #verificacion { display: none; }
@@ -263,24 +269,23 @@
 
 <!-- =============================== 2. Resumen ejecutivo =============================== -->
 <section class="slide" data-tipo="contenido">
-  <h1 class="titulo">Con datos públicos podemos estimar cuántos salones debería tener cada AGEB y señalar dónde faltan</h1>
+  <h1 class="titulo">Con datos públicos señalamos 162 AGEB con muchos menos salones de los que su población haría esperar</h1>
   <p class="subtitulo">Resumen ejecutivo: situación, complicación y resolución</p>
   <div class="cuerpo">
     <div class="scr">
       <div><h3>Situación</h3><p>La CDMX tiene <span class="dato">23,535 salones</span> de belleza; el 97 % son micronegocios que eligen dónde abrir sin datos de demanda por zona.</p></div>
       <div><h3>Complicación</h3><p>El DENUE no mide aperturas (se actualiza por lotes) y los conteos por AGEB están <span class="dato">sobredispersos y con exceso de ceros</span>.</p></div>
-      <div><h3>Resolución</h3><p>Un modelo de conteo sobre <span class="dato">2,431 AGEB</span>, con el Censo 2020 como demanda, estima los salones esperados; la brecha prioriza zonas.</p></div>
+      <div><h3>Resolución</h3><p>Un modelo de <i>gradient boosting</i> sobre <span class="dato">2,389 AGEB</span>, con el Censo 2020 como demanda, reduce 9 % el error de la línea base y señala <span class="dato">162 AGEB</span> donde faltan salones.</p></div>
     </div>
     <div class="caja" style="margin-top: 56px;">
-      <b>Recomendación:</b> priorizar las AGEB con brecha alta cuyo intervalo excluya el cero y verificarlas en campo antes de invertir.
+      <b>Recomendación:</b> visitar en campo las 162 AGEB, empezando por las de mayor brecha, antes de invertir: la brecha es una hipótesis que hay que verificar, no una prueba de demanda.
     </div>
-    <div class="pendiente" style="margin-top: 28px;">número de AGEB prioritarias y su ubicación, cuando el modelo esté entrenado.</div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. reports/tablas/cifras_control_universo_agebs.csv; eda/02_finalistas.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. reports/tablas/cifras_control_universo_agebs.csv; eda/02_finalistas.csv; cv_modelos.csv; brecha_agebs.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Karla Soto" data-tiempo="1:15" data-rubrica="3.7">
-    <p>Empezar con la respuesta: el producto estima cuántos salones esperaríamos por AGEB y la brecha contra los observados señala dónde faltan.</p>
+    <p>Empezar con la respuesta: el modelo estima cuántos salones esperaríamos por AGEB, y en 162 AGEB los observados quedan por debajo de lo esperado con dos modelos distintos.</p>
     <p>La complicación justifica el método: no podemos medir aperturas, así que trabajamos con un corte transversal y un modelo de conteo.</p>
-    <p><b>Pregunta probable:</b> ¿qué significa "brecha alta"? <b>Respuesta:</b> muchos menos salones observados que esperados, con un intervalo que no incluye el cero.</p>
+    <p><b>Pregunta probable:</b> ¿qué significa "por debajo de lo esperado"? <b>Respuesta:</b> que los salones observados quedan bajo el límite inferior del intervalo al 80 % del boosting y también del de la binomial negativa.</p>
   </aside>
 </section>
 
@@ -421,15 +426,15 @@
       <ul class="vinetas">
         <li><span class="dato">262 AGEB sin salones</span> (10.8 %) se quedan como ceros reales; 12 no tienen población y salen del ajuste.</li>
         <li>182 (69 %) tienen menos de 20 negocios de otros giros. Solo <span class="dato">17</span> tienen 1,000 habitantes o más y 50 negocios: las candidatas reales.</li>
-        <li>Faltantes: 135 valores suprimidos por el INEGI en 24 AGEB, marcados y no imputados.</li>
+        <li>Faltantes: 135 valores suprimidos por el INEGI en 24 AGEB, no imputados. El modelo deja fuera 42 AGEB y se ajusta con <span class="dato">2,389</span>.</li>
       </ul>
     </div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv; cifras_control_censo_ageb.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv; cifras_control_censo_ageb.csv; cobertura_conformal.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Antonio Esparza" data-tiempo="1:00" data-rubrica="3.2 faltantes / 3.3 transformaciones">
     <p>El universo lo define la demanda (dónde vive la gente), no la variable respuesta: elegir solo AGEB con salones sesgaría el modelo.</p>
     <p>Los porcentajes de vivienda se calculan sobre el total de viviendas particulares habitadas (tvivparhab), como indica el diccionario del INEGI.</p>
-    <p><b>Pregunta probable:</b> ¿por qué no imputan los suprimidos? <b>Respuesta:</b> son 24 AGEB casi sin habitantes (mediana de 16); se marcan y el modelo decide cómo tratarlas.</p>
+    <p><b>Pregunta probable:</b> ¿por qué no imputan los suprimidos? <b>Respuesta:</b> son 24 AGEB casi sin habitantes (mediana de 16). El modelo excluye 17 AGEB sin población y 25 con alguna variable faltante (23 suprimidas y 2 sin denominador): 2,431 − 42 = 2,389.</p>
   </aside>
 </section>
 
@@ -451,7 +456,8 @@
   <aside class="notas" data-orador="Antonio Esparza" data-tiempo="0:45" data-rubrica="3.3 EDA">
     <p>Poisson supone varianza igual a la media; aquí es ocho veces mayor y espera solo 39 ceros donde hay 231.</p>
     <p>La binomial negativa corrige la dispersión, pero aún faltan unos 89 ceros: por eso evaluamos un modelo de dos partes, que separa "¿hay salones?" de "¿cuántos?".</p>
-    <p><b>Pregunta probable:</b> ¿por qué no un modelo inflado en ceros? <b>Respuesta:</b> el de dos partes se interpreta mejor; ambos se comparan con la misma validación.</p>
+    <p>Resultado (sección 5): el modelo de dos partes no supera al boosting, así que el exceso de ceros no justificó esa estructura.</p>
+    <p><b>Pregunta probable:</b> ¿por qué no un modelo inflado en ceros? <b>Respuesta:</b> el de dos partes se interpreta mejor y ya no mejoró al boosting.</p>
   </aside>
 </section>
 
@@ -464,12 +470,12 @@
       <div class="figura"><img src="assets/tasa_por_tamano.png" alt="Salones por cada 10 mil habitantes según el tamaño de la AGEB"></div>
       <ul class="vinetas">
         <li>Duplicar la población se asocia con <span class="dato">70 % más salones</span>, no con el doble.</li>
-        <li>Demanda del Censo: población, edad, escolaridad y viviendas con automóvil o internet.</li>
-        <li class="pendiente" style="list-style: none; margin-left: -30px;">variables finales del modelo y su construcción (módulo features).</li>
+        <li>Nueve variables del Censo: población (log), edad, % de mujeres, escolaridad, actividad económica y viviendas con automóvil o internet.</li>
+        <li>Ninguna viene del DENUE: el conteo de salones no se filtra a las variables.</li>
       </ul>
     </div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_salones_vs_poblacion.csv; eda/04_poblacion_por_tamano.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_salones_vs_poblacion.csv; eda/04_poblacion_por_tamano.csv; features/build.py.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Antonio Esparza" data-tiempo="0:45" data-rubrica="3.3 ingeniería de variables">
     <p>Un <i>offset</i> obliga a que los salones sean proporcionales a la población; los datos dicen que no lo son (Poisson con todas las AGEB habitadas: 0.76).</p>
     <p>Por eso log(población) entra como variable con coeficiente libre, junto con el perfil del Censo.</p>
@@ -491,13 +497,13 @@
     <table class="datos">
       <tr><th>Modelo</th><th>Por qué</th><th>Hiperparámetros</th></tr>
       <tr><td>Línea base</td><td>Tasa de salones por habitante de la ciudad: el mínimo a superar</td><td>—</td></tr>
-      <tr><td>Binomial negativa</td><td>Corrige la sobredispersión (varianza 8 veces la media)</td><td>—</td></tr>
-      <tr><td>Dos partes (<i>hurdle</i>)</td><td>Separa "¿hay salones?" de "¿cuántos?": exceso de ceros</td><td>—</td></tr>
-      <tr><td>Árboles con pérdida Poisson</td><td>Relaciones no lineales e interacciones del perfil</td><td>—</td></tr>
+      <tr><td>Binomial negativa</td><td>Corrige la sobredispersión (varianza 8 veces la media)</td><td>Variables estandarizadas y acotadas a ±3 desviaciones</td></tr>
+      <tr><td>Dos partes (<i>hurdle</i>)</td><td>Separa "¿hay salones?" de "¿cuántos?": exceso de ceros</td><td>Logística + boosting de Poisson en las AGEB con salones</td></tr>
+      <tr class="resaltada"><td><i>Gradient boosting</i> (Poisson)</td><td>Relaciones no lineales e interacciones del perfil</td><td>Profundidad 3, tasa 0.05, 300 árboles, 20 AGEB por hoja</td></tr>
     </table>
-    <div class="pendiente" style="margin-top: 32px;">hiperparámetros elegidos y especificación final de cada modelo (módulo training).</div>
+    <p style="margin: 32px 0 0;">Los hiperparámetros se fijaron de antemano, sin ajustarlos contra la validación; la sensibilidad está en el apéndice.</p>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: diseño del equipo con base en eda/04_ceros_y_dispersion.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: training/baseline.py; diseño con base en eda/04_ceros_y_dispersion.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.4 modelos">
     <p>La escalera de modelos responde a lo que encontramos en los datos: dispersión, ceros y no linealidad.</p>
     <p>Cada modelo se reporta contra la línea base, como pide el proyecto.</p>
@@ -513,38 +519,45 @@
 
 <!-- =============================== 12. Validación espacial =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="5">
-  <h1 class="titulo">Las AGEB vecinas se parecen: validamos por bloques espaciales para evitar fuga de información</h1>
+  <h1 class="titulo">Las AGEB vecinas se parecen: validamos dejando fuera una alcaldía completa para evitar fuga</h1>
   <p class="subtitulo">I de Moran entre AGEB vecinas por variable (0 = sin patrón; todas con p ≤ 0.002)</p>
   <div class="cuerpo">
     <div class="dos-col">
       <div class="figura"><img src="assets/moran_vecinos.png" alt="I de Moran por variable"></div>
       <ul class="vinetas">
         <li>Validar al azar daría métricas optimistas: la AGEB de prueba tendría vecinas casi iguales en el entrenamiento.</li>
-        <li><span class="dato">36 bloques</span> espaciales (H3) contra 16 alcaldías de 31 a 458 AGEB.</li>
-        <li>La brecha se calcula fuera de muestra: cada AGEB la predice un modelo que no la vio.</li>
+        <li><span class="dato">16 pliegues</span>: cada alcaldía la predice un modelo que no vio ninguna de sus AGEB; los intervalos se calibran con las otras 15.</li>
+        <li>La brecha se calcula fuera de muestra y ninguna variable viene del DENUE.</li>
       </ul>
     </div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_semejanza_agebs.csv; eda/04_h3_bloques_validacion.csv.</span><span class="curso"></span><span class="numero"></span></footer>
-  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="1:00" data-rubrica="3.5 partición, validación y fuga">
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_semejanza_agebs.csv; training/baseline.py; evaluation/conformal.py.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.5 partición, validación y fuga">
     <p>El I de Moran mide si las vecinas se parecen más que al azar. Todas las variables lo hacen, sobre todo el perfil socioeconómico.</p>
-    <p>Por eso los pliegues son bloques espaciales; los bloques de la orilla con muy pocas AGEB se fusionan con un vecino.</p>
-    <p><b>Pregunta probable:</b> ¿por qué no solo por alcaldía? <b>Respuesta:</b> la alcaldía explica poco de las diferencias entre AGEB y sus tamaños son muy desiguales.</p>
+    <p>Por eso cada pliegue deja fuera una alcaldía completa. Los bloques H3 (36 grupos, apéndice) darían pliegues más parejos: son la siguiente prueba.</p>
+    <p><b>Pregunta probable:</b> ¿por qué alcaldías y no bloques más pequeños? <b>Respuesta:</b> cada alcaldía es una zona grande que el modelo nunca vio, una prueba exigente; los bloques H3 ya están construidos y son la extensión inmediata.</p>
   </aside>
 </section>
 
 <!-- =============================== 13. Comparación =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="5">
-  <h1 class="titulo">[PENDIENTE] Comparación de los modelos contra la línea base, por bloque espacial</h1>
-  <p class="subtitulo">Métrica fuera de muestra con validación por bloques</p>
+  <h1 class="titulo">El boosting reduce 9 % el error de la línea base; el modelo de dos partes no lo mejora</h1>
+  <p class="subtitulo">Error fuera de muestra, dejando fuera una alcaldía en cada pliegue (2,389 AGEB)</p>
   <div class="cuerpo">
-    <div class="pendiente">métrica elegida (devianza o MAE) de cada modelo contra la línea base, con su variación entre bloques.</div>
-    <div class="pendiente" style="margin-top: 28px;">error por alcaldía: dónde generaliza peor el mejor modelo.</div>
+    <table class="datos">
+      <tr><th>Modelo</th><th class="num">Devianza de Poisson</th><th class="num">Error absoluto (salones)</th><th class="num">Contra la línea base</th></tr>
+      <tr class="resaltada"><td><i>Gradient boosting</i> (Poisson)</td><td class="num">4.89</td><td class="num">5.16</td><td class="num">−9 %</td></tr>
+      <tr><td>Dos partes (<i>hurdle</i>)</td><td class="num">5.02</td><td class="num">5.20</td><td class="num">−6 %</td></tr>
+      <tr><td>Binomial negativa</td><td class="num">5.04</td><td class="num">5.33</td><td class="num">−6 %</td></tr>
+      <tr><td>Línea base: tasa por habitante</td><td class="num">5.36</td><td class="num">5.44</td><td class="num">—</td></tr>
+    </table>
+    <div class="caja" style="margin-top: 48px;">El boosting gana a la línea base en <b>12 de 16 alcaldías</b> y con las <b>9 configuraciones</b> de hiperparámetros probadas: la ventaja no depende de una sola elección.</div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: pendiente (módulo evaluation).</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: training/baseline.py; evaluation/sensibilidad.py. cv_modelos.csv; cv_por_alcaldia.csv; sensibilidad_boosting.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.5 comparación y generalización">
-    <p>Reportar la métrica del mejor modelo contra la línea base y su dispersión entre bloques.</p>
-    <p><b>Pregunta probable:</b> ¿cómo eligieron la métrica? <b>Respuesta:</b> la devianza es la natural para conteos; el MAE se reporta por ser más fácil de interpretar.</p>
+    <p>La devianza de Poisson es la métrica natural para conteos; el error absoluto se lee directo en salones por AGEB.</p>
+    <p>El modelo de dos partes no supera al boosting: el exceso de ceros no justificó esa estructura.</p>
+    <p><b>Pregunta probable:</b> ¿9 % es mucho? <b>Respuesta:</b> la línea base ya usa la población, que es casi toda la señal; el modelo agrega la edad y la no linealidad, y la mejora se sostiene en 12 de 16 alcaldías.</p>
   </aside>
 </section>
 
@@ -569,7 +582,7 @@
     </div>
   </div>
   <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv; eda/04_poblacion_por_tamano.csv; eda/04_salones_por_alcaldia_poblacion.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
-  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.6 hallazgos (descriptivo)">
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:30" data-rubrica="3.6 hallazgos (descriptivo)">
     <p>Primer hallazgo, sin modelo: la oferta por habitante cambia mucho entre AGEB vecinas, y hay zonas habitadas sin ningún salón.</p>
     <p>Las 221 AGEB doradas son las 262 sin salones menos las 12 sin población y las 29 con menos de 100 habitantes.</p>
     <p><b>Pregunta probable:</b> ¿entonces las doradas son las oportunidades? <b>Respuesta:</b> no todavía: muchas son zonas casi sin comercio; el modelo dice cuáles tienen demanda para tener salones.</p>
@@ -578,35 +591,90 @@
 
 <!-- =============================== 14. Ranking =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="6">
-  <h1 class="titulo">[PENDIENTE] Las AGEB con mayor brecha y su intervalo</h1>
-  <p class="subtitulo">Brecha = salones esperados − observados, fuera de muestra</p>
+  <h1 class="titulo">El modelo señala 162 AGEB con muchos menos salones de los esperados; casi la mitad está en tres alcaldías</h1>
+  <p class="subtitulo">AGEB cuyos salones observados quedan bajo el intervalo al 80 %, fuera de muestra (DENUE 05/2026, Censo 2020)</p>
   <div class="cuerpo">
-    <div class="dos-col mitad">
-      <div class="pendiente">mapa de la brecha por AGEB.</div>
-      <div class="pendiente">ranking de las 10 AGEB con mayor brecha, con intervalo.</div>
+    <div class="dos-col" style="grid-template-columns: 1.3fr 1fr;">
+      <div class="figura"><img src="assets/mapa_brecha.png" alt="AGEB candidatas y robustas en la CDMX"></div>
+      <div class="cifras-col">
+        <div><div class="cifra">162</div><div class="cifra-texto">AGEB robustas: el boosting y la binomial negativa coinciden</div></div>
+        <div><div class="cifra">2 vs. 12</div><div class="cifra-texto">salones observados contra esperados en la AGEB robusta típica (mediana)</div></div>
+        <div><div class="cifra">48 %</div><div class="cifra-texto">en Álvaro Obregón (35), Gustavo A. Madero (24) y Coyoacán (18)</div></div>
+      </div>
     </div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: pendiente (módulo inference).</span><span class="curso"></span><span class="numero"></span></footer>
-  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="1:00" data-rubrica="3.6 hallazgos">
-    <p>Mostrar dónde se concentran las brechas y cuántas AGEB tienen un intervalo que excluye el cero.</p>
-    <p><b>Pregunta probable:</b> ¿una brecha alta garantiza demanda? <b>Respuesta:</b> no; indica dónde mirar primero (ver limitaciones).</p>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020; Marco Geoestadístico 2020. brecha_agebs.csv; mapa: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.6 hallazgos">
+    <p>Una AGEB es candidata si sus salones observados quedan bajo el límite inferior del intervalo al 80 %; es robusta si además la binomial negativa coincide. Son 241 candidatas y 162 robustas.</p>
+    <p>Por azar, con intervalos al 80 % cerca de 10 % de las AGEB quedaría bajo el límite: lo informativo es el ranking, la coincidencia de dos modelos y dónde se concentran.</p>
+    <p><b>Pregunta probable:</b> ¿por qué tantas en Álvaro Obregón? <b>Respuesta:</b> en parte es real, pero ahí los intervalos cubren 73 % y no 80 %: son demasiado estrechos y la cifra está inflada.</p>
+  </aside>
+</section>
+
+<!-- =============================== 14a2. Mapa interactivo =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="6">
+  <h1 class="titulo">En el mapa interactivo cada AGEB muestra sus salones observados, esperados y su intervalo</h1>
+  <p class="subtitulo">Clic en una AGEB para ver su detalle; botones Brecha y Candidatas; lista de las 15 robustas con mayor brecha</p>
+  <div class="cuerpo">
+    <div class="interactivo">
+      <iframe src="assets/mapa_brecha.html" title="Mapa interactivo de la brecha de salones por AGEB" loading="lazy"></iframe>
+      <img class="respaldo" src="assets/mapa_brecha_interactivo.png" alt="Brecha por AGEB y candidatas robustas">
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020; Marco Geoestadístico 2020. brecha_agebs.csv; evaluation/mapa.py (versión ligera, sin mapa base: utils/figuras_presentacion.py).</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:10" data-rubrica="3.6 hallazgos (exploración)">
+    <p>Abrir una de las AGEB del ranking de la lista de la derecha para mostrar su detalle; el resto queda para las preguntas.</p>
+    <p>Mientras el mapa tiene el foco, las flechas lo mueven a él: un clic fuera del mapa pasa a la siguiente página.</p>
+    <p>Funciona sin internet: Leaflet va en assets/leaflet/ y no usa mapa base de fondo. En el PDF aparece la figura estática del mapa.</p>
+  </aside>
+</section>
+
+<!-- =============================== 14b. Ranking =============================== -->
+<section class="slide" data-tipo="contenido" data-seccion="6">
+  <h1 class="titulo">Las 10 AGEB con mayor brecha tienen de 1 a 11 salones donde se esperaban de 15 a 28</h1>
+  <p class="subtitulo">AGEB robustas ordenadas por brecha (esperados − observados), con el intervalo al 80 % del boosting</p>
+  <div class="cuerpo">
+    <table class="datos compacta">
+      <tr><th class="num">#</th><th>AGEB</th><th>Alcaldía</th><th class="num">Observados</th><th class="num">Esperados</th><th class="num">Intervalo al 80 %</th><th class="num">Brecha</th></tr>
+      <tr class="resaltada"><td class="num">1</td><td>0901300011169</td><td>Xochimilco</td><td class="num">5</td><td class="num">23.8</td><td class="num">13.2 – 38.5</td><td class="num">18.8</td></tr>
+      <tr><td class="num">2</td><td>0901000011699</td><td>Álvaro Obregón</td><td class="num">11</td><td class="num">28.4</td><td class="num">17.2 – 44.9</td><td class="num">17.4</td></tr>
+      <tr><td class="num">3</td><td>0901300011031</td><td>Xochimilco</td><td class="num">4</td><td class="num">20.9</td><td class="num">10.9 – 34.6</td><td class="num">16.9</td></tr>
+      <tr><td class="num">4</td><td>0901000011716</td><td>Álvaro Obregón</td><td class="num">7</td><td class="num">22.4</td><td class="num">12.5 – 37.1</td><td class="num">15.4</td></tr>
+      <tr><td class="num">5</td><td>0901400010191</td><td>Benito Juárez</td><td class="num">4</td><td class="num">19.4</td><td class="num">9.8 – 33.0</td><td class="num">15.4</td></tr>
+      <tr><td class="num">6</td><td>0901000011580</td><td>Álvaro Obregón</td><td class="num">5</td><td class="num">20.3</td><td class="num">10.8 – 34.3</td><td class="num">15.3</td></tr>
+      <tr><td class="num">7</td><td>0901400010971</td><td>Benito Juárez</td><td class="num">1</td><td class="num">15.4</td><td class="num">6.8 – 27.6</td><td class="num">14.4</td></tr>
+      <tr><td class="num">8</td><td>0901700011312</td><td>Venustiano Carranza</td><td class="num">3</td><td class="num">17.3</td><td class="num">8.2 – 29.8</td><td class="num">14.3</td></tr>
+      <tr><td class="num">9</td><td>0901200011621</td><td>Tlalpan</td><td class="num">2</td><td class="num">16.1</td><td class="num">7.4 – 28.6</td><td class="num">14.1</td></tr>
+      <tr><td class="num">10</td><td>0901400011024</td><td>Benito Juárez</td><td class="num">6</td><td class="num">20.1</td><td class="num">10.4 – 33.9</td><td class="num">14.1</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: brecha_agebs.csv (evaluation.brecha). Mapa interactivo de todas las AGEB: reports/mapa/mapa_brecha.html.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.6 hallazgos (ranking con intervalo)">
+    <p>Son las primeras visitas de campo que proponemos: tres en Benito Juárez, tres en Álvaro Obregón y dos en Xochimilco.</p>
+    <p>En todas, los salones observados quedan por debajo del límite inferior del intervalo.</p>
+    <p><b>Pregunta probable:</b> ¿por qué Benito Juárez, si tiene mucha oferta? <b>Respuesta:</b> la brecha compara cada AGEB con lo que su población haría esperar, no con su alcaldía; puede haber salones que el DENUE no registró, por eso se verifica en campo.</p>
   </aside>
 </section>
 
 <!-- =============================== 15. Explicación y equidad =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="6">
-  <h1 class="titulo">[PENDIENTE] Qué variables explican la oferta y dónde falla el modelo</h1>
-  <p class="subtitulo">Importancia de variables y error por grupo de AGEB</p>
+  <h1 class="titulo">La población explica casi toda la oferta; el modelo falla más en el centro, donde la demanda no es solo residencial</h1>
+  <p class="subtitulo">Aumento de la devianza fuera de muestra al barajar cada variable del boosting</p>
   <div class="cuerpo">
-    <div class="dos-col mitad">
-      <div class="pendiente">importancia de las variables del mejor modelo.</div>
-      <div class="pendiente">error por alcaldía y por nivel socioeconómico (equidad).</div>
+    <div class="dos-col">
+      <div class="figura"><img src="assets/importancia_variables.png" alt="Importancia por permutación de las variables"></div>
+      <ul class="vinetas">
+        <li>Una desviación más de población multiplica por <span class="dato">2.1</span> los salones esperados; el % de 60 años y más, por 1.4.</li>
+        <li>El resto casi no aporta: la brecha es sobre todo "menos salones de los que le tocan por tamaño".</li>
+        <li>La devianza es mayor en Cuauhtémoc (8.6) y Miguel Hidalgo (7.7) que en Iztacalco (2.9): ahí pesa la población flotante, que el Censo no mide.</li>
+      </ul>
     </div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: pendiente (módulo evaluation).</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: evaluation/interpretacion.py. importancia_permutacion_gb.csv; efectos_binomial_negativa.csv; cv_por_alcaldia.csv; gráfica: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:45" data-rubrica="3.6 interpretación y equidad">
-    <p>Interpretar las variables más importantes y revisar si el modelo falla más en algún tipo de zona.</p>
-    <p><b>Pregunta probable:</b> ¿el modelo favorece zonas de mayor ingreso? <b>Respuesta:</b> se revisa con el error por nivel socioeconómico.</p>
+    <p>Las dos lecturas coinciden: los factores de la binomial negativa (por desviación estándar) y la importancia por permutación del boosting.</p>
+    <p>En el centro, la demanda viene también de quien trabaja o transita ahí, no solo de quien vive ahí. No evaluamos el error por nivel socioeconómico: queda como extensión.</p>
+    <p><b>Pregunta probable:</b> ¿por qué el % de mujeres resta? <b>Respuesta:</b> probablemente por su relación con el % de 60 años y más (colinealidad); no lo interpretamos.</p>
   </aside>
 </section>
 
@@ -618,13 +686,14 @@
     <div class="cifras">
       <div><div class="cifra">41 %</div><div class="cifra-texto">de los salones vigentes entró con el lote del Censo Económico 2024</div><div class="cifra-detalle">el directorio pudo sub-registrar micronegocios</div></div>
       <div><div class="cifra">140</div><div class="cifra-texto">AGEB con al menos un cuarto de su entorno fuera de la CDMX</div><div class="cifra-detalle">ahí la competencia observada es menor que la real</div></div>
-      <div><div class="cifra">37</div><div class="cifra-texto">salones en zonas rurales quedan fuera del universo</div><div class="cifra-detalle">el modelo no habla de las zonas rurales</div></div>
+      <div><div class="cifra">−0.003</div><div class="cifra-texto">correlación entre la brecha de 05/2024 y los salones que sumó el directorio hasta 05/2025</div><div class="cifra-detalle">la brecha no anticipó dónde se completó el DENUE (H2)</div></div>
     </div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Marco Geoestadístico 2020. eda/02_finalistas.csv; eda/04_efecto_borde.csv; eda/04_cruce_salones.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2024, 05/2025 y 05/2026; Marco Geoestadístico 2020. eda/02_finalistas.csv; eda/04_efecto_borde.csv; validacion_cobertura_h2.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Antonio Esparza" data-tiempo="0:45" data-rubrica="3.6 limitaciones">
     <p>Una brecha alta puede ser falta de salones o salones que el DENUE no registró: hay que verificar en campo.</p>
     <p>En el borde con el Estado de México falta la competencia del otro lado del límite; esas AGEB se marcan.</p>
+    <p>H2: con el directorio de 05/2024, la brecha no predijo dónde aparecieron salones con el lote 2024-11 (Spearman −0.003). Por eso la brecha es una hipótesis para revisar en campo. (Los 37 salones rurales fuera del universo están en la página de fuentes.)</p>
     <p><b>Pregunta probable:</b> ¿cómo corregirían el borde? <b>Respuesta:</b> sumando el DENUE del Estado de México en una franja de 2 km alrededor del límite.</p>
   </aside>
 </section>
@@ -641,17 +710,16 @@
   <p class="subtitulo">Recomendaciones de negocio y extensiones</p>
   <div class="cuerpo">
     <ul class="vinetas">
-      <li><b>Usar la brecha como filtro, no como veredicto:</b> visitar las AGEB prioritarias para descartar sub-registro antes de decidir.</li>
-      <li><b>Empezar por las zonas pobladas y comerciales sin salones:</b> hoy son 17 AGEB con 1,000 habitantes o más y 50 negocios de otros giros.</li>
-      <li><b>Extensiones:</b> competencia del Estado de México en el borde, competencia por distancia con H3 y actualización con el siguiente Censo.</li>
+      <li><b>Usar la brecha como filtro, no como veredicto:</b> visitar primero las 162 AGEB robustas, empezando por las 10 de mayor brecha, para descartar sub-registro.</li>
+      <li><b>Empezar por las 35 robustas sin ningún salón:</b> AGEB de 1,151 habitantes o más donde el modelo esperaba unos 8.</li>
+      <li><b>Extensiones:</b> población flotante (empleo y movilidad), validación por bloques H3, competencia del Estado de México en el borde y el siguiente Censo.</li>
     </ul>
-    <div class="pendiente" style="margin-top: 12px;">lista final de AGEB prioritarias según el modelo.</div>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. eda/04_ceros_y_dispersion.csv; eda/04_efecto_borde.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2026; Censo 2020. brecha_agebs.csv; eda/04_efecto_borde.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Karla Soto" data-tiempo="0:45" data-rubrica="3.7 conclusiones y recomendaciones">
     <p>El producto prioriza dónde mirar; la decisión final requiere una visita de campo.</p>
-    <p>Las extensiones atacan las limitaciones que ya identificamos.</p>
-    <p><b>Pregunta probable:</b> ¿cada cuánto se actualizaría? <b>Respuesta:</b> con cada edición del DENUE; el pipeline completo corre con cinco comandos.</p>
+    <p>Las extensiones atacan las limitaciones que ya identificamos. En Álvaro Obregón, que concentra 35 robustas, los intervalos cubren 73 % y no 80 %: ahí hay que leer la lista con más cautela.</p>
+    <p><b>Pregunta probable:</b> ¿cada cuánto se actualizaría? <b>Respuesta:</b> con cada edición del DENUE; el pipeline completo corre con los comandos del anexo R2.</p>
   </aside>
 </section>
 
@@ -662,10 +730,10 @@
   <p class="portada-sub" style="top: 320px;">¿Dónde faltan salones de belleza en la Ciudad de México?</p>
   <div class="portada-pie" style="bottom: 150px;">
     <span class="equipo">Karla Soto · Gustavo Pardo · Antonio Esparza</span>
-    <span class="curso-fecha">Respaldo en el apéndice (A1–A6) y referencias en los anexos (R1–R5)</span>
+    <span class="curso-fecha">Respaldo en el apéndice (A1–A9) y referencias en los anexos (R1–R6)</span>
   </div>
   <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
-  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—"><p>Abrir preguntas. El apéndice tiene respaldo para cifras control, CLEE, ceros, validación y H2; los anexos, fuentes, código, evidencia, referencias y glosario.</p></aside>
+  <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—"><p>Abrir preguntas. El apéndice tiene respaldo para cifras control, CLEE, ceros, validación, H2, sensibilidad y resultados por alcaldía; los anexos, fuentes, código, evidencia, referencias y glosario.</p></aside>
 </section>
 
 <!-- =============================== Apéndice =============================== -->
@@ -718,18 +786,18 @@
 </section>
 
 <section class="slide" data-tipo="contenido" data-apendice="si">
-  <h1 class="titulo">Los bloques H3 dan más pliegues que las alcaldías; los de la orilla se fusionan con un vecino</h1>
+  <h1 class="titulo">Los bloques H3 darían 36 pliegues contra 16 alcaldías: son la siguiente prueba de validación</h1>
   <p class="subtitulo">Apéndice · grupos para la validación cruzada espacial (AGEB por grupo)</p>
   <div class="cuerpo">
     <table class="datos">
       <tr><th>Agrupación</th><th class="num">Grupos</th><th class="num">Mínimo</th><th class="num">Mediana</th><th class="num">Máximo</th></tr>
-      <tr><td>Alcaldía</td><td class="num">16</td><td class="num">31</td><td class="num">126</td><td class="num">458</td></tr>
+      <tr class="resaltada"><td>Alcaldía (validación usada)</td><td class="num">16</td><td class="num">31</td><td class="num">126</td><td class="num">458</td></tr>
       <tr><td>Bloque H3, resolución 5</td><td class="num">7</td><td class="num">14</td><td class="num">163</td><td class="num">970</td></tr>
-      <tr class="resaltada"><td>Bloque H3, resolución 6</td><td class="num">36</td><td class="num">1</td><td class="num">61</td><td class="num">207</td></tr>
+      <tr><td>Bloque H3, resolución 6</td><td class="num">36</td><td class="num">1</td><td class="num">61</td><td class="num">207</td></tr>
     </table>
   </div>
   <footer class="pie"><span class="fuente">Fuente: Marco Geoestadístico 2020. eda/04_h3_bloques_validacion.csv.</span><span class="curso"></span><span class="numero"></span></footer>
-  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="—" data-rubrica="defensa"><p>Respaldo de la página de validación espacial.</p></aside>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="—" data-rubrica="defensa"><p>Respaldo de la página de validación: el modelo se validó dejando fuera una alcaldía. Los bloques H3 de resolución 6 son la extensión; los de la orilla con muy pocas AGEB se fusionarían con un vecino.</p></aside>
 </section>
 
 <section class="slide" data-tipo="contenido" data-apendice="si">
@@ -742,10 +810,28 @@
       <tr class="resaltada"><td>05/2024 → 05/2025</td><td class="num">10,666</td><td class="num">9,632</td><td class="num">7,607</td></tr>
       <tr><td>05/2025 → 05/2026</td><td class="num">68</td><td class="num">0</td><td class="num">0</td></tr>
     </table>
-    <p style="margin-top: 32px;">La hipótesis original (el modelo predice aperturas) no se puede probar: entre censos casi no hay altas ni bajas. Se reformula como validación de cobertura con el lote 2024-11.</p>
+    <p style="margin-top: 32px;">La hipótesis original (el modelo predice aperturas) no se puede probar: entre censos casi no hay altas ni bajas. Se reformula como validación de cobertura con el lote 2024-11 (resultado en la página siguiente).</p>
   </div>
   <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE. eda/01_movimientos_salones.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="—" data-rubrica="defensa"><p>Respaldo de por qué no se modelan aperturas.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-apendice="si">
+  <h1 class="titulo">H2: la brecha de 05/2024 no anticipó en qué AGEB el lote 2024-11 sumó salones</h1>
+  <p class="subtitulo">Apéndice · brecha con el directorio de 05/2024 contra el cambio de salones hasta 05/2025 (2,389 AGEB)</p>
+  <div class="cuerpo">
+    <table class="datos">
+      <tr><th>Indicador</th><th class="num">Valor</th></tr>
+      <tr class="resaltada"><td>Correlación de Spearman: brecha y cambio</td><td class="num">−0.003</td></tr>
+      <tr><td>Correlación de Spearman: brecha y cambio, descontando el nivel inicial</td><td class="num">0.08</td></tr>
+      <tr><td>Correlación de Spearman: pocos salones (criterio ingenuo) y cambio</td><td class="num">−0.12</td></tr>
+      <tr><td>Cambio medio: cuartil de mayor brecha / resto</td><td class="num">1.24 / 1.28</td></tr>
+      <tr><td>Cambio medio: cuartil con menos salones</td><td class="num">0.58</td></tr>
+      <tr><td>Salones netos sumados en la ventana</td><td class="num">3,030</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: INEGI, DENUE 05/2024 y 05/2025; Censo 2020. evaluation/cobertura_h2.py; validacion_cobertura_h2.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="—" data-rubrica="defensa"><p>Resultado negativo que se reporta como tal: el cambio en el directorio refleja cuándo se actualizó el DENUE, no la entrada de negocios. La brecha queda como hipótesis para campo.</p></aside>
 </section>
 
 <section class="slide" data-tipo="contenido" data-apendice="si">
@@ -762,6 +848,60 @@
   </div>
   <footer class="pie"><span class="fuente">Fuente: Marco Geoestadístico 2020; DENUE 05/2026. cifras_control_marco_ageb.csv; eda/04_coordenadas_repetidas.csv; eda/04_efecto_borde.csv.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Antonio Esparza" data-tiempo="—" data-rubrica="defensa"><p>Respaldo de la calidad de las coordenadas y del efecto de borde.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-apendice="si">
+  <h1 class="titulo">Las nueve configuraciones del boosting superan a la línea base; la usada queda a 1 % de la mejor</h1>
+  <p class="subtitulo">Apéndice · error fuera de muestra según profundidad y número de árboles (línea base: devianza 5.36)</p>
+  <div class="cuerpo">
+    <table class="datos compacta">
+      <tr><th class="num">Profundidad</th><th class="num">Árboles</th><th class="num">Devianza de Poisson</th><th class="num">Error absoluto (salones)</th></tr>
+      <tr><td class="num">2</td><td class="num">150</td><td class="num">4.86</td><td class="num">5.19</td></tr>
+      <tr><td class="num">2</td><td class="num">300</td><td class="num">4.84</td><td class="num">5.14</td></tr>
+      <tr><td class="num">2</td><td class="num">500</td><td class="num">4.88</td><td class="num">5.15</td></tr>
+      <tr><td class="num">3</td><td class="num">150</td><td class="num">4.86</td><td class="num">5.16</td></tr>
+      <tr class="resaltada"><td class="num">3</td><td class="num">300 (usada)</td><td class="num">4.89</td><td class="num">5.16</td></tr>
+      <tr><td class="num">3</td><td class="num">500</td><td class="num">4.97</td><td class="num">5.16</td></tr>
+      <tr><td class="num">4</td><td class="num">150</td><td class="num">4.92</td><td class="num">5.19</td></tr>
+      <tr><td class="num">4</td><td class="num">300</td><td class="num">5.00</td><td class="num">5.20</td></tr>
+      <tr><td class="num">4</td><td class="num">500</td><td class="num">5.15</td><td class="num">5.22</td></tr>
+    </table>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: evaluation/sensibilidad.py; sensibilidad_boosting.csv; cv_modelos.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="—" data-rubrica="defensa"><p>No se cambió a la mejor configuración: elegirla con la misma validación sesgaría a la baja el error reportado. La tabla solo muestra que la conclusión no depende de esa elección; árboles más profundos sobreajustan.</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-apendice="si">
+  <h1 class="titulo">Por alcaldía, el boosting gana a la línea base en 12 de 16 y los intervalos cubren de 71 % a 88 %</h1>
+  <p class="subtitulo">Apéndice · devianza fuera de muestra del boosting y de la línea base, cobertura del intervalo al 80 % y AGEB robustas</p>
+  <div class="cuerpo">
+    <div class="dos-col mitad" style="align-items: start; gap: 56px;">
+      <table class="datos compacta">
+        <tr><th>Alcaldía</th><th class="num">Boosting</th><th class="num">Base</th><th class="num">Cobertura</th><th class="num">Robustas</th></tr>
+        <tr><td>Álvaro Obregón</td><td class="num">5.17</td><td class="num">5.72</td><td class="num">73 %</td><td class="num">35</td></tr>
+        <tr><td>G. A. Madero</td><td class="num">4.58</td><td class="num">5.23</td><td class="num">79 %</td><td class="num">24</td></tr>
+        <tr><td>Coyoacán</td><td class="num">5.13</td><td class="num">4.79</td><td class="num">79 %</td><td class="num">18</td></tr>
+        <tr><td>Azcapotzalco</td><td class="num">4.95</td><td class="num">6.02</td><td class="num">78 %</td><td class="num">13</td></tr>
+        <tr><td>Iztapalapa</td><td class="num">4.52</td><td class="num">4.30</td><td class="num">78 %</td><td class="num">12</td></tr>
+        <tr><td>Tlalpan</td><td class="num">4.40</td><td class="num">4.32</td><td class="num">80 %</td><td class="num">12</td></tr>
+        <tr><td>V. Carranza</td><td class="num">4.10</td><td class="num">4.67</td><td class="num">84 %</td><td class="num">9</td></tr>
+        <tr><td>Iztacalco</td><td class="num">2.88</td><td class="num">2.94</td><td class="num">86 %</td><td class="num">8</td></tr>
+      </table>
+      <table class="datos compacta">
+        <tr><th>Alcaldía</th><th class="num">Boosting</th><th class="num">Base</th><th class="num">Cobertura</th><th class="num">Robustas</th></tr>
+        <tr><td>Miguel Hidalgo</td><td class="num">7.70</td><td class="num">10.80</td><td class="num">77 %</td><td class="num">7</td></tr>
+        <tr><td>Benito Juárez</td><td class="num">3.37</td><td class="num">3.93</td><td class="num">85 %</td><td class="num">6</td></tr>
+        <tr><td>Xochimilco</td><td class="num">5.11</td><td class="num">6.24</td><td class="num">86 %</td><td class="num">6</td></tr>
+        <tr><td>Cuauhtémoc</td><td class="num">8.64</td><td class="num">9.64</td><td class="num">76 %</td><td class="num">5</td></tr>
+        <tr><td>Cuajimalpa</td><td class="num">7.79</td><td class="num">7.36</td><td class="num">71 %</td><td class="num">2</td></tr>
+        <tr><td>M. Contreras</td><td class="num">3.80</td><td class="num">4.81</td><td class="num">88 %</td><td class="num">2</td></tr>
+        <tr><td>Milpa Alta</td><td class="num">3.25</td><td class="num">3.44</td><td class="num">88 %</td><td class="num">2</td></tr>
+        <tr><td>Tláhuac</td><td class="num">3.68</td><td class="num">3.91</td><td class="num">83 %</td><td class="num">1</td></tr>
+      </table>
+    </div>
+  </div>
+  <footer class="pie"><span class="fuente">Fuente: cv_por_alcaldia.csv; cobertura_conformal.csv; brecha_agebs.csv.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="—" data-rubrica="defensa"><p>El boosting queda por debajo de la línea base en Coyoacán, Cuajimalpa, Iztapalapa y Tlalpan, con diferencias pequeñas. La cobertura condicional por alcaldía no está garantizada: la conformal garantiza la cobertura global.</p></aside>
 </section>
 
 
@@ -789,7 +929,7 @@
 </section>
 
 <section class="slide" data-tipo="contenido" data-anexo="si">
-  <h1 class="titulo">R2 · Código y reproducibilidad: el análisis completo se rehace con siete comandos</h1>
+  <h1 class="titulo">R2 · Código y reproducibilidad: el análisis completo se rehace con doce comandos</h1>
   <p class="subtitulo">Repositorio github.com/karlanalytik/geonegocio-cdmx, rama develop; paquete src/geonegocio_cdmx/</p>
   <div class="cuerpo">
     <pre class="comandos">uv sync --frozen                                     # entorno exacto (uv.lock)
@@ -798,15 +938,20 @@ uv run python -m geonegocio_cdmx.etl.denue           # DENUE homologado, reglas 
 uv run python -m geonegocio_cdmx.etl.censo           # Censo 2020 por AGEB
 uv run python -m geonegocio_cdmx.etl.ageb            # marco geoestadístico
 uv run python -m geonegocio_cdmx.etl.universo        # tabla por AGEB del modelo
-uv run python -m geonegocio_cdmx.utils.figuras_presentacion   # figuras de esta presentación</pre>
-    <p style="margin: 28px 0 0;">Cada paso deja cifras control en reports/tablas/ y se detiene si falla una regla de calidad. Pruebas: <b>uv run pytest</b>.</p>
+uv run python -m geonegocio_cdmx.training.baseline   # 4 modelos, validación por alcaldía
+uv run python -m geonegocio_cdmx.evaluation.brecha   # intervalos, brecha y candidatas
+uv run python -m geonegocio_cdmx.evaluation.interpretacion   # efectos e importancia
+uv run python -m geonegocio_cdmx.evaluation.sensibilidad     # malla de hiperparámetros
+uv run python -m geonegocio_cdmx.evaluation.cobertura_h2     # validación de H2
+uv run python -m geonegocio_cdmx.utils.figuras_presentacion  # figuras de esta presentación</pre>
+    <p style="margin: 24px 0 0;">Cada paso deja cifras control o tablas en reports/tablas/. Pruebas: <b>uv run pytest</b>.</p>
   </div>
-  <footer class="pie"><span class="fuente">Fuente: README.md del repositorio.</span><span class="curso"></span><span class="numero"></span></footer>
+  <footer class="pie"><span class="fuente">Fuente: README.md y reports/reporte/readme_modelado.md del repositorio.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>Respaldo de reproducibilidad: cualquier persona que clone el repositorio obtiene las mismas tablas.</p></aside>
 </section>
 
 <section class="slide" data-tipo="contenido" data-anexo="si">
-  <h1 class="titulo">R3 · Evidencia del análisis: cuatro EDA y cinco tablas de cifras control</h1>
+  <h1 class="titulo">R3 · Evidencia del análisis: cuatro EDA, cifras control y tablas del modelo</h1>
   <p class="subtitulo">Notebooks en notebooks/eda/ (ejecutados) y tablas en reports/tablas/</p>
   <div class="cuerpo">
     <div class="dos-col mitad" style="align-items: start;">
@@ -817,13 +962,17 @@ uv run python -m geonegocio_cdmx.utils.figuras_presentacion   # figuras de esta 
         <tr><td>03_salones_por_ageb</td><td>Forma de la variable respuesta</td></tr>
         <tr><td>04_validacion_datos</td><td>De las descargas al universo</td></tr>
       </table>
-      <table class="datos">
-        <tr><th>Cifras control</th></tr>
+      <table class="datos compacta">
+        <tr><th>Cifras control y resultados del modelo</th></tr>
         <tr><td>cifras_control_denue_cdmx.csv</td></tr>
         <tr><td>cifras_control_censo_ageb.csv</td></tr>
         <tr><td>cifras_control_cruce_denue_censo.csv</td></tr>
         <tr><td>cifras_control_marco_ageb.csv</td></tr>
         <tr><td>cifras_control_universo_agebs.csv</td></tr>
+        <tr><td>cv_modelos.csv · cv_por_alcaldia.csv</td></tr>
+        <tr><td>brecha_agebs.csv · cobertura_conformal.csv</td></tr>
+        <tr><td>efectos_binomial_negativa.csv · importancia_permutacion_gb.csv</td></tr>
+        <tr><td>sensibilidad_boosting.csv · validacion_cobertura_h2.csv</td></tr>
       </table>
     </div>
   </div>
@@ -832,11 +981,12 @@ uv run python -m geonegocio_cdmx.utils.figuras_presentacion   # figuras de esta 
 </section>
 
 <section class="slide" data-tipo="contenido" data-anexo="si">
-  <h1 class="titulo">R4 · Referencias metodológicas</h1>
+  <h1 class="titulo">R4 · Referencias metodológicas: modelos de conteo y validación espacial</h1>
   <p class="subtitulo">Modelos de conteo, validación espacial, autocorrelación y malla hexagonal</p>
   <div class="cuerpo">
     <ol class="referencias">
       <li>Cameron, A. C. y Trivedi, P. K. (2013). <i>Regression Analysis of Count Data</i> (2.ª ed.). Cambridge University Press. ISBN 978-1-107-01416-9.</li>
+      <li>Hilbe, J. M. (2011). <i>Negative Binomial Regression</i> (2.ª ed.). Cambridge University Press. doi:10.1017/CBO9780511973420.</li>
       <li>Mullahy, J. (1986). Specification and testing of some modified count data models. <i>Journal of Econometrics</i>, 33(3), 341–365. doi:10.1016/0304-4076(86)90002-3.</li>
       <li>Roberts, D. R. et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. <i>Ecography</i>, 40(8), 913–929. doi:10.1111/ecog.02881.</li>
       <li>Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. <i>Biometrika</i>, 37(1–2), 17–23. doi:10.1093/biomet/37.1-2.17.</li>
@@ -844,11 +994,27 @@ uv run python -m geonegocio_cdmx.utils.figuras_presentacion   # figuras de esta 
     </ol>
   </div>
   <footer class="pie"><span class="fuente">Referencias verificadas en los sitios de los editores y en catálogos académicos.</span><span class="curso"></span><span class="numero"></span></footer>
-  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>1: binomial negativa. 2: modelo de dos partes. 3: validación por bloques. 4: I de Moran. 5: H3.</p></aside>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>1 y 2: binomial negativa. 3: modelo de dos partes. 4: validación por bloques. 5: I de Moran. 6: H3.</p></aside>
 </section>
 
 <section class="slide" data-tipo="contenido" data-anexo="si">
-  <h1 class="titulo">R5 · Glosario</h1>
+  <h1 class="titulo">R5 · Referencias metodológicas: aprendizaje de máquina e incertidumbre</h1>
+  <p class="subtitulo"><i>Gradient boosting</i>, scikit-learn e intervalos de predicción conformes</p>
+  <div class="cuerpo">
+    <ol class="referencias">
+      <li>Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. <i>The Annals of Statistics</i>, 29(5), 1189–1232. doi:10.1214/aos/1013203451.</li>
+      <li>Pedregosa, F. et al. (2011). Scikit-learn: Machine learning in Python. <i>Journal of Machine Learning Research</i>, 12, 2825–2830. jmlr.org/papers/v12/pedregosa11a.html.</li>
+      <li>Vovk, V., Gammerman, A. y Shafer, G. (2005). <i>Algorithmic Learning in a Random World</i>. Springer. doi:10.1007/b106715.</li>
+      <li>Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J. y Wasserman, L. (2018). Distribution-free predictive inference for regression. <i>Journal of the American Statistical Association</i>, 113(523), 1094–1111. doi:10.1080/01621459.2017.1307116.</li>
+      <li>Angelopoulos, A. N. y Bates, S. (2023). Conformal prediction: A gentle introduction. <i>Foundations and Trends in Machine Learning</i>, 16(4), 494–591. doi:10.1561/2200000101.</li>
+    </ol>
+  </div>
+  <footer class="pie"><span class="fuente">Referencias verificadas: cada DOI resuelve a la publicación en doi.org.</span><span class="curso"></span><span class="numero"></span></footer>
+  <aside class="notas" data-orador="—" data-tiempo="—" data-rubrica="evidencia"><p>1: boosting. 2: implementación. 3 a 5: intervalos conformes (split conformal).</p></aside>
+</section>
+
+<section class="slide" data-tipo="contenido" data-anexo="si">
+  <h1 class="titulo">R6 · Glosario</h1>
   <p class="subtitulo">Términos que usa la presentación</p>
   <div class="cuerpo">
     <table class="datos compacta">
@@ -860,6 +1026,9 @@ uv run python -m geonegocio_cdmx.utils.figuras_presentacion   # figuras de esta 
       <tr><td><b>Sobredispersión</b></td><td>Varianza del conteo mayor que su media</td></tr>
       <tr><td><b>Dos partes (<i>hurdle</i>)</b></td><td>Modelo que separa "¿hay salones?" de "¿cuántos?"</td></tr>
       <tr><td><b>I de Moran</b></td><td>Medida de cuánto se parecen las zonas vecinas</td></tr>
+      <tr><td><b>Devianza de Poisson</b></td><td>Error de un modelo de conteo; menor es mejor</td></tr>
+      <tr><td><b>Intervalo conforme</b></td><td>Rango calibrado con errores fuera de muestra para cubrir el 80 % de los casos</td></tr>
+      <tr><td><b>Candidata / robusta</b></td><td>AGEB con salones bajo su intervalo con el boosting / con los dos modelos</td></tr>
     </table>
   </div>
   <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>

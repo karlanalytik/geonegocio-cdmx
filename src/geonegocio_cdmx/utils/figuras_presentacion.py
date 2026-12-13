@@ -3,8 +3,14 @@
 Genera, desde las tablas versionadas de ``reports/tablas/`` y la tabla por AGEB de
 ``etl.universo``, las figuras que usa ``docs/presentacion/index.html`` y las escribe en
 ``<paths.presentacion>`` (``docs/presentacion/assets/``). También copia ahí el diagrama de fuentes
-de ``docs/img/``. Incluye mapas estáticos de los salones: tasa por cada 10 mil habitantes por
-AGEB y conteo por hexágono H3. Al regenerar una tabla, la presentación se actualiza con::
+de ``docs/img/``. Incluye mapas estáticos de los salones (tasa por cada 10 mil habitantes por
+AGEB y conteo por hexágono H3) y, del modelado, el mapa de AGEB candidatas y la importancia de
+las variables. También deja una versión ligera del mapa interactivo de ``evaluation.mapa``
+(``mapa_brecha.html``) para incrustarla como ``<iframe>``: polígonos más simplificados para que pese
+menos de 1,000 KB, Leaflet servido desde ``assets/leaflet/`` (copia de Leaflet 1.9.4 de npm,
+licencia BSD-2) en lugar del CDN y sin el mapa base de CARTO, que ahora exige clave de API (sus
+teselas salen con la marca "API KEY REQUIRED"). Así el mapa funciona completo sin internet. Al
+regenerar una tabla, la presentación se actualiza con::
 
     uv run python -m geonegocio_cdmx.utils.figuras_presentacion
 
@@ -18,6 +24,7 @@ hook ``check-added-large-files``).
 from __future__ import annotations
 
 import logging
+import re
 import shutil
 from pathlib import Path
 
@@ -26,11 +33,13 @@ import h3
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import shapely
 from matplotlib.figure import Figure
 from shapely.geometry import Polygon
 
 from geonegocio_cdmx.config import PROJECT_ROOT, load_config
 from geonegocio_cdmx.etl.denue import SCIAN_SALONES, cargar_edicion
+from geonegocio_cdmx.evaluation import mapa as mapa_brecha
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +58,24 @@ POBLACION_MINIMA = 100  # debajo de esto la tasa por habitante es inestable (EDA
 RESOLUCION_H3 = 8  # hexágonos de ~0.74 km²
 CLASES_TASA = ["0", "Hasta 15", "15 a 25", "25 a 40", "Más de 40"]
 CLASES_H3 = ["1 a 10", "11 a 25", "26 a 50", "Más de 50"]
+# Clases del mapa de brecha (``evaluation.brecha``): candidatas con los dos modelos, solo con el
+# boosting, el resto del modelo y las AGEB del universo que no entraron al ajuste.
+CLASES_BRECHA = ["Robustas", "Solo con el boosting", "Resto de las AGEB", "Fuera del modelo"]
+# Mapa interactivo para el iframe: simplificación y precisión que lo dejan bajo LIMITE_KB.
+TOLERANCIA_MAPA_WEB_M = 35  # metros (``evaluation.mapa`` usa 15 m y pesa más de 1,000 KB)
+PRECISION_MAPA_WEB = 1e-4  # grados (~11 m)
+LEAFLET_CDN = "https://unpkg.com/leaflet@1.9.4/dist/"
+LEAFLET_LOCAL = "leaflet/"
+# Capas de teselas de la plantilla (mapa base de CARTO): se quitan de la copia de la presentación.
+CAPA_TESELAS = re.compile(r"(?:const \w+ = )?L\.tileLayer\(.*?\)\.addTo\(map\);", re.DOTALL)
+ATRIBUCION = "map.attributionControl.addAttribution('DENUE y Censo 2020, INEGI');"
+# Letra más grande en los paneles del mapa para que se lea al proyectar dentro de la diapositiva,
+# y fondo blanco en lugar del mapa base.
+ESTILO_PROYECCION = (
+    "<style>.leaflet-container{background:#fff}.panel{font-size:20px}#info{width:430px}"
+    "#info h1{font-size:24px}.modo button{font-size:18px}.leaflet-popup-content{font-size:18px}"
+    ".barra,#leyenda div[style*='width:200px']{width:340px!important}</style>"
+)
 
 NOMBRES_VARIABLES = {
     "area_km2": "Área",
@@ -60,6 +87,11 @@ NOMBRES_VARIABLES = {
     "pct_auto": "% con automóvil",
     "pct_internet": "% con internet",
     "n_salones": "Salones",
+    "log_pob": "Población (log)",
+    "pct_18ymas": "% de 18 años y más",
+    "pct_fem": "% de mujeres",
+    "tasa_pea": "Participación económica",
+    "pct_ocupada": "% ocupada",
 }
 
 
@@ -83,13 +115,13 @@ def aplicar_estilo() -> None:
     )
 
 
-def _tabla(cfg: dict, nombre: str) -> pd.DataFrame:
+def _tabla(cfg: dict, nombre: str, dtype: dict[str, type] | None = None) -> pd.DataFrame:
     """Lee una tabla de ``reports/tablas/``; si falta, dice qué la genera."""
     ruta = cfg["paths"]["reports"] / "tablas" / f"{nombre}.csv"
     if not ruta.exists():
         logger.error("No existe %s", ruta)
         raise FileNotFoundError(f"No existe {ruta}; ejecuta el EDA o el ETL que la genera")
-    return pd.read_csv(ruta)
+    return pd.read_csv(ruta, dtype=dtype)
 
 
 def _guardar(fig: Figure, destino: Path, nombre: str) -> Path:
@@ -306,6 +338,149 @@ def figura_mapa_h3(cfg: dict, destino: Path) -> Path:
     return _guardar(fig, destino, "mapa_h3_salones")
 
 
+def figura_importancia(cfg: dict, destino: Path) -> Path:
+    """Importancia por permutación de las variables del boosting (``evaluation.interpretacion``).
+
+    Cada barra es cuánto sube la devianza fuera de muestra al barajar la variable; las dos más
+    importantes van en verde.
+    """
+    tabla = _tabla(cfg, "importancia_permutacion_gb")
+    importancia = (
+        tabla.set_index("variable")["aumento_deviance"].rename(NOMBRES_VARIABLES).sort_values()
+    )
+    colores = [VERDE if i >= len(importancia) - 2 else GRIS for i in range(len(importancia))]
+    fig, ax = plt.subplots(figsize=(9, 6))
+    ax.barh(importancia.index, importancia.values, color=colores, height=0.7)
+    for i, v in enumerate(importancia.values):
+        ax.text(v, i, f"  {v:.2f}", va="center", fontsize=19, color=TEXTO)
+    ax.set_xlim(0, importancia.max() * 1.25)
+    ax.set_xticks([])
+    ax.tick_params(axis="y", labelsize=19, length=0)
+    return _guardar(fig, destino, "importancia_variables")
+
+
+def clasificar_brecha(agebkey: pd.Series, ranking: pd.DataFrame) -> pd.Series:
+    """Clase de cada AGEB del universo en el mapa de brecha.
+
+    Args:
+        agebkey: Claves de las AGEB del universo (``etl.universo``).
+        ranking: Tabla de ``evaluation.brecha`` con ``ageb_key``, ``candidata`` y ``robusta``.
+
+    Returns:
+        Una de ``CLASES_BRECHA`` por AGEB, con el índice de ``agebkey``. Las AGEB que no están en
+        el ranking (sin población o con variables faltantes) quedan como "Fuera del modelo".
+    """
+    marcas = ranking.set_index("ageb_key")[["candidata", "robusta"]].astype(bool)
+    candidata = agebkey.map(marcas["candidata"])
+    robusta = agebkey.map(marcas["robusta"])
+    condiciones = [candidata.isna(), robusta.eq(True), candidata.eq(True)]
+    clases = np.select(
+        condiciones, [CLASES_BRECHA[3], CLASES_BRECHA[0], CLASES_BRECHA[1]], CLASES_BRECHA[2]
+    )
+    return pd.Series(clases, index=agebkey.index)
+
+
+def figura_mapa_brecha(cfg: dict, destino: Path) -> Path:
+    """Mapa de las AGEB candidatas: observado bajo el intervalo al 80 % con uno o dos modelos."""
+    universo = _universo(cfg)
+    ranking = _tabla(cfg, "brecha_agebs", dtype={"ageb_key": str})
+    clases = clasificar_brecha(universo["agebkey"], ranking)
+    colores = dict(zip(CLASES_BRECHA, [VERDE, VERDES[0], GRIS_CLARO, GRIS], strict=True))
+    fig, ax = plt.subplots(figsize=(6, 7))
+    for clase in reversed(CLASES_BRECHA):  # las robustas al final, encima de todo
+        universo[clases.eq(clase)].plot(
+            ax=ax, color=colores[clase], edgecolor="white", linewidth=0.08
+        )
+    etiquetas = [(f"{c} ({int(clases.eq(c).sum()):,})", colores[c]) for c in CLASES_BRECHA]
+    _leyenda(ax, etiquetas)
+    ax.set_axis_off()
+    for clase in CLASES_BRECHA:
+        logger.info("Mapa de brecha: %s = %d AGEBs", clase, int(clases.eq(clase).sum()))
+    return _guardar(fig, destino, "mapa_brecha")
+
+
+def usar_leaflet_local(html: str) -> str:
+    """Deja el mapa web sin dependencias de internet y con letra para proyectar.
+
+    Cambia Leaflet del CDN por la copia de ``assets/leaflet/``, quita las dos capas del mapa base
+    de CARTO (conserva la atribución de los datos) y agrega el estilo de la presentación.
+
+    Args:
+        html: Mapa web que escribe ``evaluation.mapa.mapa_web``.
+
+    Returns:
+        El mismo HTML sin recursos externos.
+
+    Raises:
+        ValueError: Si el HTML no carga Leaflet del CDN esperado o no trae las dos capas de
+            teselas (cambió la plantilla).
+    """
+    capas = CAPA_TESELAS.findall(html)
+    if len(capas) != 2:
+        logger.error("El mapa web trae %d capas de teselas; se esperaban 2", len(capas))
+        raise ValueError(
+            f"El mapa web trae {len(capas)} capas de teselas; revisa evaluation/mapa_plantilla.html"
+        )
+    # La primera capa se cambia por la atribución de los datos y la segunda se quita.
+    html = CAPA_TESELAS.sub(ATRIBUCION, html, count=1)
+    html = CAPA_TESELAS.sub("", html, count=1)
+    for archivo in ("leaflet.css", "leaflet.js"):
+        url = LEAFLET_CDN + archivo
+        if url not in html:
+            logger.error("El mapa web no carga %s", url)
+            raise ValueError(f"El mapa web no carga {url}; revisa evaluation/mapa_plantilla.html")
+        html = html.replace(url, LEAFLET_LOCAL + archivo)
+    html = html.replace("</head>", ESTILO_PROYECCION + "</head>", 1)
+    # Sin espacios al final de línea y con salto final, como piden los hooks de pre-commit.
+    return "\n".join(linea.rstrip() for linea in html.splitlines()) + "\n"
+
+
+def exportar_mapa_interactivo(cfg: dict, destino: Path) -> Path:
+    """Versión ligera del mapa interactivo de la brecha para incrustarla como ``<iframe>``.
+
+    Reusa ``evaluation.mapa`` (unión con el ranking y escritura del HTML) sobre los polígonos del
+    universo, con más simplificación y menos decimales para pasar el límite de tamaño del repo.
+    """
+    leaflet = destino / LEAFLET_LOCAL / "leaflet.js"
+    if not leaflet.exists():
+        logger.error("No existe %s", leaflet)
+        raise FileNotFoundError(f"No existe {leaflet}; copia Leaflet 1.9.4 (npm) a esa carpeta")
+    edicion = cfg["denue"]["edicion_referencia"]
+    poligonos = mapa_brecha.leer_poligonos(
+        cfg["paths"]["processed"] / f"universo_agebs_{edicion}.parquet"
+    )
+    ranking = _tabla(cfg, "brecha_agebs", dtype={"ageb_key": str})
+    gdf = mapa_brecha.unir(poligonos, ranking)
+    metrico = gdf.to_crs(gdf.estimate_utm_crs())
+    metrico["geometry"] = metrico.geometry.simplify(TOLERANCIA_MAPA_WEB_M, preserve_topology=True)
+    gdf = metrico.to_crs(mapa_brecha.CRS_WEB)
+    gdf["geometry"] = shapely.set_precision(gdf.geometry.values, PRECISION_MAPA_WEB)
+    if gdf.geometry.is_empty.any():
+        raise ValueError("La simplificación dejó AGEB sin geometría; baja la tolerancia")
+    ruta = mapa_brecha.mapa_web(gdf, destino / "mapa_brecha.html")
+    ruta.write_text(usar_leaflet_local(ruta.read_text(encoding="utf-8")), encoding="utf-8")
+    kb = ruta.stat().st_size / 1024
+    if kb > LIMITE_KB:
+        logger.error("%s pesa %.0f KB (límite %d KB)", ruta.name, kb, LIMITE_KB)
+        raise ValueError(f"{ruta.name} pesa {kb:.0f} KB, más que el límite de {LIMITE_KB} KB")
+    logger.info("Mapa interactivo %s: %d AGEB (%.0f KB)", ruta.name, len(gdf), kb)
+    return ruta
+
+
+def copiar_figura_mapa_interactivo(cfg: dict, destino: Path) -> Path:
+    """Copia la figura de ``evaluation.mapa``: respaldo del iframe en el PDF y sin internet."""
+    origen = cfg["paths"]["reports"] / "mapa" / "mapa_brecha.png"
+    if not origen.exists():
+        raise FileNotFoundError(f"No existe {origen}; corre antes evaluation.mapa")
+    ruta = destino / "mapa_brecha_interactivo.png"
+    shutil.copyfile(origen, ruta)
+    kb = ruta.stat().st_size / 1024
+    if kb > LIMITE_KB:
+        raise ValueError(f"{ruta.name} pesa {kb:.0f} KB, más que el límite de {LIMITE_KB} KB")
+    logger.info("Figura del mapa interactivo copiada a %s (%.0f KB)", ruta, kb)
+    return ruta
+
+
 def _universo(cfg: dict) -> gpd.GeoDataFrame:
     """Tabla por AGEB de la edición de referencia (salida de ``etl.universo``)."""
     edicion = cfg["denue"]["edicion_referencia"]
@@ -349,6 +524,10 @@ def generar(cfg: dict | None = None) -> list[Path]:
         figura_moran(cfg, destino),
         figura_mapa_tasa(cfg, destino),
         figura_mapa_h3(cfg, destino),
+        figura_importancia(cfg, destino),
+        figura_mapa_brecha(cfg, destino),
+        exportar_mapa_interactivo(cfg, destino),
+        copiar_figura_mapa_interactivo(cfg, destino),
     ]
 
 
