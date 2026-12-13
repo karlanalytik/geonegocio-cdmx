@@ -20,6 +20,7 @@ format:
     toc-depth: 2
     toc-title: "Contenido"
     number-sections: true
+    number-offset: 1
     embed-resources: true
     fig-cap-location: bottom
     tbl-cap-location: top
@@ -70,33 +71,33 @@ cc_marco = tabla("cifras_control_marco_ageb").iloc[0]
 cc_univ = tabla("cifras_control_universo_agebs").iloc[0]
 ```
 
-{{< include secciones/00_resumen.qmd >}}
+<!-- Secciones numeradas como los lineamientos del proyecto (1 = portada, que es el
+     encabezado de este documento); number-offset recorre la numeración en uno. -->
 
-{{< include secciones/01_introduccion.qmd >}}
+{{< include secciones/02_resumen.qmd >}}
 
-{{< include secciones/02_problema.qmd >}}
+{{< include secciones/03_introduccion.qmd >}}
 
-{{< include secciones/03_fuentes.qmd >}}
+{{< include secciones/04_problema.qmd >}}
 
-{{< include secciones/04_exploratorio.qmd >}}
+{{< include secciones/05_fuentes.qmd >}}
 
-{{< include secciones/05_preparacion.qmd >}}
+{{< include secciones/06_exploratorio.qmd >}}
 
-{{< include secciones/06_metodologia.qmd >}}
+{{< include secciones/07_preparacion.qmd >}}
 
-{{< include secciones/07_evaluacion.qmd >}}
+{{< include secciones/08_metodologia.qmd >}}
 
-{{< include secciones/08_resultados.qmd >}}
+{{< include secciones/09_evaluacion.qmd >}}
 
-{{< include secciones/09_discusion.qmd >}}
+{{< include secciones/10_resultados.qmd >}}
 
-{{< include secciones/10_conclusiones.qmd >}}
+{{< include secciones/11_discusion.qmd >}}
 
-{{< include secciones/11_limitaciones.qmd >}}
+{{< include secciones/12_conclusiones.qmd >}}
 
-# Referencias {.unnumbered}
+{{< include secciones/13_limitaciones.qmd >}}
 
-::: {#refs}
-:::
+{{< include secciones/14_referencias.qmd >}}
 
-{{< include secciones/12_anexos.qmd >}}
+{{< include secciones/15_anexos.qmd >}}

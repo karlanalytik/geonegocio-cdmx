@@ -1,6 +1,6 @@
-# Anexos {.appendix}
+# Anexos {#sec-anexos}
 
-## Reproducibilidad {#sec-anexo-reproducibilidad .appendix}
+## Reproducibilidad {#sec-anexo-reproducibilidad}
 
 El código está en el repositorio `geonegocio-cdmx`
 (<https://github.com/karlanalytik/geonegocio-cdmx>), organizado como un paquete de Python
@@ -19,7 +19,7 @@ uv run python -m geonegocio_cdmx.etl.universo   # 5. tabla por AGEB
 Cada paso escribe sus cifras control en `reports/tablas/`. Este documento se genera con
 `uv run quarto render reports/reporte/reporte.qmd` y lee todas sus cifras de esas tablas.
 
-## Inventario de descargas {#sec-anexo-descargas .appendix}
+## Inventario de descargas {#sec-anexo-descargas}
 
 ```{python}
 #| label: tbl-descargas
@@ -39,7 +39,7 @@ mostrar(
 )
 ```
 
-## Glosario {.appendix}
+## Glosario {#sec-anexo-glosario}
 
 AGEB
 : Área geoestadística básica. La AGEB urbana agrupa de 1 a 50 manzanas de una localidad urbana

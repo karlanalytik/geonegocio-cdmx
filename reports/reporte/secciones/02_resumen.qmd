@@ -1,4 +1,4 @@
-# Resumen ejecutivo {.unnumbered}
+# Resumen ejecutivo {#sec-resumen}
 
 ::: {.callout-warning title="Pendiente"}
 Se escribe al final, con los resultados del modelado: problema, datos, método, desempeño contra
