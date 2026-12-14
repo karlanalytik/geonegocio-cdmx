@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>¿Dónde faltan salones de belleza en la CDMX? · Proyecto final ITAM</title>
+<title>¿Dónde hay menos salones de belleza de los esperados en la CDMX? · Proyecto final ITAM</title>
 <style>
   :root {
     /* Verde de itam.mx (variable --green de su hoja de estilos). */
@@ -260,7 +260,7 @@
 <!-- =============================== 1. Portada =============================== -->
 <section class="slide verde portada-mapa" data-tipo="portada">
   <div class="kicker">ITAM · Aprendizaje de máquina · Proyecto final</div>
-  <h1 class="portada-titulo">¿Dónde faltan salones de belleza en la Ciudad de México?</h1>
+  <h1 class="portada-titulo">¿Dónde hay menos salones de belleza de los esperados en la Ciudad de México?</h1>
   <div class="portada-cifras">
     <div><b>23,535</b><span>salones de belleza</span></div>
     <div><b>2,431</b><span>AGEB urbanas analizadas</span></div>
@@ -272,7 +272,7 @@
   </div>
   <span class="credito-mapa">Fondo: salones por hexágono H3, DENUE 05/2026 · Mapa base © CARTO, © OpenStreetMap</span>
   <aside class="notas" data-orador="Karla Soto" data-tiempo="0:15" data-rubrica="—">
-    <p>Presentarnos y el problema en una frase: dónde conviene abrir un salón de belleza en la CDMX. Las tres cifras de la franja salen de reports/tablas/cifras_control_universo_agebs.csv.</p>
+    <p>Presentarnos y el problema en una frase: qué zonas de la CDMX conviene verificar primero porque tienen menos salones de belleza de los esperados. Las tres cifras de la franja salen de reports/tablas/cifras_control_universo_agebs.csv.</p>
     <p>El fondo es la oferta: los 23,535 salones agregados en hexágonos H3; la altura y el color crecen con el número de salones. Configuración en reports/mapa/kepler_portada.json; capas de utils/exportar_mapas.py.</p>
     <p><b>Pregunta probable:</b> ¿por qué salones? <b>Respuesta:</b> es el giro de servicio local con más volumen y cobertura después de abarrotes, y su demanda es de residentes (EDA 02).</p>
   </aside>
@@ -284,7 +284,7 @@
   <p class="subtitulo">Resumen ejecutivo: situación, complicación y resolución</p>
   <div class="cuerpo">
     <div class="scr">
-      <div><h3>Situación</h3><p>La CDMX tiene <span class="dato">23,535 salones</span> de belleza; el 97 % son micronegocios que eligen dónde abrir sin datos de demanda por zona.</p></div>
+      <div><h3>Situación</h3><p>La CDMX tiene <span class="dato">23,535 salones</span> de belleza; el 97 % son micronegocios, y no hay información pública que indique en qué zonas hay menos de los esperados.</p></div>
       <div><h3>Complicación</h3><p>El DENUE no mide aperturas (se actualiza por lotes) y los conteos por AGEB están <span class="dato">sobredispersos y con exceso de ceros</span>.</p></div>
       <div><h3>Resolución</h3><p>Un modelo de <i>gradient boosting</i> sobre <span class="dato">2,389 AGEB</span>, con el Censo 2020 como demanda, reduce 8.7 % el error de la línea base. Las AGEB bajo su intervalo <span class="dato">se agrupan en zonas</span> más de lo que daría el azar.</p></div>
     </div>
@@ -319,7 +319,7 @@
 
 <!-- =============================== 4. Contexto =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="1">
-  <h1 class="titulo">La CDMX tiene 23,535 salones, 97 % micronegocios: decidir dónde abrir uno requiere datos</h1>
+  <h1 class="titulo">La CDMX tiene 23,535 salones, 97 % micronegocios: saber qué zonas verificar primero requiere datos</h1>
   <p class="subtitulo">Salones de belleza (SCIAN 812110) por hexágono de ~0.74 km², DENUE 05/2026</p>
   <div class="cuerpo">
     <div class="dos-col" style="grid-template-columns: 1.15fr 1fr;">
@@ -365,7 +365,7 @@
   </div>
   <footer class="pie"><span class="fuente"></span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Karla Soto" data-tiempo="0:40" data-rubrica="3.1 objetivos">
-    <p>La brecha positiva significa que faltan salones respecto a lo que la población haría esperar.</p>
+    <p>La brecha positiva significa que hay menos salones de los que la población haría esperar.</p>
     <p>El aprendizaje de máquina entra en dos lugares: modelos flexibles para el conteo esperado y validación fuera de muestra.</p>
     <p><b>Pregunta probable:</b> ¿por qué no solo dividir salones entre población? <b>Respuesta:</b> porque la oferta no crece en proporción a la población (elasticidad 0.76) y depende del perfil; eso lo resuelve el modelo.</p>
   </aside>
@@ -615,7 +615,7 @@
   </div>
   <footer class="pie"><span class="fuente">Fuente: evaluation/conformal.py; evaluation/brecha.py. cobertura_conformal.csv; gráfica: utils/figuras_presentacion.py.</span><span class="curso"></span><span class="numero"></span></footer>
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:50" data-rubrica="3.5 incertidumbre">
-    <p>Mensaje: damos un rango, no un número, y el rango se cumple. Conformal al 80 % con calibración que deja fuera la alcaldía que se predice.</p>
+    <p>Mensaje: damos un rango, no un número, y el rango se cumple. Conformal al 80 %: cada alcaldía usa los residuos fuera de muestra de las otras 15. Es una aproximación, porque esos residuos vienen de modelos que sí vieron la alcaldía.</p>
     <p>Por alcaldía va de 71.0 % (Cuajimalpa) a 88.5 % (Magdalena Contreras). El subcubrimiento que más importa es Álvaro Obregón (72.6 %, 197 AGEB): ahí salen más candidatas de las que tocarían.</p>
     <p><b>Pregunta probable:</b> ¿por qué no da 80 % en cada alcaldía? <b>Respuesta:</b> la conformal garantiza la cobertura global, no la de cada alcaldía; con 31 AGEB, como Cuajimalpa, la cobertura es muy ruidosa.</p>
   </aside>
@@ -645,7 +645,7 @@
   <aside class="notas" data-orador="Gustavo Pardo" data-tiempo="0:15" data-rubrica="3.6 hallazgos (descriptivo)">
     <p>Primer hallazgo, sin modelo: la oferta por habitante cambia mucho entre AGEB vecinas, y hay zonas habitadas sin ningún salón.</p>
     <p>Las 221 AGEB doradas son las 262 sin salones menos las 12 sin población y las 29 con menos de 100 habitantes.</p>
-    <p><b>Pregunta probable:</b> ¿entonces las doradas son las oportunidades? <b>Respuesta:</b> no todavía: muchas son zonas casi sin comercio; el modelo dice cuáles tienen demanda para tener salones.</p>
+    <p><b>Pregunta probable:</b> ¿entonces las doradas son las oportunidades? <b>Respuesta:</b> no todavía: muchas son zonas casi sin comercio; el modelo dice cuáles tienen menos salones de los que su población haría esperar, y eso se verifica en campo.</p>
   </aside>
 </section>
 
@@ -732,7 +732,7 @@
 
 <!-- =============================== 16. Limitaciones =============================== -->
 <section class="slide" data-tipo="contenido" data-seccion="6">
-  <h1 class="titulo">H2 dio negativa: la brecha no anticipa altas del directorio y es una hipótesis para validar en campo</h1>
+  <h1 class="titulo">H2 dio negativa: la brecha no anticipa dónde se completó el directorio y es una hipótesis para validar en campo</h1>
   <p class="subtitulo">Lo que no salió y qué no dice la brecha</p>
   <div class="cuerpo">
     <div class="cifras">
@@ -783,7 +783,7 @@
 <section class="slide verde" data-tipo="cierre">
   <div class="kicker">Proyecto final · Aprendizaje de máquina</div>
   <h1 class="portada-titulo">Gracias. Preguntas.</h1>
-  <p class="portada-sub" style="top: 320px;">¿Dónde faltan salones de belleza en la Ciudad de México?</p>
+  <p class="portada-sub" style="top: 320px;">¿Dónde hay menos salones de belleza de los esperados en la Ciudad de México?</p>
   <div class="portada-pie" style="bottom: 150px;">
     <span class="equipo">Karla Soto · Gustavo Pardo · Antonio Esparza</span>
     <span class="curso-fecha">Respaldo en el apéndice (A1–A10) y referencias en los anexos (R1–R6)</span>
