@@ -1,7 +1,7 @@
 [project]
 name = "geonegocio-cdmx"
 version = "0.1.0"
-description = "Add your description here"
+description = "Producto de datos geoespacial que estima, por AGEB, dónde hay menos salones de belleza de los esperados en la Ciudad de México, con datos del DENUE y del Censo 2020."
 requires-python = ">=3.12"
 dependencies = [
     "geopandas>=1.2.1",
