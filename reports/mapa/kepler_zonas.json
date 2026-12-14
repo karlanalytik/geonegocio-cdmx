@@ -1,0 +1,636 @@
+{
+  "config": {
+    "version": "v1",
+    "config": {
+      "visState": {
+        "filters": [],
+        "layers": [
+          {
+            "id": "p09cd5i",
+            "type": "point",
+            "config": {
+              "dataId": "-vypm7t",
+              "columnMode": "points",
+              "label": "kepler_zonas_etiquetas",
+              "color": [
+                77,
+                193,
+                156
+              ],
+              "highlightColor": [
+                252,
+                242,
+                26,
+                255
+              ],
+              "columns": {
+                "lat": "lat",
+                "lng": "lng",
+                "altitude": "altitud"
+              },
+              "isVisible": true,
+              "visConfig": {
+                "drawOrderEnabled": false,
+                "drawOrderField": "",
+                "pulseTrigger": "continuous",
+                "pulseTimeField": "",
+                "pulseDurationMs": 1000,
+                "glowEnabled": true,
+                "glowExtent": 1.9,
+                "glowStrength": 0.5,
+                "pulseEnabled": false,
+                "pulseMode": "pulse",
+                "pulseSpeed": 1,
+                "pulseExpansion": 2,
+                "radius": 1.2,
+                "fixedRadius": false,
+                "opacity": 0.8,
+                "outline": false,
+                "thickness": 2,
+                "strokeColor": null,
+                "colorRange": {
+                  "name": "Global Warming",
+                  "type": "sequential",
+                  "category": "Uber",
+                  "colors": [
+                    "#4C0035",
+                    "#880030",
+                    "#B72F15",
+                    "#D6610A",
+                    "#EF9100",
+                    "#FFC300"
+                  ]
+                },
+                "strokeColorRange": {
+                  "name": "Global Warming",
+                  "type": "sequential",
+                  "category": "Uber",
+                  "colors": [
+                    "#4C0035",
+                    "#880030",
+                    "#B72F15",
+                    "#D6610A",
+                    "#EF9100",
+                    "#FFC300"
+                  ]
+                },
+                "radiusRange": [
+                  0,
+                  50
+                ],
+                "filled": false,
+                "billboard": false,
+                "allowHover": true,
+                "showNeighborOnHover": false,
+                "showHighlightColor": true
+              },
+              "hidden": false,
+              "textLabel": [
+                {
+                  "field": {
+                    "name": "zona",
+                    "type": "string"
+                  },
+                  "color": [
+                    255,
+                    255,
+                    255
+                  ],
+                  "size": 22,
+                  "weight": 400,
+                  "offset": [
+                    0,
+                    0
+                  ],
+                  "anchor": "start",
+                  "alignment": "center",
+                  "outlineWidth": 0,
+                  "outlineColor": [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  "background": false,
+                  "backgroundColor": [
+                    0,
+                    0,
+                    200,
+                    255
+                  ],
+                  "collisionEnabled": false
+                }
+              ]
+            },
+            "visualChannels": {
+              "colorField": {
+                "name": "lng",
+                "type": "real"
+              },
+              "colorScale": "quantile",
+              "strokeColorField": null,
+              "strokeColorScale": "quantile",
+              "sizeField": null,
+              "sizeScale": "linear"
+            }
+          },
+          {
+            "id": "5uku46w",
+            "type": "geojson",
+            "config": {
+              "dataId": "-12qnba",
+              "columnMode": "geojson",
+              "label": "kepler_brecha_zonas",
+              "color": [
+                218,
+                112,
+                191
+              ],
+              "highlightColor": [
+                252,
+                242,
+                26,
+                255
+              ],
+              "columns": {
+                "geojson": "_geojson"
+              },
+              "isVisible": true,
+              "visConfig": {
+                "opacity": 0.82,
+                "strokeOpacity": 0.91,
+                "dashedLines": false,
+                "dashLength": 3,
+                "gapLength": 2,
+                "thickness": 0.5,
+                "strokeColor": [
+                  14,
+                  19,
+                  17
+                ],
+                "colorRange": {
+                  "name": "color.customPalette",
+                  "type": "custom",
+                  "category": "Custom",
+                  "colors": [
+                    "#D4AF5A",
+                    "#5EA488",
+                    "#2C7F62",
+                    "#343C39",
+                    "#1E2422"
+                  ]
+                },
+                "strokeColorRange": {
+                  "name": "Global Warming",
+                  "type": "sequential",
+                  "category": "Uber",
+                  "colors": [
+                    "#4C0035",
+                    "#880030",
+                    "#B72F15",
+                    "#D6610A",
+                    "#EF9100",
+                    "#FFC300"
+                  ]
+                },
+                "radius": 10,
+                "sizeRange": [
+                  0,
+                  10
+                ],
+                "radiusRange": [
+                  0,
+                  50
+                ],
+                "heightRange": [
+                  0,
+                  500
+                ],
+                "elevationScale": 14.59,
+                "elevationOffset": 71.57,
+                "elevationOffsetRange": [
+                  0,
+                  500
+                ],
+                "stroked": true,
+                "filled": true,
+                "enable3d": true,
+                "wireframe": false,
+                "fixedHeight": false,
+                "invertHeight": false,
+                "fixedElevation": true,
+                "allowHover": true
+              },
+              "hidden": false,
+              "textLabel": []
+            },
+            "visualChannels": {
+              "colorField": {
+                "name": "clase",
+                "type": "string"
+              },
+              "colorScale": "ordinal",
+              "strokeColorField": null,
+              "strokeColorScale": "quantile",
+              "sizeField": null,
+              "sizeScale": "linear",
+              "heightField": {
+                "name": "altura",
+                "type": "real"
+              },
+              "heightScale": "linear",
+              "elevationOffsetField": {
+                "name": "altura",
+                "type": "real"
+              },
+              "elevationOffsetScale": "linear",
+              "radiusField": null,
+              "radiusScale": "linear"
+            }
+          },
+          {
+            "id": "bjfqeqp",
+            "type": "geojson",
+            "config": {
+              "dataId": "-7w7gpg",
+              "columnMode": "geojson",
+              "label": "limite_cdmx",
+              "color": [
+                119,
+                110,
+                87
+              ],
+              "highlightColor": [
+                252,
+                242,
+                26,
+                255
+              ],
+              "columns": {
+                "geojson": "_geojson"
+              },
+              "isVisible": true,
+              "visConfig": {
+                "opacity": 0.8,
+                "strokeOpacity": 0.8,
+                "dashedLines": false,
+                "dashLength": 3,
+                "gapLength": 2,
+                "thickness": 0.5,
+                "strokeColor": [
+                  230,
+                  234,
+                  232
+                ],
+                "colorRange": {
+                  "name": "Global Warming",
+                  "type": "sequential",
+                  "category": "Uber",
+                  "colors": [
+                    "#4C0035",
+                    "#880030",
+                    "#B72F15",
+                    "#D6610A",
+                    "#EF9100",
+                    "#FFC300"
+                  ]
+                },
+                "strokeColorRange": {
+                  "name": "Global Warming",
+                  "type": "sequential",
+                  "category": "Uber",
+                  "colors": [
+                    "#4C0035",
+                    "#880030",
+                    "#B72F15",
+                    "#D6610A",
+                    "#EF9100",
+                    "#FFC300"
+                  ]
+                },
+                "radius": 10,
+                "sizeRange": [
+                  0,
+                  10
+                ],
+                "radiusRange": [
+                  0,
+                  50
+                ],
+                "heightRange": [
+                  0,
+                  500
+                ],
+                "elevationScale": 1,
+                "elevationOffset": 0,
+                "elevationOffsetRange": [
+                  0,
+                  500
+                ],
+                "stroked": true,
+                "filled": false,
+                "enable3d": false,
+                "wireframe": false,
+                "fixedHeight": false,
+                "invertHeight": false,
+                "fixedElevation": true,
+                "allowHover": true
+              },
+              "hidden": false,
+              "textLabel": [
+                {
+                  "field": null,
+                  "color": [
+                    255,
+                    255,
+                    255
+                  ],
+                  "size": 18,
+                  "weight": 400,
+                  "offset": [
+                    0,
+                    0
+                  ],
+                  "anchor": "start",
+                  "alignment": "center",
+                  "outlineWidth": 0,
+                  "outlineColor": [
+                    255,
+                    0,
+                    0,
+                    255
+                  ],
+                  "background": false,
+                  "backgroundColor": [
+                    0,
+                    0,
+                    200,
+                    255
+                  ],
+                  "collisionEnabled": false
+                }
+              ]
+            },
+            "visualChannels": {
+              "colorField": null,
+              "colorScale": "quantile",
+              "strokeColorField": null,
+              "strokeColorScale": "quantile",
+              "sizeField": null,
+              "sizeScale": "linear",
+              "heightField": null,
+              "heightScale": "linear",
+              "elevationOffsetField": null,
+              "elevationOffsetScale": "linear",
+              "radiusField": null,
+              "radiusScale": "linear"
+            }
+          }
+        ],
+        "effects": [],
+        "annotations": [],
+        "interactionConfig": {
+          "tooltip": {
+            "fieldsToShow": {
+              "-12qnba": [
+                {
+                  "name": "ageb_key",
+                  "format": null
+                },
+                {
+                  "name": "clase",
+                  "format": null
+                },
+                {
+                  "name": "alcaldia",
+                  "format": null
+                },
+                {
+                  "name": "n_salones",
+                  "format": null
+                },
+                {
+                  "name": "esperado",
+                  "format": null
+                }
+              ],
+              "-vypm7t": [
+                {
+                  "name": "zona",
+                  "format": null
+                },
+                {
+                  "name": "alcaldia",
+                  "format": null
+                },
+                {
+                  "name": "agebs",
+                  "format": null
+                },
+                {
+                  "name": "c95",
+                  "format": null
+                },
+                {
+                  "name": "brecha_total",
+                  "format": null
+                }
+              ],
+              "-7w7gpg": [
+                {
+                  "name": "cve_ent",
+                  "format": null
+                }
+              ]
+            },
+            "timezone": null,
+            "compareMode": false,
+            "compareType": "absolute",
+            "enabled": true
+          },
+          "legend": {
+            "hideInvisibleLayers": false,
+            "highlightRanges": false,
+            "fadeOtherLayers": false,
+            "enabled": true
+          },
+          "brush": {
+            "size": 2.5,
+            "enabled": false
+          },
+          "geocoder": {
+            "limitSearch": false,
+            "color": [
+              255,
+              0,
+              0
+            ],
+            "enabled": false
+          },
+          "coordinate": {
+            "enabled": false
+          },
+          "annotation": {
+            "enabled": false
+          },
+          "zoomOpacity": {
+            "controllers": [],
+            "enabled": false
+          }
+        },
+        "layerBlending": "normal",
+        "overlayBlending": "normal",
+        "splitMaps": [],
+        "animationConfig": {
+          "currentTime": null,
+          "speed": 1,
+          "timeFormat": null,
+          "timezone": null
+        },
+        "editor": {
+          "features": [],
+          "visible": true
+        },
+        "layerOrder": [
+          "p09cd5i",
+          "5uku46w",
+          "bjfqeqp"
+        ],
+        "groupBys": [],
+        "joins": []
+      },
+      "mapState": {
+        "bearing": 4.396995708154507,
+        "dragRotate": true,
+        "latitude": 19.32241987050306,
+        "longitude": -99.09795713609287,
+        "pitch": 36.33768821419504,
+        "zoom": 9.657934910707594,
+        "isSplit": false,
+        "isViewportSynced": true,
+        "isZoomLocked": false,
+        "splitMapViewports": [],
+        "maxPitch": 60,
+        "mapSplitMode": "SINGLE_MAP",
+        "swipeComparePercentage": 50,
+        "mapViewMode": "MODE_3D",
+        "globe": {
+          "enabled": false,
+          "config": {
+            "atmosphere": true,
+            "hugeHalo": true,
+            "hugeHaloRadius": 3.5,
+            "hugeHaloOpacity": 0.2,
+            "azimuth": false,
+            "azimuthAngle": 45,
+            "terminator": true,
+            "terminatorOpacity": 0.35,
+            "basemap": true,
+            "labels": false,
+            "labelsColor": [
+              114.75,
+              114.75,
+              114.75
+            ],
+            "adminLines": true,
+            "adminLinesColor": [
+              40,
+              63,
+              93
+            ],
+            "water": true,
+            "waterColor": [
+              44,
+              53,
+              60
+            ],
+            "surface": true,
+            "surfaceColor": [
+              14,
+              14,
+              14
+            ],
+            "backgroundColor": [
+              4,
+              9,
+              17
+            ],
+            "stars": true
+          }
+        }
+      },
+      "mapStyle": {
+        "styleType": "dark-matter",
+        "topLayerGroups": {},
+        "visibleLayerGroups": {
+          "label": false,
+          "road": false,
+          "border": false,
+          "building": true,
+          "water": true,
+          "land": true,
+          "3d building": false
+        },
+        "threeDBuildingColor": [
+          15.035172933000911,
+          15.035172933000911,
+          15.035172933000911
+        ],
+        "backgroundColor": [
+          0,
+          0,
+          0
+        ],
+        "mapStyles": {}
+      },
+      "uiState": {
+        "mapControls": {
+          "mapLegend": {
+            "active": true,
+            "settings": {
+              "position": {
+                "x": 386,
+                "anchorX": "right",
+                "y": 225.78125,
+                "anchorY": "top"
+              }
+            }
+          },
+          "chart": {
+            "active": false
+          },
+          "cameraBookmarks": {
+            "show": false,
+            "settings": {
+              "position": {
+                "x": 60,
+                "y": 20,
+                "anchorX": "right",
+                "anchorY": "top"
+              },
+              "contentHeight": -1
+            }
+          },
+          "mapInfo": {
+            "active": true,
+            "show": true
+          }
+        },
+        "locale": "en",
+        "theme": "dark"
+      }
+    }
+  },
+  "info": {
+    "app": "kepler.gl",
+    "created_at": "Sun Dec 13 2026 15:22:06 GMT-0600 (hora estándar central)",
+    "appName": "kepler.gl",
+    "appWebsite": "http://kepler.gl/",
+    "source": "kepler.gl"
+  },
+  "datasets": [
+    "kepler_brecha_zonas.geojson",
+    "kepler_zonas_etiquetas.csv",
+    "limite_cdmx.geojson"
+  ]
+}

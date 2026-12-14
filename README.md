@@ -23,7 +23,9 @@ internet, los polígonos y los datos se ven igual sobre fondo blanco, porque Lea
 (A1–A10) respalda las preguntas y los anexos (R1–R6) reúnen fuentes, código, evidencia, referencias
 y glosario. Todas las figuras y el mapa interactivo se generan desde las tablas de `reports/` con
 `uv run python -m geonegocio_cdmx.utils.figuras_presentacion`, y cada cifra de la presentación
-indica en su nota de fuente la tabla de origen.
+indica en su nota de fuente la tabla de origen. Las dos imágenes 3D (el fondo de la portada y el
+mapa de la página de zonas) se hacen en Kepler.gl; el procedimiento está en "Mapas de los
+salones".
 
 ## Setup
 `uv sync --frozen`. Los datos van en `data/` y no se versionan.
@@ -73,6 +75,7 @@ uv run python -m geonegocio_cdmx.evaluation.figuras          # 14. figuras de re
 uv run python -m geonegocio_cdmx.evaluation.mapa --poligonos data/processed/universo_agebs_2026-05.parquet  # 15. mapa de la brecha
 # Presentación
 uv run python -m geonegocio_cdmx.utils.figuras_presentacion  # 16. figuras y mapa interactivo
+uv run python -m geonegocio_cdmx.utils.exportar_mapas        # 17. capas para Kepler.gl (opcional)
 ```
 
 Las descargas se registran en un `manifest.json` y no se repiten si ya existen; para forzarlas
@@ -303,6 +306,20 @@ https://kepler.gl/demo arrastrando los archivos: Kepler procesa los datos en el 
 subirlos, crea una capa de puntos con `lat`/`lng` y permite agregar por H3 o colorear las AGEB
 por `salones_10mil`. Para compartir una vista, exporta su configuración desde Kepler (JSON) y
 guárdala junto a los demás resultados.
+
+**Imágenes 3D de la presentación (Kepler.gl).** Con el modelado ya corrido, `exportar_mapas`
+escribe además `kepler_h3_salones.csv` (salones por hexágono H3 de resolución 8),
+`kepler_brecha_zonas.geojson` (AGEB con su clase en el mapa de zonas y `altura` = brecha de las
+candidatas) y `kepler_zonas_etiquetas.csv` (un rótulo por zona, a 1,200 m de altitud para que
+flote sobre las columnas). Las dos vistas están guardadas, sin datos, en
+`reports/mapa/kepler_portada.json` y `reports/mapa/kepler_zonas.json` (capas, colores, mapa base
+Dark Matter y cámara). Para rehacerlas: carga los archivos en https://kepler.gl/demo, aplica esa
+configuración, usa *Exportar imagen* (16:9, la resolución más grande, sin leyenda) y prepara las
+imágenes con
+`uv run python -m geonegocio_cdmx.utils.imagenes_kepler --portada <png portada> --zonas <png zonas>`,
+que escribe `portada_kepler_h3.jpg` y `mapa_zonas_kepler.jpg` en `docs/presentacion/assets/`
+(recortes, degradado para el texto y el límite de 1,000 KB del repo). El mapa base es de CARTO
+y OpenStreetMap, y se acredita en las dos páginas.
 
 ## Estructura
 - `src/geonegocio_cdmx/`: código del proyecto como paquete instalable; se importa como `geonegocio_cdmx.<módulo>` desde notebooks, scripts y tests (`config`, `etl`, `features`, `training`, `evaluation`, `inference`, `utils`).
