@@ -41,20 +41,16 @@ los esperados y conviene verificar por qué.
 
 ## Antecedentes {#sec-antecedentes}
 
-**Localización comercial.** El modelo de Huff [-@huff1964] estima el área de mercado de un
-centro comercial como una probabilidad: la de que un consumidor acuda a él crece con su tamaño y
-disminuye con la distancia. En salud, Luo y Wang [-@luo2003] miden la accesibilidad a médicos
-con el método de dos pasos de áreas de captación flotantes, que compara la oferta con la
+**Oferta y población por zona.** En salud, Luo y Wang [-@luo2003] miden la accesibilidad a
+médicos con el método de dos pasos de áreas de captación flotantes, que compara la oferta con la
 población que puede alcanzarla, y proponen usarlo para delimitar zonas con escasez de médicos.
-Ambos enfoques necesitan distancias o tiempos de traslado; este trabajo no los usa y compara
-cada AGEB solo con su propia población (@sec-limitaciones).
+El método necesita distancias o tiempos de traslado; este trabajo no los usa y compara cada AGEB
+solo con su propia población (@sec-limitaciones).
 
 **Número de negocios y tamaño del mercado.** Bresnahan y Reiss [-@bresnahan1991] estudian cinco
 giros minoristas y profesionales en mercados aislados de Estados Unidos y relacionan el número
-de negocios con el tamaño del mercado y la competencia. Schiff [-@schiff2015] encuentra que las
-ciudades más grandes y con población más concentrada tienen más variedad de restaurantes. Ambos
-relacionan la oferta de un giro con el tamaño de la población, la misma relación que este
-trabajo estima por AGEB.
+de negocios con el tamaño del mercado y la competencia. Es la misma relación, entre la oferta de
+un giro y el tamaño de la población, que este trabajo estima por AGEB.
 
 **Aprendizaje de máquina.** Karamshuk et al. [-@karamshuk2013] predicen qué tan concurridas
 serán las sucursales de tres cadenas en Nueva York con aprendizaje supervisado. Usan como
