@@ -1,0 +1,4 @@
+conjunto,registros,puntos_distintos,pct_en_coordenada_compartida,pct_compartidos_en_centro_comercial,compartidos_fuera_de_centro_comercial,max_en_un_punto
+Todos los establecimientos,462732.0,320973.0,37.33889162625451,56.46288032689157,75223.0,971.0
+Salones (con cualquier establecimiento),23535.0,21641.0,32.11812194603782,30.93001719804207,5221.0,971.0
+Salones (con otro salón),23535.0,21641.0,11.926917357127682,68.00855005343783,898.0,37.0

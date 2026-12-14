@@ -1,0 +1,9 @@
+,valor
+n_agebs,2389.0
+delta_total,3030.0
+spearman_brecha_vs_cambio,-0.0031979826105208724
+spearman_ingenuo_vs_cambio,-0.1183996465325645
+spearman_brecha_vs_cambio_residual,0.08123828157496742
+cambio_medio_cuartil_brecha,1.2374581939799332
+cambio_medio_cuartil_ingenuo,0.5754189944134078
+cambio_medio_resto,1.2786152987158013

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brecha de salones de belleza por AGEB, CDMX</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: system-ui, Segoe UI, Roboto, sans-serif;
+      color: #222
+    }
+
+    #map {
+      height: 100%
+    }
+
+    .panel {
+      position: absolute;
+      z-index: 1000;
+      background: rgba(255, 255, 255, .95);
+      border-radius: 8px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, .3);
+      padding: 10px 12px;
+      font-size: 13px
+    }
+
+    #info {
+      top: 10px;
+      right: 10px;
+      width: 290px;
+      max-height: 88%;
+      overflow: auto
+    }
+
+    #info h1 {
+      font-size: 15px;
+      margin: 0 0 4px
+    }
+
+    #info small {
+      color: #666
+    }
+
+    .modo button {
+      border: 1px solid #bbb;
+      background: #fff;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 12px;
+      border-radius: 4px;
+      margin-right: 4px
+    }
+
+    .modo button.on {
+      background: #b2182b;
+      color: #fff;
+      border-color: #b2182b
+    }
+
+    #top {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none
+    }
+
+    #top li {
+      padding: 4px 2px;
+      border-top: 1px solid #eee;
+      cursor: pointer
+    }
+
+    #top li:hover {
+      background: #fbeeee
+    }
+
+    #leyenda {
+      bottom: 24px;
+      left: 10px
+    }
+
+    .barra {
+      width: 200px;
+      height: 10px;
+      background: linear-gradient(90deg, #2166ac, #f7f7f7, #b2182b)
+    }
+
+    .sw {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      vertical-align: -2px;
+      margin-right: 4px
+    }
+  </style>
+</head>
+
+<body>
+  <div id="map"></div>
+  <div id="info" class="panel">
+    <h1>¿Dónde falta oferta de salones de belleza?</h1>
+    <small>__NAGEB__ AGEB urbanas de la CDMX. Brecha = salones esperados − observados.
+      __NROB__ candidatas robustas de __NCAND__ candidatas.</small>
+    <div class="modo" style="margin-top:8px">
+      <button id="b1" class="on">Brecha</button><button id="b2">Candidatas</button>
+    </div>
+    <b style="display:block;margin-top:10px">Top 15 candidatas robustas</b>
+    <ul id="top"></ul>
+  </div>
+  <div id="leyenda" class="panel"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const DATA = __DATA__, LIM = __LIM__, TOP = __TOP__;
+    const map = L.map('map', { zoomSnap: .25 }).setView([19.38, -99.14], 10.5);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',
+      { attribution: '© OpenStreetMap, © CARTO | DENUE y Censo 2020, INEGI', maxZoom: 18 }).addTo(map);
+    const lab = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',
+      { pane: 'shadowPane' }).addTo(map);
+    function mix(a, b, t) { return a.map((x, i) => Math.round(x + (b[i] - x) * t)) }
+    function colBrecha(v) {
+      const t = Math.max(-1, Math.min(1, v / LIM)), mid = [247, 247, 247];
+      const c = t >= 0 ? mix(mid, [178, 24, 43], t) : mix(mid, [33, 102, 172], -t); return `rgb(${c})`
+    }
+    let modo = 'brecha';
+    function estilo(f) {
+      const p = f.properties;
+      if (modo === 'brecha') return { fillColor: colBrecha(p.br), fillOpacity: .8, weight: .3, color: '#fff' };
+      if (p.rob) return { fillColor: '#b2182b', fillOpacity: .9, weight: .4, color: '#fff' };
+      if (p.cand) return { fillColor: '#f4a582', fillOpacity: .85, weight: .3, color: '#fff' };
+      return { fillColor: '#e3e3e3', fillOpacity: .5, weight: .2, color: '#fff' }
+    }
+    const f1 = n => n.toLocaleString('es-MX', { maximumFractionDigits: 1 });
+    const capa = L.geoJSON(DATA, {
+      style: estilo, onEachFeature: (f, l) => {
+        const p = f.properties;
+        l.bindPopup(`<b>${p.alc}</b><br>AGEB ${p.id}<br>Población: ${f1(p.pob)}<br>` +
+          `Salones observados: <b>${p.obs}</b><br>Esperados: <b>${f1(p.esp)}</b> ` +
+          `(intervalo 80 %: ${f1(p.lo)}–${f1(p.hi)})<br>Brecha: <b>${f1(p.br)}</b><br>` +
+          (p.rob ? '<span style="color:#b2182b">Candidata robusta</span>' : p.cand ? 'Candidata' : 'Sin señal de brecha'));
+        l.on('mouseover', () => l.setStyle({ weight: 2, color: '#333' }));
+        l.on('mouseout', () => capa.resetStyle(l))
+      }
+    }).addTo(map);
+    function leyenda() {
+      document.getElementById('leyenda').innerHTML = modo === 'brecha' ?
+        `<b>Brecha (salones)</b><div class="barra"></div><div style="display:flex;justify-content:space-between;width:200px"><span>−${LIM} (exceso)</span><span>0</span><span>+${LIM} (falta)</span></div>` :
+        `<span class="sw" style="background:#b2182b"></span>Candidata robusta (2 modelos)<br><span class="sw" style="background:#f4a582"></span>Candidata (boosting)<br><span class="sw" style="background:#e3e3e3"></span>Sin señal`
+    }
+    function modoSet(m) {
+      modo = m; capa.setStyle(estilo); leyenda();
+      b1.classList.toggle('on', m === 'brecha'); b2.classList.toggle('on', m !== 'brecha')
+    }
+    b1.onclick = () => modoSet('brecha'); b2.onclick = () => modoSet('cand'); leyenda();
+    const ul = document.getElementById('top');
+    TOP.forEach((r, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<b>${i + 1}. ${r.alcaldia}</b><br><small>AGEB ${r.ageb_key}: ${r.n_salones} obs. vs ${f1(r.esperado)} esp.</small>`;
+      li.onclick = () => {
+        capa.eachLayer(l => {
+          if (l.feature.properties.id === r.ageb_key) {
+            map.fitBounds(l.getBounds(), { maxZoom: 15 }); l.openPopup()
+          }
+        })
+      }; ul.appendChild(li)
+    });
+  </script>
+</body>
+
+</html>

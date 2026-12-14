@@ -1,0 +1,72 @@
+"""Pruebas offline del módulo de descarga (no tocan la red del INEGI)."""
+
+import json
+import zipfile
+
+import pytest
+
+from geonegocio_cdmx.etl import download as dl
+
+
+def _fake_zip(path, csv_name="denue_inegi_09_.csv"):
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr(f"conjunto_de_datos/{csv_name}", "id,nom_estab\n1,Salon X\n")
+        zf.writestr("diccionario_de_datos/dic.csv", "a,b\n")  # no debe extraerse
+        zf.writestr("metadatos/leeme.txt", "x")
+
+
+def test_extract_solo_csv_de_datos(tmp_path):
+    z = tmp_path / "a.zip"
+    _fake_zip(z)
+    out = tmp_path / "out"
+    out.mkdir()
+    archivos = dl._extract_csv(z, out)
+    assert [a["archivo"] for a in archivos] == ["denue_inegi_09_.csv"]
+    assert sorted(p.name for p in out.iterdir()) == ["denue_inegi_09_.csv"]
+
+
+def test_download_denue_es_idempotente_y_escribe_manifiesto(tmp_path, monkeypatch):
+    llamadas = []
+
+    def fake_download(url, dest):
+        llamadas.append(url)
+        _fake_zip(dest)
+        return "abc123"
+
+    monkeypatch.setattr(dl, "_download", fake_download)
+    dl.download_denue(tmp_path, ("2025-05", "2026-05"))
+    assert len(llamadas) == 2 and all("denue_09_" in u for u in llamadas)  # uno por edición
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert [e["edicion"] for e in manifest] == ["2025-05", "2026-05"]
+    assert all(e["zip_sha256"] == "abc123" for e in manifest)
+    assert not list((tmp_path / "2026-05").glob("*.zip"))  # zips eliminados
+
+    dl.download_denue(tmp_path, ("2026-05",))  # segunda corrida: no baja nada
+    assert len(llamadas) == 2
+
+
+def test_zip_invalido_falla(tmp_path, monkeypatch):
+    monkeypatch.setattr(dl.time, "sleep", lambda s: None)
+
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, n):
+            return b""  # contenido vacío: no es zip
+
+    monkeypatch.setattr(dl, "urlopen", lambda req, timeout: Resp())
+    with pytest.raises(ValueError):
+        dl._download("https://x/y.zip", tmp_path / "y.zip")
+
+
+def test_build_url_cdmx():
+    base = "https://www.inegi.org.mx/contenidos/masiva/denue"
+    assert dl.build_url_cdmx("2026-05") == f"{base}/2026_05/denue_09_0526_csv.zip"
+    assert dl.build_url_cdmx("2022-11") == f"{base}/2022_11/denue_09_1122_csv.zip"
+    assert dl.build_url_cdmx("2026-11") == f"{base}/denue_09_csv.zip"  # edición vigente: raíz
+    with pytest.raises(ValueError):
+        dl.build_url_cdmx("2013-10")

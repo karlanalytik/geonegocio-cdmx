@@ -1,0 +1,5 @@
+indicador,valor
+AGEBs habitadas,2414.0
+"Correlación de Spearman (población, salones)",0.611
+Elasticidad de los salones a la población (Poisson),0.765
+Aumento de salones al duplicar la población (%),69.892

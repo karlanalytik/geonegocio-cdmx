@@ -18,3 +18,10 @@ artifacts/**
 !artifacts/**/.gitkeep
 *.pkl
 *.joblib
+
+# Reporte en Quarto: archivos intermedios del render (el reporte.html sí se versiona)
+reports/reporte/*_files/
+reports/reporte/.quarto/
+
+# Documento de alineación del equipo (no se versiona)
+docs/Proyecto final*.pdf

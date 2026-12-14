@@ -1,0 +1,20 @@
+indicador,valor
+AGEBs en el universo,2431.0
+Salones por AGEB: media,9.67
+Salones por AGEB: varianza,77.05
+Salones por AGEB: varianza / media,7.97
+Salones por AGEB: mediana,8.0
+Salones por AGEB: máximo,67.0
+AGEBs sin salones,262.0
+AGEBs sin salones (%),10.78
+Sin salones y sin población,12.0
+Sin salones con menos de 20 negocios de otros giros,182.0
+Sin salones con menos de 20 negocios de otros giros (%),69.47
+Sin salones con 100 o más negocios de otros giros,10.0
+"Sin salones con 1,000 habitantes o más",132.0
+"Sin salones con 1,000 habitantes o más y 50 o más negocios de otros giros",17.0
+Muestra del ajuste (AGEBs habitadas con datos completos),2390.0
+Ceros observados en la muestra,231.0
+Ceros esperados: Poisson con población,38.69
+Ceros esperados: binomial negativa con población,137.8
+"Ceros esperados: binomial negativa con población, área y perfil",142.28

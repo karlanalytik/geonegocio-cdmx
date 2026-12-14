@@ -1,0 +1,7 @@
+zona,alcaldia,agebs,robustas,c90,c95,observados,esperados,brecha_total,poblacion,brecha_por_ageb
+Z01,Benito Juárez / Álvaro Obregón,4,1,4,4,4,47.4,43.4,12043,10.8
+Z02,Xochimilco,3,3,3,3,10,53.0,43.0,22017,14.3
+Z03,Xochimilco,2,1,2,2,11,42.6,31.6,14816,15.8
+Z04,Benito Juárez,2,0,2,2,15,45.0,30.0,10527,15.0
+Z05,Iztapalapa,2,2,2,2,0,22.4,22.4,12506,11.2
+Z06,Álvaro Obregón,2,0,2,2,2,22.8,20.8,7706,10.4

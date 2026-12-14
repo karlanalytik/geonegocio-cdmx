@@ -7,3 +7,59 @@ paths:
   interim: data/interim
   processed: data/processed
   models: artifacts/models
+  reports: reports
+  presentacion: docs/presentacion/assets  # figuras de la presentación (utils.figuras_presentacion)
+  mapas: data/processed/mapas  # capas para Kepler.gl (utils.exportar_mapas); no se versiona
+
+# Parámetros del DENUE (INEGI). Los valores van entre comillas para que YAML los lea como
+# texto: sin comillas, "09" perdería el cero.
+denue:
+  # Edición que el INEGI publica en la raíz de /denue/ (sin carpeta de fecha en la URL).
+  edicion_vigente: "2026-11"
+  # Ediciones de la DENUE de la CDMX (todos los sectores) que se descargan y homologan. Las usa
+  # el EDA de calidad del directorio: ventanas 2021-22 y 2025-26, 05/2024 (última antes del
+  # lote 2024-11) y 11/2026 (vigente).
+  ediciones:
+    ["2021-05", "2021-11", "2022-05", "2022-11", "2024-05", "2025-05", "2026-05", "2026-11"]
+  # Edición de referencia para todas las cifras de corte transversal (EDA y modelo).
+  edicion_referencia: "2026-05"
+  # Clave de entidad de la CDMX para filtrar la columna cve_ent.
+  clave_entidad_cdmx: "09"
+  # Rectángulo que contiene a la CDMX (grados WGS84). Regla DQ: se descartan los
+  # establecimientos con coordenadas nulas o fuera de él.
+  limites_cdmx:
+    lat_min: 19.04
+    lat_max: 19.60
+    lon_min: -99.37
+    lon_max: -98.94
+
+# Censo de Población y Vivienda 2020 (INEGI): principales resultados por AGEB y manzana
+# urbana de la CDMX. Lo usa geonegocio_cdmx.etl.censo.
+censo:
+  anio: "2020"
+  url: "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/ageb_manzana/ageb_mza_urbana_09_cpv2020_csv.zip"
+  # Indicadores por AGEB (mnemónicos del diccionario de datos del INEGI, en minúsculas).
+  # Conjunto de partida propuesto por Gustavo; pobtot siempre se incluye.
+  indicadores:
+    - pobtot      # población total
+    - pobfem      # población femenina
+    - pobmas      # población masculina
+    - p_18ymas    # población de 18 años y más
+    - p_60ymas    # población de 60 años y más
+    - graproes    # grado promedio de escolaridad
+    - pea         # población económicamente activa
+    - pocupada    # población ocupada
+    - vivpar_hab  # viviendas particulares habitadas (excluye las sin información de ocupantes)
+    - tvivparhab  # total de viviendas particulares habitadas: denominador de los vph_*
+    - tvivhab     # total de viviendas habitadas, particulares y colectivas (asilos, reclusorios...)
+    - vph_autom   # viviendas con automóvil o camioneta
+    - vph_inter   # viviendas con internet
+
+# Marco Geoestadístico (INEGI): polígonos de las AGEB urbanas de la CDMX. Lo usa
+# geonegocio_cdmx.etl.ageb. Versión 2020 (la del Censo 2020): cruza con 2,431 de sus 2,433
+# AGEBs; la 2024 (upc 794551132173) tiene 2,430 y no agrega cobertura.
+marco:
+  version: "2020"
+  url: "https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/geografia/marcogeo/889463807469/09_ciudaddemexico.zip"
+  capa: "09a"  # AGEB urbanas; 09ar son las rurales y 09m las manzanas
+  capa_entidad: "09ent"  # límite estatal de la CDMX (para medir el efecto de borde)

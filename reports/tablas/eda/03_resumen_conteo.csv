@@ -1,0 +1,11 @@
+indicador,valor
+AGEBs,2665.0
+media,8.831144465290807
+varianza,77.59910473325108
+varianza / media,8.786981691698072
+mediana,7.0
+máximo,67.0
+% de ceros observado,17.973733583489683
+"% de ceros esperado, Poisson",0.01461109248776893
+"% de ceros esperado, binomial negativa",8.503545398859428
+AGEBs con más de 45 salones,10.0
