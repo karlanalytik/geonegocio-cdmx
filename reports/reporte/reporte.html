@@ -2564,8 +2564,8 @@ window.Quarto = {
 </section>
 <section id="sec-antecedentes" class="level2" data-number="3.3">
 <h2 data-number="3.3" class="anchored" data-anchor-id="sec-antecedentes"><span class="header-section-number">3.3</span> Antecedentes</h2>
-<p><strong>Localización comercial.</strong> El modelo de Huff <span class="citation" data-cites="huff1964">(<a href="#ref-huff1964" role="doc-biblioref">1964</a>)</span> estima el área de mercado de un centro comercial como una probabilidad: la de que un consumidor acuda a él crece con su tamaño y disminuye con la distancia. En salud, Luo y Wang <span class="citation" data-cites="luo2003">(<a href="#ref-luo2003" role="doc-biblioref">2003</a>)</span> miden la accesibilidad a médicos con el método de dos pasos de áreas de captación flotantes, que compara la oferta con la población que puede alcanzarla, y proponen usarlo para delimitar zonas con escasez de médicos. Ambos enfoques necesitan distancias o tiempos de traslado; este trabajo no los usa y compara cada AGEB solo con su propia población (<a href="#sec-limitaciones" class="quarto-xref">Sección 13</a>).</p>
-<p><strong>Número de negocios y tamaño del mercado.</strong> Bresnahan y Reiss <span class="citation" data-cites="bresnahan1991">(<a href="#ref-bresnahan1991" role="doc-biblioref">1991</a>)</span> estudian cinco giros minoristas y profesionales en mercados aislados de Estados Unidos y relacionan el número de negocios con el tamaño del mercado y la competencia. Schiff <span class="citation" data-cites="schiff2015">(<a href="#ref-schiff2015" role="doc-biblioref">2015</a>)</span> encuentra que las ciudades más grandes y con población más concentrada tienen más variedad de restaurantes. Ambos relacionan la oferta de un giro con el tamaño de la población, la misma relación que este trabajo estima por AGEB.</p>
+<p><strong>Oferta y población por zona.</strong> En salud, Luo y Wang <span class="citation" data-cites="luo2003">(<a href="#ref-luo2003" role="doc-biblioref">2003</a>)</span> miden la accesibilidad a médicos con el método de dos pasos de áreas de captación flotantes, que compara la oferta con la población que puede alcanzarla, y proponen usarlo para delimitar zonas con escasez de médicos. El método necesita distancias o tiempos de traslado; este trabajo no los usa y compara cada AGEB solo con su propia población (<a href="#sec-limitaciones" class="quarto-xref">Sección 13</a>).</p>
+<p><strong>Número de negocios y tamaño del mercado.</strong> Bresnahan y Reiss <span class="citation" data-cites="bresnahan1991">(<a href="#ref-bresnahan1991" role="doc-biblioref">1991</a>)</span> estudian cinco giros minoristas y profesionales en mercados aislados de Estados Unidos y relacionan el número de negocios con el tamaño del mercado y la competencia. Es la misma relación, entre la oferta de un giro y el tamaño de la población, que este trabajo estima por AGEB.</p>
 <p><strong>Aprendizaje de máquina.</strong> Karamshuk et al. <span class="citation" data-cites="karamshuk2013">(<a href="#ref-karamshuk2013" role="doc-biblioref">2013</a>)</span> predicen qué tan concurridas serán las sucursales de tres cadenas en Nueva York con aprendizaje supervisado. Usan como variables los lugares cercanos y la movilidad de los usuarios de una red social de ubicación, y encuentran que combinar variables mejora la predicción. Este trabajo no cuenta con datos de movilidad y usa solo el Censo y el DENUE.</p>
 <p><strong>La Ciudad de México.</strong> Cruz Muñoz <span class="citation" data-cites="cruz2021">(<a href="#ref-cruz2021" role="doc-biblioref">2021</a>)</span> analiza el comercio de bienes duraderos en la zona metropolitana entre 1993 y 2013, con los Censos Económicos y la AGEB urbana como unidad geográfica. Encuentra que su distribución cambia según el nivel socioeconómico de la población, las vialidades principales y la forma del territorio.</p>
 <p>En la búsqueda hecha para este trabajo no se encontró un estudio que estime el número esperado de salones de belleza por AGEB. Este trabajo estima ese número con las características de la población, como los estudios de tamaño de mercado, pero a la escala de la AGEB. Además, evalúa el modelo en alcaldías que no vio y acompaña cada estimación de un intervalo (<a href="#sec-metodologia" class="quarto-xref">Sección 8</a>).</p>
@@ -2720,181 +2720,181 @@ Figura 1: Las tres fuentes se unen por la clave de la AGEB (<code>agebkey</code
 Tabla 2: Variables de la tabla por AGEB (universo del modelo). Nulos: valores ocultos por confidencialidad.
 </figcaption>
 <div aria-describedby="tbl-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="5">
+<div class="cell-output cell-output-display" data-execution_count="35">
 <style type="text/css">
 </style>
 
-<table id="T_0bc3a" class="cell caption-top table table-sm table-striped small">
+<table id="T_8a689" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_0bc3a_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Variable</th>
-<th id="T_0bc3a_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Descripción</th>
-<th id="T_0bc3a_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Nulos</th>
-<th id="T_0bc3a_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Mínimo</th>
-<th id="T_0bc3a_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Mediana</th>
-<th id="T_0bc3a_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Máximo</th>
+<th id="T_8a689_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Variable</th>
+<th id="T_8a689_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Descripción</th>
+<th id="T_8a689_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Nulos</th>
+<th id="T_8a689_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Mínimo</th>
+<th id="T_8a689_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Mediana</th>
+<th id="T_8a689_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Máximo</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_0bc3a_row0_col0" class="data row0 col0">agebkey</td>
-<td id="T_0bc3a_row0_col1" class="data row0 col1">Clave de la AGEB (13 caracteres)</td>
-<td id="T_0bc3a_row0_col2" class="data row0 col2">0</td>
-<td id="T_0bc3a_row0_col3" class="data row0 col3">—</td>
-<td id="T_0bc3a_row0_col4" class="data row0 col4">—</td>
-<td id="T_0bc3a_row0_col5" class="data row0 col5">—</td>
+<td id="T_8a689_row0_col0" class="data row0 col0">agebkey</td>
+<td id="T_8a689_row0_col1" class="data row0 col1">Clave de la AGEB (13 caracteres)</td>
+<td id="T_8a689_row0_col2" class="data row0 col2">0</td>
+<td id="T_8a689_row0_col3" class="data row0 col3">—</td>
+<td id="T_8a689_row0_col4" class="data row0 col4">—</td>
+<td id="T_8a689_row0_col5" class="data row0 col5">—</td>
 </tr>
 <tr class="even">
-<td id="T_0bc3a_row1_col0" class="data row1 col0">cve_mun</td>
-<td id="T_0bc3a_row1_col1" class="data row1 col1">Clave de la alcaldía</td>
-<td id="T_0bc3a_row1_col2" class="data row1 col2">0</td>
-<td id="T_0bc3a_row1_col3" class="data row1 col3">—</td>
-<td id="T_0bc3a_row1_col4" class="data row1 col4">—</td>
-<td id="T_0bc3a_row1_col5" class="data row1 col5">—</td>
+<td id="T_8a689_row1_col0" class="data row1 col0">cve_mun</td>
+<td id="T_8a689_row1_col1" class="data row1 col1">Clave de la alcaldía</td>
+<td id="T_8a689_row1_col2" class="data row1 col2">0</td>
+<td id="T_8a689_row1_col3" class="data row1 col3">—</td>
+<td id="T_8a689_row1_col4" class="data row1 col4">—</td>
+<td id="T_8a689_row1_col5" class="data row1 col5">—</td>
 </tr>
 <tr class="odd">
-<td id="T_0bc3a_row2_col0" class="data row2 col0">n_salones</td>
-<td id="T_0bc3a_row2_col1" class="data row2 col1">Salones de belleza (SCIAN 812110) en el DENUE; variable respuesta</td>
-<td id="T_0bc3a_row2_col2" class="data row2 col2">0</td>
-<td id="T_0bc3a_row2_col3" class="data row2 col3">0.0</td>
-<td id="T_0bc3a_row2_col4" class="data row2 col4">8.0</td>
-<td id="T_0bc3a_row2_col5" class="data row2 col5">67.0</td>
+<td id="T_8a689_row2_col0" class="data row2 col0">n_salones</td>
+<td id="T_8a689_row2_col1" class="data row2 col1">Salones de belleza (SCIAN 812110) en el DENUE; variable respuesta</td>
+<td id="T_8a689_row2_col2" class="data row2 col2">0</td>
+<td id="T_8a689_row2_col3" class="data row2 col3">0.0</td>
+<td id="T_8a689_row2_col4" class="data row2 col4">8.0</td>
+<td id="T_8a689_row2_col5" class="data row2 col5">67.0</td>
 </tr>
 <tr class="even">
-<td id="T_0bc3a_row3_col0" class="data row3 col0">n_micro</td>
-<td id="T_0bc3a_row3_col1" class="data row3 col1">Salones de 0 a 5 personas ocupadas (solo descriptiva)</td>
-<td id="T_0bc3a_row3_col2" class="data row3 col2">0</td>
-<td id="T_0bc3a_row3_col3" class="data row3 col3">0.0</td>
-<td id="T_0bc3a_row3_col4" class="data row3 col4">8.0</td>
-<td id="T_0bc3a_row3_col5" class="data row3 col5">67.0</td>
+<td id="T_8a689_row3_col0" class="data row3 col0">n_micro</td>
+<td id="T_8a689_row3_col1" class="data row3 col1">Salones de 0 a 5 personas ocupadas (solo descriptiva)</td>
+<td id="T_8a689_row3_col2" class="data row3 col2">0</td>
+<td id="T_8a689_row3_col3" class="data row3 col3">0.0</td>
+<td id="T_8a689_row3_col4" class="data row3 col4">8.0</td>
+<td id="T_8a689_row3_col5" class="data row3 col5">67.0</td>
 </tr>
 <tr class="odd">
-<td id="T_0bc3a_row4_col0" class="data row4 col0">area_km2</td>
-<td id="T_0bc3a_row4_col1" class="data row4 col1">Área del polígono (calculada en UTM 14N)</td>
-<td id="T_0bc3a_row4_col2" class="data row4 col2">0</td>
-<td id="T_0bc3a_row4_col3" class="data row4 col3">0.0</td>
-<td id="T_0bc3a_row4_col4" class="data row4 col4">0.2</td>
-<td id="T_0bc3a_row4_col5" class="data row4 col5">7.4</td>
+<td id="T_8a689_row4_col0" class="data row4 col0">area_km2</td>
+<td id="T_8a689_row4_col1" class="data row4 col1">Área del polígono (calculada en UTM 14N)</td>
+<td id="T_8a689_row4_col2" class="data row4 col2">0</td>
+<td id="T_8a689_row4_col3" class="data row4 col3">0.0</td>
+<td id="T_8a689_row4_col4" class="data row4 col4">0.2</td>
+<td id="T_8a689_row4_col5" class="data row4 col5">7.4</td>
 </tr>
 <tr class="even">
-<td id="T_0bc3a_row5_col0" class="data row5 col0">pobtot</td>
-<td id="T_0bc3a_row5_col1" class="data row5 col1">Población total</td>
-<td id="T_0bc3a_row5_col2" class="data row5 col2">0</td>
-<td id="T_0bc3a_row5_col3" class="data row5 col3">0.0</td>
-<td id="T_0bc3a_row5_col4" class="data row5 col4">3,396.0</td>
-<td id="T_0bc3a_row5_col5" class="data row5 col5">21,198.0</td>
+<td id="T_8a689_row5_col0" class="data row5 col0">pobtot</td>
+<td id="T_8a689_row5_col1" class="data row5 col1">Población total</td>
+<td id="T_8a689_row5_col2" class="data row5 col2">0</td>
+<td id="T_8a689_row5_col3" class="data row5 col3">0.0</td>
+<td id="T_8a689_row5_col4" class="data row5 col4">3,396.0</td>
+<td id="T_8a689_row5_col5" class="data row5 col5">21,198.0</td>
 </tr>
 <tr class="odd">
-<td id="T_0bc3a_row6_col0" class="data row6 col0">pobfem</td>
-<td id="T_0bc3a_row6_col1" class="data row6 col1">Población femenina</td>
-<td id="T_0bc3a_row6_col2" class="data row6 col2">10</td>
-<td id="T_0bc3a_row6_col3" class="data row6 col3">0.0</td>
-<td id="T_0bc3a_row6_col4" class="data row6 col4">1,783.0</td>
-<td id="T_0bc3a_row6_col5" class="data row6 col5">11,128.0</td>
+<td id="T_8a689_row6_col0" class="data row6 col0">pobfem</td>
+<td id="T_8a689_row6_col1" class="data row6 col1">Población femenina</td>
+<td id="T_8a689_row6_col2" class="data row6 col2">10</td>
+<td id="T_8a689_row6_col3" class="data row6 col3">0.0</td>
+<td id="T_8a689_row6_col4" class="data row6 col4">1,783.0</td>
+<td id="T_8a689_row6_col5" class="data row6 col5">11,128.0</td>
 </tr>
 <tr class="even">
-<td id="T_0bc3a_row7_col0" class="data row7 col0">pobmas</td>
-<td id="T_0bc3a_row7_col1" class="data row7 col1">Población masculina</td>
-<td id="T_0bc3a_row7_col2" class="data row7 col2">10</td>
-<td id="T_0bc3a_row7_col3" class="data row7 col3">0.0</td>
-<td id="T_0bc3a_row7_col4" class="data row7 col4">1,616.0</td>
-<td id="T_0bc3a_row7_col5" class="data row7 col5">10,616.0</td>
+<td id="T_8a689_row7_col0" class="data row7 col0">pobmas</td>
+<td id="T_8a689_row7_col1" class="data row7 col1">Población masculina</td>
+<td id="T_8a689_row7_col2" class="data row7 col2">10</td>
+<td id="T_8a689_row7_col3" class="data row7 col3">0.0</td>
+<td id="T_8a689_row7_col4" class="data row7 col4">1,616.0</td>
+<td id="T_8a689_row7_col5" class="data row7 col5">10,616.0</td>
 </tr>
 <tr class="odd">
-<td id="T_0bc3a_row8_col0" class="data row8 col0">p_18ymas</td>
-<td id="T_0bc3a_row8_col1" class="data row8 col1">Población de 18 años y más</td>
-<td id="T_0bc3a_row8_col2" class="data row8 col2">10</td>
-<td id="T_0bc3a_row8_col3" class="data row8 col3">0.0</td>
-<td id="T_0bc3a_row8_col4" class="data row8 col4">2,669.0</td>
-<td id="T_0bc3a_row8_col5" class="data row8 col5">17,180.0</td>
+<td id="T_8a689_row8_col0" class="data row8 col0">p_18ymas</td>
+<td id="T_8a689_row8_col1" class="data row8 col1">Población de 18 años y más</td>
+<td id="T_8a689_row8_col2" class="data row8 col2">10</td>
+<td id="T_8a689_row8_col3" class="data row8 col3">0.0</td>
+<td id="T_8a689_row8_col4" class="data row8 col4">2,669.0</td>
+<td id="T_8a689_row8_col5" class="data row8 col5">17,180.0</td>
 </tr>
 <tr class="even">
-<td id="T_0bc3a_row9_col0" class="data row9 col0">p_60ymas</td>
-<td id="T_0bc3a_row9_col1" class="data row9 col1">Población de 60 años y más</td>
-<td id="T_0bc3a_row9_col2" class="data row9 col2">17</td>
-<td id="T_0bc3a_row9_col3" class="data row9 col3">0.0</td>
-<td id="T_0bc3a_row9_col4" class="data row9 col4">582.5</td>
-<td id="T_0bc3a_row9_col5" class="data row9 col5">2,703.0</td>
+<td id="T_8a689_row9_col0" class="data row9 col0">p_60ymas</td>
+<td id="T_8a689_row9_col1" class="data row9 col1">Población de 60 años y más</td>
+<td id="T_8a689_row9_col2" class="data row9 col2">17</td>
+<td id="T_8a689_row9_col3" class="data row9 col3">0.0</td>
+<td id="T_8a689_row9_col4" class="data row9 col4">582.5</td>
+<td id="T_8a689_row9_col5" class="data row9 col5">2,703.0</td>
 </tr>
 <tr class="odd">
-<td id="T_0bc3a_row10_col0" class="data row10 col0">graproes</td>
-<td id="T_0bc3a_row10_col1" class="data row10 col1">Grado promedio de escolaridad</td>
-<td id="T_0bc3a_row10_col2" class="data row10 col2">10</td>
-<td id="T_0bc3a_row10_col3" class="data row10 col3">0.0</td>
-<td id="T_0bc3a_row10_col4" class="data row10 col4">11.4</td>
-<td id="T_0bc3a_row10_col5" class="data row10 col5">16.1</td>
+<td id="T_8a689_row10_col0" class="data row10 col0">graproes</td>
+<td id="T_8a689_row10_col1" class="data row10 col1">Grado promedio de escolaridad</td>
+<td id="T_8a689_row10_col2" class="data row10 col2">10</td>
+<td id="T_8a689_row10_col3" class="data row10 col3">0.0</td>
+<td id="T_8a689_row10_col4" class="data row10 col4">11.4</td>
+<td id="T_8a689_row10_col5" class="data row10 col5">16.1</td>
 </tr>
 <tr class="even">
-<td id="T_0bc3a_row11_col0" class="data row11 col0">pea</td>
-<td id="T_0bc3a_row11_col1" class="data row11 col1">Población económicamente activa</td>
-<td id="T_0bc3a_row11_col2" class="data row11 col2">10</td>
-<td id="T_0bc3a_row11_col3" class="data row11 col3">0.0</td>
-<td id="T_0bc3a_row11_col4" class="data row11 col4">1,867.0</td>
-<td id="T_0bc3a_row11_col5" class="data row11 col5">13,648.0</td>
+<td id="T_8a689_row11_col0" class="data row11 col0">pea</td>
+<td id="T_8a689_row11_col1" class="data row11 col1">Población económicamente activa</td>
+<td id="T_8a689_row11_col2" class="data row11 col2">10</td>
+<td id="T_8a689_row11_col3" class="data row11 col3">0.0</td>
+<td id="T_8a689_row11_col4" class="data row11 col4">1,867.0</td>
+<td id="T_8a689_row11_col5" class="data row11 col5">13,648.0</td>
 </tr>
 <tr class="odd">
-<td id="T_0bc3a_row12_col0" class="data row12 col0">pocupada</td>
-<td id="T_0bc3a_row12_col1" class="data row12 col1">Población ocupada</td>
-<td id="T_0bc3a_row12_col2" class="data row12 col2">10</td>
-<td id="T_0bc3a_row12_col3" class="data row12 col3">0.0</td>
-<td id="T_0bc3a_row12_col4" class="data row12 col4">1,820.0</td>
-<td id="T_0bc3a_row12_col5" class="data row12 col5">13,335.0</td>
+<td id="T_8a689_row12_col0" class="data row12 col0">pocupada</td>
+<td id="T_8a689_row12_col1" class="data row12 col1">Población ocupada</td>
+<td id="T_8a689_row12_col2" class="data row12 col2">10</td>
+<td id="T_8a689_row12_col3" class="data row12 col3">0.0</td>
+<td id="T_8a689_row12_col4" class="data row12 col4">1,820.0</td>
+<td id="T_8a689_row12_col5" class="data row12 col5">13,335.0</td>
 </tr>
 <tr class="even">
-<td id="T_0bc3a_row13_col0" class="data row13 col0">vivpar_hab</td>
-<td id="T_0bc3a_row13_col1" class="data row13 col1">Viviendas particulares habitadas (con información de ocupantes)</td>
-<td id="T_0bc3a_row13_col2" class="data row13 col2">12</td>
-<td id="T_0bc3a_row13_col3" class="data row13 col3">0.0</td>
-<td id="T_0bc3a_row13_col4" class="data row13 col4">964.0</td>
-<td id="T_0bc3a_row13_col5" class="data row13 col5">6,297.0</td>
+<td id="T_8a689_row13_col0" class="data row13 col0">vivpar_hab</td>
+<td id="T_8a689_row13_col1" class="data row13 col1">Viviendas particulares habitadas (con información de ocupantes)</td>
+<td id="T_8a689_row13_col2" class="data row13 col2">12</td>
+<td id="T_8a689_row13_col3" class="data row13 col3">0.0</td>
+<td id="T_8a689_row13_col4" class="data row13 col4">964.0</td>
+<td id="T_8a689_row13_col5" class="data row13 col5">6,297.0</td>
 </tr>
 <tr class="odd">
-<td id="T_0bc3a_row14_col0" class="data row14 col0">tvivparhab</td>
-<td id="T_0bc3a_row14_col1" class="data row14 col1">Total de viviendas particulares habitadas</td>
-<td id="T_0bc3a_row14_col2" class="data row14 col2">11</td>
-<td id="T_0bc3a_row14_col3" class="data row14 col3">0.0</td>
-<td id="T_0bc3a_row14_col4" class="data row14 col4">1,006.5</td>
-<td id="T_0bc3a_row14_col5" class="data row14 col5">8,070.0</td>
+<td id="T_8a689_row14_col0" class="data row14 col0">tvivparhab</td>
+<td id="T_8a689_row14_col1" class="data row14 col1">Total de viviendas particulares habitadas</td>
+<td id="T_8a689_row14_col2" class="data row14 col2">11</td>
+<td id="T_8a689_row14_col3" class="data row14 col3">0.0</td>
+<td id="T_8a689_row14_col4" class="data row14 col4">1,006.5</td>
+<td id="T_8a689_row14_col5" class="data row14 col5">8,070.0</td>
 </tr>
 <tr class="even">
-<td id="T_0bc3a_row15_col0" class="data row15 col0">tvivhab</td>
-<td id="T_0bc3a_row15_col1" class="data row15 col1">Total de viviendas habitadas (particulares y colectivas)</td>
-<td id="T_0bc3a_row15_col2" class="data row15 col2">0</td>
-<td id="T_0bc3a_row15_col3" class="data row15 col3">0.0</td>
-<td id="T_0bc3a_row15_col4" class="data row15 col4">1,004.0</td>
-<td id="T_0bc3a_row15_col5" class="data row15 col5">8,070.0</td>
+<td id="T_8a689_row15_col0" class="data row15 col0">tvivhab</td>
+<td id="T_8a689_row15_col1" class="data row15 col1">Total de viviendas habitadas (particulares y colectivas)</td>
+<td id="T_8a689_row15_col2" class="data row15 col2">0</td>
+<td id="T_8a689_row15_col3" class="data row15 col3">0.0</td>
+<td id="T_8a689_row15_col4" class="data row15 col4">1,004.0</td>
+<td id="T_8a689_row15_col5" class="data row15 col5">8,070.0</td>
 </tr>
 <tr class="odd">
-<td id="T_0bc3a_row16_col0" class="data row16 col0">vph_autom</td>
-<td id="T_0bc3a_row16_col1" class="data row16 col1">Viviendas particulares habitadas con automóvil o camioneta</td>
-<td id="T_0bc3a_row16_col2" class="data row16 col2">20</td>
-<td id="T_0bc3a_row16_col3" class="data row16 col3">0.0</td>
-<td id="T_0bc3a_row16_col4" class="data row16 col4">455.0</td>
-<td id="T_0bc3a_row16_col5" class="data row16 col5">6,072.0</td>
+<td id="T_8a689_row16_col0" class="data row16 col0">vph_autom</td>
+<td id="T_8a689_row16_col1" class="data row16 col1">Viviendas particulares habitadas con automóvil o camioneta</td>
+<td id="T_8a689_row16_col2" class="data row16 col2">20</td>
+<td id="T_8a689_row16_col3" class="data row16 col3">0.0</td>
+<td id="T_8a689_row16_col4" class="data row16 col4">455.0</td>
+<td id="T_8a689_row16_col5" class="data row16 col5">6,072.0</td>
 </tr>
 <tr class="even">
-<td id="T_0bc3a_row17_col0" class="data row17 col0">vph_inter</td>
-<td id="T_0bc3a_row17_col1" class="data row17 col1">Viviendas particulares habitadas con internet</td>
-<td id="T_0bc3a_row17_col2" class="data row17 col2">15</td>
-<td id="T_0bc3a_row17_col3" class="data row17 col3">0.0</td>
-<td id="T_0bc3a_row17_col4" class="data row17 col4">750.0</td>
-<td id="T_0bc3a_row17_col5" class="data row17 col5">7,512.0</td>
+<td id="T_8a689_row17_col0" class="data row17 col0">vph_inter</td>
+<td id="T_8a689_row17_col1" class="data row17 col1">Viviendas particulares habitadas con internet</td>
+<td id="T_8a689_row17_col2" class="data row17 col2">15</td>
+<td id="T_8a689_row17_col3" class="data row17 col3">0.0</td>
+<td id="T_8a689_row17_col4" class="data row17 col4">750.0</td>
+<td id="T_8a689_row17_col5" class="data row17 col5">7,512.0</td>
 </tr>
 <tr class="odd">
-<td id="T_0bc3a_row18_col0" class="data row18 col0">sin_poblacion</td>
-<td id="T_0bc3a_row18_col1" class="data row18 col1">Marca: AGEB sin población</td>
-<td id="T_0bc3a_row18_col2" class="data row18 col2">0</td>
-<td id="T_0bc3a_row18_col3" class="data row18 col3">—</td>
-<td id="T_0bc3a_row18_col4" class="data row18 col4">—</td>
-<td id="T_0bc3a_row18_col5" class="data row18 col5">—</td>
+<td id="T_8a689_row18_col0" class="data row18 col0">sin_poblacion</td>
+<td id="T_8a689_row18_col1" class="data row18 col1">Marca: AGEB sin población</td>
+<td id="T_8a689_row18_col2" class="data row18 col2">0</td>
+<td id="T_8a689_row18_col3" class="data row18 col3">—</td>
+<td id="T_8a689_row18_col4" class="data row18 col4">—</td>
+<td id="T_8a689_row18_col5" class="data row18 col5">—</td>
 </tr>
 <tr class="even">
-<td id="T_0bc3a_row19_col0" class="data row19 col0">con_suprimidos</td>
-<td id="T_0bc3a_row19_col1" class="data row19 col1">Marca: AGEB con algún indicador oculto</td>
-<td id="T_0bc3a_row19_col2" class="data row19 col2">0</td>
-<td id="T_0bc3a_row19_col3" class="data row19 col3">—</td>
-<td id="T_0bc3a_row19_col4" class="data row19 col4">—</td>
-<td id="T_0bc3a_row19_col5" class="data row19 col5">—</td>
+<td id="T_8a689_row19_col0" class="data row19 col0">con_suprimidos</td>
+<td id="T_8a689_row19_col1" class="data row19 col1">Marca: AGEB con algún indicador oculto</td>
+<td id="T_8a689_row19_col2" class="data row19 col2">0</td>
+<td id="T_8a689_row19_col3" class="data row19 col3">—</td>
+<td id="T_8a689_row19_col4" class="data row19 col4">—</td>
+<td id="T_8a689_row19_col5" class="data row19 col5">—</td>
 </tr>
 </tbody>
 </table>
@@ -2918,76 +2918,76 @@ Tabla 2: Variables de la tabla por AGEB (universo del modelo). Nulos: valores o
 Tabla 3: Cifras control del DENUE de la Ciudad de México por edición.
 </figcaption>
 <div aria-describedby="tbl-cifras-denue-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="7">
+<div class="cell-output cell-output-display" data-execution_count="37">
 <style type="text/css">
 </style>
 
-<table id="T_496b3" class="cell caption-top table table-sm table-striped small">
+<table id="T_45844" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_496b3_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Edición</th>
-<th id="T_496b3_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Establecimientos</th>
-<th id="T_496b3_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Coordenadas fuera de la CDMX</th>
-<th id="T_496b3_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Fecha de alta inválida</th>
-<th id="T_496b3_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Salones (812110)</th>
+<th id="T_45844_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Edición</th>
+<th id="T_45844_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Establecimientos</th>
+<th id="T_45844_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Coordenadas fuera de la CDMX</th>
+<th id="T_45844_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Fecha de alta inválida</th>
+<th id="T_45844_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Salones (812110)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_496b3_row0_col0" class="data row0 col0">2021-05</td>
-<td id="T_496b3_row0_col1" class="data row0 col1">474,046</td>
-<td id="T_496b3_row0_col2" class="data row0 col2">68</td>
-<td id="T_496b3_row0_col3" class="data row0 col3">0</td>
-<td id="T_496b3_row0_col4" class="data row0 col4">20,288</td>
+<td id="T_45844_row0_col0" class="data row0 col0">2021-05</td>
+<td id="T_45844_row0_col1" class="data row0 col1">474,046</td>
+<td id="T_45844_row0_col2" class="data row0 col2">68</td>
+<td id="T_45844_row0_col3" class="data row0 col3">0</td>
+<td id="T_45844_row0_col4" class="data row0 col4">20,288</td>
 </tr>
 <tr class="even">
-<td id="T_496b3_row1_col0" class="data row1 col0">2021-11</td>
-<td id="T_496b3_row1_col1" class="data row1 col1">474,333</td>
-<td id="T_496b3_row1_col2" class="data row1 col2">0</td>
-<td id="T_496b3_row1_col3" class="data row1 col3">0</td>
-<td id="T_496b3_row1_col4" class="data row1 col4">20,323</td>
+<td id="T_45844_row1_col0" class="data row1 col0">2021-11</td>
+<td id="T_45844_row1_col1" class="data row1 col1">474,333</td>
+<td id="T_45844_row1_col2" class="data row1 col2">0</td>
+<td id="T_45844_row1_col3" class="data row1 col3">0</td>
+<td id="T_45844_row1_col4" class="data row1 col4">20,323</td>
 </tr>
 <tr class="odd">
-<td id="T_496b3_row2_col0" class="data row2 col0">2022-05</td>
-<td id="T_496b3_row2_col1" class="data row2 col1">474,306</td>
-<td id="T_496b3_row2_col2" class="data row2 col2">0</td>
-<td id="T_496b3_row2_col3" class="data row2 col3">0</td>
-<td id="T_496b3_row2_col4" class="data row2 col4">20,321</td>
+<td id="T_45844_row2_col0" class="data row2 col0">2022-05</td>
+<td id="T_45844_row2_col1" class="data row2 col1">474,306</td>
+<td id="T_45844_row2_col2" class="data row2 col2">0</td>
+<td id="T_45844_row2_col3" class="data row2 col3">0</td>
+<td id="T_45844_row2_col4" class="data row2 col4">20,321</td>
 </tr>
 <tr class="even">
-<td id="T_496b3_row3_col0" class="data row3 col0">2022-11</td>
-<td id="T_496b3_row3_col1" class="data row3 col1">474,323</td>
-<td id="T_496b3_row3_col2" class="data row3 col2">1</td>
-<td id="T_496b3_row3_col3" class="data row3 col3">0</td>
-<td id="T_496b3_row3_col4" class="data row3 col4">20,322</td>
+<td id="T_45844_row3_col0" class="data row3 col0">2022-11</td>
+<td id="T_45844_row3_col1" class="data row3 col1">474,323</td>
+<td id="T_45844_row3_col2" class="data row3 col2">1</td>
+<td id="T_45844_row3_col3" class="data row3 col3">0</td>
+<td id="T_45844_row3_col4" class="data row3 col4">20,322</td>
 </tr>
 <tr class="odd">
-<td id="T_496b3_row4_col0" class="data row4 col0">2024-05</td>
-<td id="T_496b3_row4_col1" class="data row4 col1">476,096</td>
-<td id="T_496b3_row4_col2" class="data row4 col2">3</td>
-<td id="T_496b3_row4_col3" class="data row4 col3">1</td>
-<td id="T_496b3_row4_col4" class="data row4 col4">20,408</td>
+<td id="T_45844_row4_col0" class="data row4 col0">2024-05</td>
+<td id="T_45844_row4_col1" class="data row4 col1">476,096</td>
+<td id="T_45844_row4_col2" class="data row4 col2">3</td>
+<td id="T_45844_row4_col3" class="data row4 col3">1</td>
+<td id="T_45844_row4_col4" class="data row4 col4">20,408</td>
 </tr>
 <tr class="even">
-<td id="T_496b3_row5_col0" class="data row5 col0">2025-05</td>
-<td id="T_496b3_row5_col1" class="data row5 col1">460,762</td>
-<td id="T_496b3_row5_col2" class="data row5 col2">0</td>
-<td id="T_496b3_row5_col3" class="data row5 col3">0</td>
-<td id="T_496b3_row5_col4" class="data row5 col4">23,467</td>
+<td id="T_45844_row5_col0" class="data row5 col0">2025-05</td>
+<td id="T_45844_row5_col1" class="data row5 col1">460,762</td>
+<td id="T_45844_row5_col2" class="data row5 col2">0</td>
+<td id="T_45844_row5_col3" class="data row5 col3">0</td>
+<td id="T_45844_row5_col4" class="data row5 col4">23,467</td>
 </tr>
 <tr class="odd">
-<td id="T_496b3_row6_col0" class="data row6 col0">2026-05</td>
-<td id="T_496b3_row6_col1" class="data row6 col1">462,732</td>
-<td id="T_496b3_row6_col2" class="data row6 col2">2</td>
-<td id="T_496b3_row6_col3" class="data row6 col3">0</td>
-<td id="T_496b3_row6_col4" class="data row6 col4">23,535</td>
+<td id="T_45844_row6_col0" class="data row6 col0">2026-05</td>
+<td id="T_45844_row6_col1" class="data row6 col1">462,732</td>
+<td id="T_45844_row6_col2" class="data row6 col2">2</td>
+<td id="T_45844_row6_col3" class="data row6 col3">0</td>
+<td id="T_45844_row6_col4" class="data row6 col4">23,535</td>
 </tr>
 <tr class="even">
-<td id="T_496b3_row7_col0" class="data row7 col0">2026-11</td>
-<td id="T_496b3_row7_col1" class="data row7 col1">463,740</td>
-<td id="T_496b3_row7_col2" class="data row7 col2">2</td>
-<td id="T_496b3_row7_col3" class="data row7 col3">0</td>
-<td id="T_496b3_row7_col4" class="data row7 col4">23,565</td>
+<td id="T_45844_row7_col0" class="data row7 col0">2026-11</td>
+<td id="T_45844_row7_col1" class="data row7 col1">463,740</td>
+<td id="T_45844_row7_col2" class="data row7 col2">2</td>
+<td id="T_45844_row7_col3" class="data row7 col3">0</td>
+<td id="T_45844_row7_col4" class="data row7 col4">23,565</td>
 </tr>
 </tbody>
 </table>
@@ -3025,77 +3025,77 @@ Figura 3: Establecimientos de la edición 2026-05 por mes de incorporación al 
 Tabla 4: Movimientos de salones de belleza entre ediciones consecutivas, por <code>id</code>.
 </figcaption>
 <div aria-describedby="tbl-movimientos-salones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="8">
+<div class="cell-output cell-output-display" data-execution_count="38">
 <style type="text/css">
 </style>
 
-<table id="T_112bf" class="cell caption-top table table-sm table-striped small">
+<table id="T_f4f85" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_112bf_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Ventana</th>
-<th id="T_112bf_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Salones al inicio</th>
-<th id="T_112bf_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Altas</th>
-<th id="T_112bf_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Altas del lote 2024-11</th>
-<th id="T_112bf_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Bajas</th>
-<th id="T_112bf_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Salones al final</th>
+<th id="T_f4f85_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Ventana</th>
+<th id="T_f4f85_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Salones al inicio</th>
+<th id="T_f4f85_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Altas</th>
+<th id="T_f4f85_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Altas del lote 2024-11</th>
+<th id="T_f4f85_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Bajas</th>
+<th id="T_f4f85_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Salones al final</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_112bf_row0_col0" class="data row0 col0">2021-05 → 2021-11</td>
-<td id="T_112bf_row0_col1" class="data row0 col1">20,288</td>
-<td id="T_112bf_row0_col2" class="data row0 col2">35</td>
-<td id="T_112bf_row0_col3" class="data row0 col3">0</td>
-<td id="T_112bf_row0_col4" class="data row0 col4">0</td>
-<td id="T_112bf_row0_col5" class="data row0 col5">20,323</td>
+<td id="T_f4f85_row0_col0" class="data row0 col0">2021-05 → 2021-11</td>
+<td id="T_f4f85_row0_col1" class="data row0 col1">20,288</td>
+<td id="T_f4f85_row0_col2" class="data row0 col2">35</td>
+<td id="T_f4f85_row0_col3" class="data row0 col3">0</td>
+<td id="T_f4f85_row0_col4" class="data row0 col4">0</td>
+<td id="T_f4f85_row0_col5" class="data row0 col5">20,323</td>
 </tr>
 <tr class="even">
-<td id="T_112bf_row1_col0" class="data row1 col0">2021-11 → 2022-05</td>
-<td id="T_112bf_row1_col1" class="data row1 col1">20,323</td>
-<td id="T_112bf_row1_col2" class="data row1 col2">0</td>
-<td id="T_112bf_row1_col3" class="data row1 col3">0</td>
-<td id="T_112bf_row1_col4" class="data row1 col4">2</td>
-<td id="T_112bf_row1_col5" class="data row1 col5">20,321</td>
+<td id="T_f4f85_row1_col0" class="data row1 col0">2021-11 → 2022-05</td>
+<td id="T_f4f85_row1_col1" class="data row1 col1">20,323</td>
+<td id="T_f4f85_row1_col2" class="data row1 col2">0</td>
+<td id="T_f4f85_row1_col3" class="data row1 col3">0</td>
+<td id="T_f4f85_row1_col4" class="data row1 col4">2</td>
+<td id="T_f4f85_row1_col5" class="data row1 col5">20,321</td>
 </tr>
 <tr class="odd">
-<td id="T_112bf_row2_col0" class="data row2 col0">2022-05 → 2022-11</td>
-<td id="T_112bf_row2_col1" class="data row2 col1">20,321</td>
-<td id="T_112bf_row2_col2" class="data row2 col2">1</td>
-<td id="T_112bf_row2_col3" class="data row2 col3">0</td>
-<td id="T_112bf_row2_col4" class="data row2 col4">0</td>
-<td id="T_112bf_row2_col5" class="data row2 col5">20,322</td>
+<td id="T_f4f85_row2_col0" class="data row2 col0">2022-05 → 2022-11</td>
+<td id="T_f4f85_row2_col1" class="data row2 col1">20,321</td>
+<td id="T_f4f85_row2_col2" class="data row2 col2">1</td>
+<td id="T_f4f85_row2_col3" class="data row2 col3">0</td>
+<td id="T_f4f85_row2_col4" class="data row2 col4">0</td>
+<td id="T_f4f85_row2_col5" class="data row2 col5">20,322</td>
 </tr>
 <tr class="even">
-<td id="T_112bf_row3_col0" class="data row3 col0">2022-11 → 2024-05</td>
-<td id="T_112bf_row3_col1" class="data row3 col1">20,322</td>
-<td id="T_112bf_row3_col2" class="data row3 col2">124</td>
-<td id="T_112bf_row3_col3" class="data row3 col3">0</td>
-<td id="T_112bf_row3_col4" class="data row3 col4">38</td>
-<td id="T_112bf_row3_col5" class="data row3 col5">20,408</td>
+<td id="T_f4f85_row3_col0" class="data row3 col0">2022-11 → 2024-05</td>
+<td id="T_f4f85_row3_col1" class="data row3 col1">20,322</td>
+<td id="T_f4f85_row3_col2" class="data row3 col2">124</td>
+<td id="T_f4f85_row3_col3" class="data row3 col3">0</td>
+<td id="T_f4f85_row3_col4" class="data row3 col4">38</td>
+<td id="T_f4f85_row3_col5" class="data row3 col5">20,408</td>
 </tr>
 <tr class="odd">
-<td id="T_112bf_row4_col0" class="data row4 col0">2024-05 → 2025-05</td>
-<td id="T_112bf_row4_col1" class="data row4 col1">20,408</td>
-<td id="T_112bf_row4_col2" class="data row4 col2">10,666</td>
-<td id="T_112bf_row4_col3" class="data row4 col3">9,632</td>
-<td id="T_112bf_row4_col4" class="data row4 col4">7,607</td>
-<td id="T_112bf_row4_col5" class="data row4 col5">23,467</td>
+<td id="T_f4f85_row4_col0" class="data row4 col0">2024-05 → 2025-05</td>
+<td id="T_f4f85_row4_col1" class="data row4 col1">20,408</td>
+<td id="T_f4f85_row4_col2" class="data row4 col2">10,666</td>
+<td id="T_f4f85_row4_col3" class="data row4 col3">9,632</td>
+<td id="T_f4f85_row4_col4" class="data row4 col4">7,607</td>
+<td id="T_f4f85_row4_col5" class="data row4 col5">23,467</td>
 </tr>
 <tr class="even">
-<td id="T_112bf_row5_col0" class="data row5 col0">2025-05 → 2026-05</td>
-<td id="T_112bf_row5_col1" class="data row5 col1">23,467</td>
-<td id="T_112bf_row5_col2" class="data row5 col2">68</td>
-<td id="T_112bf_row5_col3" class="data row5 col3">0</td>
-<td id="T_112bf_row5_col4" class="data row5 col4">0</td>
-<td id="T_112bf_row5_col5" class="data row5 col5">23,535</td>
+<td id="T_f4f85_row5_col0" class="data row5 col0">2025-05 → 2026-05</td>
+<td id="T_f4f85_row5_col1" class="data row5 col1">23,467</td>
+<td id="T_f4f85_row5_col2" class="data row5 col2">68</td>
+<td id="T_f4f85_row5_col3" class="data row5 col3">0</td>
+<td id="T_f4f85_row5_col4" class="data row5 col4">0</td>
+<td id="T_f4f85_row5_col5" class="data row5 col5">23,535</td>
 </tr>
 <tr class="odd">
-<td id="T_112bf_row6_col0" class="data row6 col0">2026-05 → 2026-11</td>
-<td id="T_112bf_row6_col1" class="data row6 col1">23,535</td>
-<td id="T_112bf_row6_col2" class="data row6 col2">30</td>
-<td id="T_112bf_row6_col3" class="data row6 col3">0</td>
-<td id="T_112bf_row6_col4" class="data row6 col4">0</td>
-<td id="T_112bf_row6_col5" class="data row6 col5">23,565</td>
+<td id="T_f4f85_row6_col0" class="data row6 col0">2026-05 → 2026-11</td>
+<td id="T_f4f85_row6_col1" class="data row6 col1">23,535</td>
+<td id="T_f4f85_row6_col2" class="data row6 col2">30</td>
+<td id="T_f4f85_row6_col3" class="data row6 col3">0</td>
+<td id="T_f4f85_row6_col4" class="data row6 col4">0</td>
+<td id="T_f4f85_row6_col5" class="data row6 col5">23,565</td>
 </tr>
 </tbody>
 </table>
@@ -3127,121 +3127,121 @@ Figura 4: Clases SCIAN que pasan cada criterio del embudo, de forma acumulada (
 Tabla 5: Clases finalistas en el DENUE 2026-05. Cobertura: % de AGEB con al menos un establecimiento; entorno: correlación del conteo por AGEB con el resto de la actividad económica.
 </figcaption>
 <div aria-describedby="tbl-finalistas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="9">
+<div class="cell-output cell-output-display" data-execution_count="39">
 <style type="text/css">
 </style>
 
-<table id="T_46719" class="cell caption-top table table-sm table-striped small">
+<table id="T_82e82" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_46719_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">SCIAN</th>
-<th id="T_46719_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Giro</th>
-<th id="T_46719_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Establecimientos</th>
-<th id="T_46719_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Cobertura (%)</th>
-<th id="T_46719_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Micro (%)</th>
-<th id="T_46719_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Lote 2024-11 (%)</th>
-<th id="T_46719_level0_col6" class="col_heading level0 col6" data-quarto-table-cell-role="th">Entorno</th>
+<th id="T_82e82_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">SCIAN</th>
+<th id="T_82e82_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Giro</th>
+<th id="T_82e82_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Establecimientos</th>
+<th id="T_82e82_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Cobertura (%)</th>
+<th id="T_82e82_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Micro (%)</th>
+<th id="T_82e82_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Lote 2024-11 (%)</th>
+<th id="T_82e82_level0_col6" class="col_heading level0 col6" data-quarto-table-cell-role="th">Entorno</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_46719_row0_col0" class="data row0 col0">812110</td>
-<td id="T_46719_row0_col1" class="data row0 col1">Salones de belleza</td>
-<td id="T_46719_row0_col2" class="data row0 col2">23,535</td>
-<td id="T_46719_row0_col3" class="data row0 col3">82</td>
-<td id="T_46719_row0_col4" class="data row0 col4">97</td>
-<td id="T_46719_row0_col5" class="data row0 col5">41</td>
-<td id="T_46719_row0_col6" class="data row0 col6">0.86</td>
+<td id="T_82e82_row0_col0" class="data row0 col0">812110</td>
+<td id="T_82e82_row0_col1" class="data row0 col1">Salones de belleza</td>
+<td id="T_82e82_row0_col2" class="data row0 col2">23,535</td>
+<td id="T_82e82_row0_col3" class="data row0 col3">82</td>
+<td id="T_82e82_row0_col4" class="data row0 col4">97</td>
+<td id="T_82e82_row0_col5" class="data row0 col5">41</td>
+<td id="T_82e82_row0_col6" class="data row0 col6">0.86</td>
 </tr>
 <tr class="even">
-<td id="T_46719_row1_col0" class="data row1 col0">812210</td>
-<td id="T_46719_row1_col1" class="data row1 col1">Lavanderías y tintorerías</td>
-<td id="T_46719_row1_col2" class="data row1 col2">5,229</td>
-<td id="T_46719_row1_col3" class="data row1 col3">66</td>
-<td id="T_46719_row1_col4" class="data row1 col4">97</td>
-<td id="T_46719_row1_col5" class="data row1 col5">21</td>
-<td id="T_46719_row1_col6" class="data row1 col6">0.65</td>
+<td id="T_82e82_row1_col0" class="data row1 col0">812210</td>
+<td id="T_82e82_row1_col1" class="data row1 col1">Lavanderías y tintorerías</td>
+<td id="T_82e82_row1_col2" class="data row1 col2">5,229</td>
+<td id="T_82e82_row1_col3" class="data row1 col3">66</td>
+<td id="T_82e82_row1_col4" class="data row1 col4">97</td>
+<td id="T_82e82_row1_col5" class="data row1 col5">21</td>
+<td id="T_82e82_row1_col6" class="data row1 col6">0.65</td>
 </tr>
 <tr class="odd">
-<td id="T_46719_row2_col0" class="data row2 col0">811111</td>
-<td id="T_46719_row2_col1" class="data row2 col1">Talleres mecánicos</td>
-<td id="T_46719_row2_col2" class="data row2 col2">5,153</td>
-<td id="T_46719_row2_col3" class="data row2 col3">60</td>
-<td id="T_46719_row2_col4" class="data row2 col4">94</td>
-<td id="T_46719_row2_col5" class="data row2 col5">25</td>
-<td id="T_46719_row2_col6" class="data row2 col6">0.59</td>
+<td id="T_82e82_row2_col0" class="data row2 col0">811111</td>
+<td id="T_82e82_row2_col1" class="data row2 col1">Talleres mecánicos</td>
+<td id="T_82e82_row2_col2" class="data row2 col2">5,153</td>
+<td id="T_82e82_row2_col3" class="data row2 col3">60</td>
+<td id="T_82e82_row2_col4" class="data row2 col4">94</td>
+<td id="T_82e82_row2_col5" class="data row2 col5">25</td>
+<td id="T_82e82_row2_col6" class="data row2 col6">0.59</td>
 </tr>
 <tr class="even">
-<td id="T_46719_row3_col0" class="data row3 col0">465311</td>
-<td id="T_46719_row3_col1" class="data row3 col1">Papelerías</td>
-<td id="T_46719_row3_col2" class="data row3 col2">12,213</td>
-<td id="T_46719_row3_col3" class="data row3 col3">79</td>
-<td id="T_46719_row3_col4" class="data row3 col4">98</td>
-<td id="T_46719_row3_col5" class="data row3 col5">23</td>
-<td id="T_46719_row3_col6" class="data row3 col6">0.72</td>
+<td id="T_82e82_row3_col0" class="data row3 col0">465311</td>
+<td id="T_82e82_row3_col1" class="data row3 col1">Papelerías</td>
+<td id="T_82e82_row3_col2" class="data row3 col2">12,213</td>
+<td id="T_82e82_row3_col3" class="data row3 col3">79</td>
+<td id="T_82e82_row3_col4" class="data row3 col4">98</td>
+<td id="T_82e82_row3_col5" class="data row3 col5">23</td>
+<td id="T_82e82_row3_col6" class="data row3 col6">0.72</td>
 </tr>
 <tr class="odd">
-<td id="T_46719_row4_col0" class="data row4 col0">722514</td>
-<td id="T_46719_row4_col1" class="data row4 col1">Taquerías</td>
-<td id="T_46719_row4_col2" class="data row4 col2">10,295</td>
-<td id="T_46719_row4_col3" class="data row4 col3">72</td>
-<td id="T_46719_row4_col4" class="data row4 col4">89</td>
-<td id="T_46719_row4_col5" class="data row4 col5">30</td>
-<td id="T_46719_row4_col6" class="data row4 col6">0.81</td>
+<td id="T_82e82_row4_col0" class="data row4 col0">722514</td>
+<td id="T_82e82_row4_col1" class="data row4 col1">Taquerías</td>
+<td id="T_82e82_row4_col2" class="data row4 col2">10,295</td>
+<td id="T_82e82_row4_col3" class="data row4 col3">72</td>
+<td id="T_82e82_row4_col4" class="data row4 col4">89</td>
+<td id="T_82e82_row4_col5" class="data row4 col5">30</td>
+<td id="T_82e82_row4_col6" class="data row4 col6">0.81</td>
 </tr>
 <tr class="even">
-<td id="T_46719_row5_col0" class="data row5 col0">461110</td>
-<td id="T_46719_row5_col1" class="data row5 col1">Abarrotes</td>
-<td id="T_46719_row5_col2" class="data row5 col2">38,996</td>
-<td id="T_46719_row5_col3" class="data row5 col3">92</td>
-<td id="T_46719_row5_col4" class="data row5 col4">99</td>
-<td id="T_46719_row5_col5" class="data row5 col5">25</td>
-<td id="T_46719_row5_col6" class="data row5 col6">0.65</td>
+<td id="T_82e82_row5_col0" class="data row5 col0">461110</td>
+<td id="T_82e82_row5_col1" class="data row5 col1">Abarrotes</td>
+<td id="T_82e82_row5_col2" class="data row5 col2">38,996</td>
+<td id="T_82e82_row5_col3" class="data row5 col3">92</td>
+<td id="T_82e82_row5_col4" class="data row5 col4">99</td>
+<td id="T_82e82_row5_col5" class="data row5 col5">25</td>
+<td id="T_82e82_row5_col6" class="data row5 col6">0.65</td>
 </tr>
 <tr class="odd">
-<td id="T_46719_row6_col0" class="data row6 col0">621211</td>
-<td id="T_46719_row6_col1" class="data row6 col1">Consultorios dentales</td>
-<td id="T_46719_row6_col2" class="data row6 col2">7,420</td>
-<td id="T_46719_row6_col3" class="data row6 col3">68</td>
-<td id="T_46719_row6_col4" class="data row6 col4">95</td>
-<td id="T_46719_row6_col5" class="data row6 col5">27</td>
-<td id="T_46719_row6_col6" class="data row6 col6">0.73</td>
+<td id="T_82e82_row6_col0" class="data row6 col0">621211</td>
+<td id="T_82e82_row6_col1" class="data row6 col1">Consultorios dentales</td>
+<td id="T_82e82_row6_col2" class="data row6 col2">7,420</td>
+<td id="T_82e82_row6_col3" class="data row6 col3">68</td>
+<td id="T_82e82_row6_col4" class="data row6 col4">95</td>
+<td id="T_82e82_row6_col5" class="data row6 col5">27</td>
+<td id="T_82e82_row6_col6" class="data row6 col6">0.73</td>
 </tr>
 <tr class="even">
-<td id="T_46719_row7_col0" class="data row7 col0">464111</td>
-<td id="T_46719_row7_col1" class="data row7 col1">Farmacias</td>
-<td id="T_46719_row7_col2" class="data row7 col2">6,572</td>
-<td id="T_46719_row7_col3" class="data row7 col3">69</td>
-<td id="T_46719_row7_col4" class="data row7 col4">87</td>
-<td id="T_46719_row7_col5" class="data row7 col5">28</td>
-<td id="T_46719_row7_col6" class="data row7 col6">0.76</td>
+<td id="T_82e82_row7_col0" class="data row7 col0">464111</td>
+<td id="T_82e82_row7_col1" class="data row7 col1">Farmacias</td>
+<td id="T_82e82_row7_col2" class="data row7 col2">6,572</td>
+<td id="T_82e82_row7_col3" class="data row7 col3">69</td>
+<td id="T_82e82_row7_col4" class="data row7 col4">87</td>
+<td id="T_82e82_row7_col5" class="data row7 col5">28</td>
+<td id="T_82e82_row7_col6" class="data row7 col6">0.76</td>
 </tr>
 <tr class="odd">
-<td id="T_46719_row8_col0" class="data row8 col0">722511</td>
-<td id="T_46719_row8_col1" class="data row8 col1">Restaurantes a la carta</td>
-<td id="T_46719_row8_col2" class="data row8 col2">7,781</td>
-<td id="T_46719_row8_col3" class="data row8 col3">55</td>
-<td id="T_46719_row8_col4" class="data row8 col4">54</td>
-<td id="T_46719_row8_col5" class="data row8 col5">31</td>
-<td id="T_46719_row8_col6" class="data row8 col6">0.62</td>
+<td id="T_82e82_row8_col0" class="data row8 col0">722511</td>
+<td id="T_82e82_row8_col1" class="data row8 col1">Restaurantes a la carta</td>
+<td id="T_82e82_row8_col2" class="data row8 col2">7,781</td>
+<td id="T_82e82_row8_col3" class="data row8 col3">55</td>
+<td id="T_82e82_row8_col4" class="data row8 col4">54</td>
+<td id="T_82e82_row8_col5" class="data row8 col5">31</td>
+<td id="T_82e82_row8_col6" class="data row8 col6">0.62</td>
 </tr>
 <tr class="even">
-<td id="T_46719_row9_col0" class="data row9 col0">462112</td>
-<td id="T_46719_row9_col1" class="data row9 col1">Minisúper</td>
-<td id="T_46719_row9_col2" class="data row9 col2">3,065</td>
-<td id="T_46719_row9_col3" class="data row9 col3">48</td>
-<td id="T_46719_row9_col4" class="data row9 col4">10</td>
-<td id="T_46719_row9_col5" class="data row9 col5">1</td>
-<td id="T_46719_row9_col6" class="data row9 col6">0.61</td>
+<td id="T_82e82_row9_col0" class="data row9 col0">462112</td>
+<td id="T_82e82_row9_col1" class="data row9 col1">Minisúper</td>
+<td id="T_82e82_row9_col2" class="data row9 col2">3,065</td>
+<td id="T_82e82_row9_col3" class="data row9 col3">48</td>
+<td id="T_82e82_row9_col4" class="data row9 col4">10</td>
+<td id="T_82e82_row9_col5" class="data row9 col5">1</td>
+<td id="T_82e82_row9_col6" class="data row9 col6">0.61</td>
 </tr>
 <tr class="odd">
-<td id="T_46719_row10_col0" class="data row10 col0">461212</td>
-<td id="T_46719_row10_col1" class="data row10 col1">Cerveza (menudeo)</td>
-<td id="T_46719_row10_col2" class="data row10 col2">1,033</td>
-<td id="T_46719_row10_col3" class="data row10 col3">28</td>
-<td id="T_46719_row10_col4" class="data row10 col4">97</td>
-<td id="T_46719_row10_col5" class="data row10 col5">25</td>
-<td id="T_46719_row10_col6" class="data row10 col6">0.39</td>
+<td id="T_82e82_row10_col0" class="data row10 col0">461212</td>
+<td id="T_82e82_row10_col1" class="data row10 col1">Cerveza (menudeo)</td>
+<td id="T_82e82_row10_col2" class="data row10 col2">1,033</td>
+<td id="T_82e82_row10_col3" class="data row10 col3">28</td>
+<td id="T_82e82_row10_col4" class="data row10 col4">97</td>
+<td id="T_82e82_row10_col5" class="data row10 col5">25</td>
+<td id="T_82e82_row10_col6" class="data row10 col6">0.39</td>
 </tr>
 </tbody>
 </table>
@@ -3325,93 +3325,93 @@ Figura 9: Distribución por AGEB de seis variables, con su índice de Moran ent
 Tabla 6: Semejanza entre AGEB habitadas: dispersión, parte de la varianza explicada por la alcaldía e índice de Moran entre vecinas.
 </figcaption>
 <div aria-describedby="tbl-semejanza-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="10">
+<div class="cell-output cell-output-display" data-execution_count="40">
 <style type="text/css">
 </style>
 
-<table id="T_3d984" class="cell caption-top table table-sm table-striped small">
+<table id="T_4ca92" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_3d984_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Variable</th>
-<th id="T_3d984_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Mediana</th>
-<th id="T_3d984_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">P95 / P5</th>
-<th id="T_3d984_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">% de varianza por alcaldía</th>
-<th id="T_3d984_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">I de Moran</th>
-<th id="T_3d984_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Valor p</th>
+<th id="T_4ca92_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Variable</th>
+<th id="T_4ca92_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Mediana</th>
+<th id="T_4ca92_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">P95 / P5</th>
+<th id="T_4ca92_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">% de varianza por alcaldía</th>
+<th id="T_4ca92_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">I de Moran</th>
+<th id="T_4ca92_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Valor p</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_3d984_row0_col0" class="data row0 col0">Área (km²)</td>
-<td id="T_3d984_row0_col1" class="data row0 col1">0.2</td>
-<td id="T_3d984_row0_col2" class="data row0 col2">16.6</td>
-<td id="T_3d984_row0_col3" class="data row0 col3">12</td>
-<td id="T_3d984_row0_col4" class="data row0 col4">0.30</td>
-<td id="T_3d984_row0_col5" class="data row0 col5">0.002</td>
+<td id="T_4ca92_row0_col0" class="data row0 col0">Área (km²)</td>
+<td id="T_4ca92_row0_col1" class="data row0 col1">0.2</td>
+<td id="T_4ca92_row0_col2" class="data row0 col2">16.6</td>
+<td id="T_4ca92_row0_col3" class="data row0 col3">12</td>
+<td id="T_4ca92_row0_col4" class="data row0 col4">0.30</td>
+<td id="T_4ca92_row0_col5" class="data row0 col5">0.002</td>
 </tr>
 <tr class="even">
-<td id="T_3d984_row1_col0" class="data row1 col0">Población</td>
-<td id="T_3d984_row1_col1" class="data row1 col1">3,409.0</td>
-<td id="T_3d984_row1_col2" class="data row1 col2">13.8</td>
-<td id="T_3d984_row1_col3" class="data row1 col3">4</td>
-<td id="T_3d984_row1_col4" class="data row1 col4">0.32</td>
-<td id="T_3d984_row1_col5" class="data row1 col5">0.002</td>
+<td id="T_4ca92_row1_col0" class="data row1 col0">Población</td>
+<td id="T_4ca92_row1_col1" class="data row1 col1">3,409.0</td>
+<td id="T_4ca92_row1_col2" class="data row1 col2">13.8</td>
+<td id="T_4ca92_row1_col3" class="data row1 col3">4</td>
+<td id="T_4ca92_row1_col4" class="data row1 col4">0.32</td>
+<td id="T_4ca92_row1_col5" class="data row1 col5">0.002</td>
 </tr>
 <tr class="odd">
-<td id="T_3d984_row2_col0" class="data row2 col0">Habitantes por km²</td>
-<td id="T_3d984_row2_col1" class="data row2 col1">15,911.2</td>
-<td id="T_3d984_row2_col2" class="data row2 col2">14.1</td>
-<td id="T_3d984_row2_col3" class="data row2 col3">17</td>
-<td id="T_3d984_row2_col4" class="data row2 col4">0.46</td>
-<td id="T_3d984_row2_col5" class="data row2 col5">0.002</td>
+<td id="T_4ca92_row2_col0" class="data row2 col0">Habitantes por km²</td>
+<td id="T_4ca92_row2_col1" class="data row2 col1">15,911.2</td>
+<td id="T_4ca92_row2_col2" class="data row2 col2">14.1</td>
+<td id="T_4ca92_row2_col3" class="data row2 col3">17</td>
+<td id="T_4ca92_row2_col4" class="data row2 col4">0.46</td>
+<td id="T_4ca92_row2_col5" class="data row2 col5">0.002</td>
 </tr>
 <tr class="even">
-<td id="T_3d984_row3_col0" class="data row3 col0">Viviendas particulares habitadas</td>
-<td id="T_3d984_row3_col1" class="data row3 col1">1,014.0</td>
-<td id="T_3d984_row3_col2" class="data row3 col2">13.0</td>
-<td id="T_3d984_row3_col3" class="data row3 col3">7</td>
-<td id="T_3d984_row3_col4" class="data row3 col4">0.30</td>
-<td id="T_3d984_row3_col5" class="data row3 col5">0.002</td>
+<td id="T_4ca92_row3_col0" class="data row3 col0">Viviendas particulares habitadas</td>
+<td id="T_4ca92_row3_col1" class="data row3 col1">1,014.0</td>
+<td id="T_4ca92_row3_col2" class="data row3 col2">13.0</td>
+<td id="T_4ca92_row3_col3" class="data row3 col3">7</td>
+<td id="T_4ca92_row3_col4" class="data row3 col4">0.30</td>
+<td id="T_4ca92_row3_col5" class="data row3 col5">0.002</td>
 </tr>
 <tr class="odd">
-<td id="T_3d984_row4_col0" class="data row4 col0">% de 60 años y más</td>
-<td id="T_3d984_row4_col1" class="data row4 col1">16.8</td>
-<td id="T_3d984_row4_col2" class="data row4 col2">3.2</td>
-<td id="T_3d984_row4_col3" class="data row4 col3">23</td>
-<td id="T_3d984_row4_col4" class="data row4 col4">0.65</td>
-<td id="T_3d984_row4_col5" class="data row4 col5">0.002</td>
+<td id="T_4ca92_row4_col0" class="data row4 col0">% de 60 años y más</td>
+<td id="T_4ca92_row4_col1" class="data row4 col1">16.8</td>
+<td id="T_4ca92_row4_col2" class="data row4 col2">3.2</td>
+<td id="T_4ca92_row4_col3" class="data row4 col3">23</td>
+<td id="T_4ca92_row4_col4" class="data row4 col4">0.65</td>
+<td id="T_4ca92_row4_col5" class="data row4 col5">0.002</td>
 </tr>
 <tr class="even">
-<td id="T_3d984_row5_col0" class="data row5 col0">Grado promedio de escolaridad</td>
-<td id="T_3d984_row5_col1" class="data row5 col1">11.4</td>
-<td id="T_3d984_row5_col2" class="data row5 col2">1.6</td>
-<td id="T_3d984_row5_col3" class="data row5 col3">35</td>
-<td id="T_3d984_row5_col4" class="data row5 col4">0.73</td>
-<td id="T_3d984_row5_col5" class="data row5 col5">0.002</td>
+<td id="T_4ca92_row5_col0" class="data row5 col0">Grado promedio de escolaridad</td>
+<td id="T_4ca92_row5_col1" class="data row5 col1">11.4</td>
+<td id="T_4ca92_row5_col2" class="data row5 col2">1.6</td>
+<td id="T_4ca92_row5_col3" class="data row5 col3">35</td>
+<td id="T_4ca92_row5_col4" class="data row5 col4">0.73</td>
+<td id="T_4ca92_row5_col5" class="data row5 col5">0.002</td>
 </tr>
 <tr class="odd">
-<td id="T_3d984_row6_col0" class="data row6 col0">% de viviendas con automóvil</td>
-<td id="T_3d984_row6_col1" class="data row6 col1">43.6</td>
-<td id="T_3d984_row6_col2" class="data row6 col2">3.2</td>
-<td id="T_3d984_row6_col3" class="data row6 col3">26</td>
-<td id="T_3d984_row6_col4" class="data row6 col4">0.68</td>
-<td id="T_3d984_row6_col5" class="data row6 col5">0.002</td>
+<td id="T_4ca92_row6_col0" class="data row6 col0">% de viviendas con automóvil</td>
+<td id="T_4ca92_row6_col1" class="data row6 col1">43.6</td>
+<td id="T_4ca92_row6_col2" class="data row6 col2">3.2</td>
+<td id="T_4ca92_row6_col3" class="data row6 col3">26</td>
+<td id="T_4ca92_row6_col4" class="data row6 col4">0.68</td>
+<td id="T_4ca92_row6_col5" class="data row6 col5">0.002</td>
 </tr>
 <tr class="even">
-<td id="T_3d984_row7_col0" class="data row7 col0">% de viviendas con internet</td>
-<td id="T_3d984_row7_col1" class="data row7 col1">75.3</td>
-<td id="T_3d984_row7_col2" class="data row7 col2">1.7</td>
-<td id="T_3d984_row7_col3" class="data row7 col3">30</td>
-<td id="T_3d984_row7_col4" class="data row7 col4">0.66</td>
-<td id="T_3d984_row7_col5" class="data row7 col5">0.002</td>
+<td id="T_4ca92_row7_col0" class="data row7 col0">% de viviendas con internet</td>
+<td id="T_4ca92_row7_col1" class="data row7 col1">75.3</td>
+<td id="T_4ca92_row7_col2" class="data row7 col2">1.7</td>
+<td id="T_4ca92_row7_col3" class="data row7 col3">30</td>
+<td id="T_4ca92_row7_col4" class="data row7 col4">0.66</td>
+<td id="T_4ca92_row7_col5" class="data row7 col5">0.002</td>
 </tr>
 <tr class="odd">
-<td id="T_3d984_row8_col0" class="data row8 col0">Salones</td>
-<td id="T_3d984_row8_col1" class="data row8 col1">8.0</td>
-<td id="T_3d984_row8_col2" class="data row8 col2">—</td>
-<td id="T_3d984_row8_col3" class="data row8 col3">4</td>
-<td id="T_3d984_row8_col4" class="data row8 col4">0.22</td>
-<td id="T_3d984_row8_col5" class="data row8 col5">0.002</td>
+<td id="T_4ca92_row8_col0" class="data row8 col0">Salones</td>
+<td id="T_4ca92_row8_col1" class="data row8 col1">8.0</td>
+<td id="T_4ca92_row8_col2" class="data row8 col2">—</td>
+<td id="T_4ca92_row8_col3" class="data row8 col3">4</td>
+<td id="T_4ca92_row8_col4" class="data row8 col4">0.22</td>
+<td id="T_4ca92_row8_col5" class="data row8 col5">0.002</td>
 </tr>
 </tbody>
 </table>
@@ -3533,65 +3533,65 @@ Tabla 7: Reglas de calidad por fuente.
 Tabla 8: Cifras control de la construcción del universo.
 </figcaption>
 <div aria-describedby="tbl-universo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="12">
+<div class="cell-output cell-output-display" data-execution_count="42">
 <style type="text/css">
 </style>
 
-<table id="T_06010" class="cell caption-top table table-sm table-striped small">
+<table id="T_7ad20" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_06010_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Concepto</th>
-<th id="T_06010_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Valor</th>
+<th id="T_7ad20_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Concepto</th>
+<th id="T_7ad20_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Valor</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_06010_row0_col0" class="data row0 col0">AGEB urbanas en el Censo 2020</td>
-<td id="T_06010_row0_col1" class="data row0 col1">2,433</td>
+<td id="T_7ad20_row0_col0" class="data row0 col0">AGEB urbanas en el Censo 2020</td>
+<td id="T_7ad20_row0_col1" class="data row0 col1">2,433</td>
 </tr>
 <tr class="even">
-<td id="T_06010_row1_col0" class="data row1 col0">AGEB urbanas con polígono en el Marco 2020</td>
-<td id="T_06010_row1_col1" class="data row1 col1">2,431</td>
+<td id="T_7ad20_row1_col0" class="data row1 col0">AGEB urbanas con polígono en el Marco 2020</td>
+<td id="T_7ad20_row1_col1" class="data row1 col1">2,431</td>
 </tr>
 <tr class="odd">
-<td id="T_06010_row2_col0" class="data row2 col0">AGEB del Censo sin polígono (excluidas)</td>
-<td id="T_06010_row2_col1" class="data row2 col1">2</td>
+<td id="T_7ad20_row2_col0" class="data row2 col0">AGEB del Censo sin polígono (excluidas)</td>
+<td id="T_7ad20_row2_col1" class="data row2 col1">2</td>
 </tr>
 <tr class="even">
-<td id="T_06010_row3_col0" class="data row3 col0">Universo: AGEB con Censo y polígono</td>
-<td id="T_06010_row3_col1" class="data row3 col1">2,431</td>
+<td id="T_7ad20_row3_col0" class="data row3 col0">Universo: AGEB con Censo y polígono</td>
+<td id="T_7ad20_row3_col1" class="data row3 col1">2,431</td>
 </tr>
 <tr class="odd">
-<td id="T_06010_row4_col0" class="data row4 col0">AGEB con salones</td>
-<td id="T_06010_row4_col1" class="data row4 col1">2,169</td>
+<td id="T_7ad20_row4_col0" class="data row4 col0">AGEB con salones</td>
+<td id="T_7ad20_row4_col1" class="data row4 col1">2,169</td>
 </tr>
 <tr class="even">
-<td id="T_06010_row5_col0" class="data row5 col0">AGEB sin salones (cero)</td>
-<td id="T_06010_row5_col1" class="data row5 col1">262</td>
+<td id="T_7ad20_row5_col0" class="data row5 col0">AGEB sin salones (cero)</td>
+<td id="T_7ad20_row5_col1" class="data row5 col1">262</td>
 </tr>
 <tr class="odd">
-<td id="T_06010_row6_col0" class="data row6 col0">AGEB sin población (marcadas)</td>
-<td id="T_06010_row6_col1" class="data row6 col1">17</td>
+<td id="T_7ad20_row6_col0" class="data row6 col0">AGEB sin población (marcadas)</td>
+<td id="T_7ad20_row6_col1" class="data row6 col1">17</td>
 </tr>
 <tr class="even">
-<td id="T_06010_row7_col0" class="data row7 col0">AGEB con valores ocultos (marcadas)</td>
-<td id="T_06010_row7_col1" class="data row7 col1">24</td>
+<td id="T_7ad20_row7_col0" class="data row7 col0">AGEB con valores ocultos (marcadas)</td>
+<td id="T_7ad20_row7_col1" class="data row7 col1">24</td>
 </tr>
 <tr class="odd">
-<td id="T_06010_row8_col0" class="data row8 col0">Salones en el DENUE 2026-05</td>
-<td id="T_06010_row8_col1" class="data row8 col1">23,535</td>
+<td id="T_7ad20_row8_col0" class="data row8 col0">Salones en el DENUE 2026-05</td>
+<td id="T_7ad20_row8_col1" class="data row8 col1">23,535</td>
 </tr>
 <tr class="even">
-<td id="T_06010_row9_col0" class="data row9 col0">Salones en AGEB sin Censo (rurales)</td>
-<td id="T_06010_row9_col1" class="data row9 col1">19</td>
+<td id="T_7ad20_row9_col0" class="data row9 col0">Salones en AGEB sin Censo (rurales)</td>
+<td id="T_7ad20_row9_col1" class="data row9 col1">19</td>
 </tr>
 <tr class="odd">
-<td id="T_06010_row10_col0" class="data row10 col0">Salones en AGEB del Censo sin polígono</td>
-<td id="T_06010_row10_col1" class="data row10 col1">18</td>
+<td id="T_7ad20_row10_col0" class="data row10 col0">Salones en AGEB del Censo sin polígono</td>
+<td id="T_7ad20_row10_col1" class="data row10 col1">18</td>
 </tr>
 <tr class="even">
-<td id="T_06010_row11_col0" class="data row11 col0">Salones dentro del universo</td>
-<td id="T_06010_row11_col1" class="data row11 col1">23,498</td>
+<td id="T_7ad20_row11_col0" class="data row11 col0">Salones dentro del universo</td>
+<td id="T_7ad20_row11_col1" class="data row11 col1">23,498</td>
 </tr>
 </tbody>
 </table>
@@ -3612,69 +3612,69 @@ Tabla 8: Cifras control de la construcción del universo.
 Tabla 9: AGEB con valores ocultos por confidencialidad, por indicador del Censo 2020.
 </figcaption>
 <div aria-describedby="tbl-suprimidos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="13">
+<div class="cell-output cell-output-display" data-execution_count="43">
 <style type="text/css">
 </style>
 
-<table id="T_cc27a" class="cell caption-top table table-sm table-striped small">
+<table id="T_89a0d" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_cc27a_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Indicador</th>
-<th id="T_cc27a_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">AGEB con valor oculto</th>
+<th id="T_89a0d_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Indicador</th>
+<th id="T_89a0d_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">AGEB con valor oculto</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_cc27a_row0_col0" class="data row0 col0">Población total</td>
-<td id="T_cc27a_row0_col1" class="data row0 col1">0</td>
+<td id="T_89a0d_row0_col0" class="data row0 col0">Población total</td>
+<td id="T_89a0d_row0_col1" class="data row0 col1">0</td>
 </tr>
 <tr class="even">
-<td id="T_cc27a_row1_col0" class="data row1 col0">Población femenina</td>
-<td id="T_cc27a_row1_col1" class="data row1 col1">10</td>
+<td id="T_89a0d_row1_col0" class="data row1 col0">Población femenina</td>
+<td id="T_89a0d_row1_col1" class="data row1 col1">10</td>
 </tr>
 <tr class="odd">
-<td id="T_cc27a_row2_col0" class="data row2 col0">Población masculina</td>
-<td id="T_cc27a_row2_col1" class="data row2 col1">10</td>
+<td id="T_89a0d_row2_col0" class="data row2 col0">Población masculina</td>
+<td id="T_89a0d_row2_col1" class="data row2 col1">10</td>
 </tr>
 <tr class="even">
-<td id="T_cc27a_row3_col0" class="data row3 col0">Población de 18 años y más</td>
-<td id="T_cc27a_row3_col1" class="data row3 col1">10</td>
+<td id="T_89a0d_row3_col0" class="data row3 col0">Población de 18 años y más</td>
+<td id="T_89a0d_row3_col1" class="data row3 col1">10</td>
 </tr>
 <tr class="odd">
-<td id="T_cc27a_row4_col0" class="data row4 col0">Población de 60 años y más</td>
-<td id="T_cc27a_row4_col1" class="data row4 col1">17</td>
+<td id="T_89a0d_row4_col0" class="data row4 col0">Población de 60 años y más</td>
+<td id="T_89a0d_row4_col1" class="data row4 col1">17</td>
 </tr>
 <tr class="even">
-<td id="T_cc27a_row5_col0" class="data row5 col0">Grado promedio de escolaridad</td>
-<td id="T_cc27a_row5_col1" class="data row5 col1">10</td>
+<td id="T_89a0d_row5_col0" class="data row5 col0">Grado promedio de escolaridad</td>
+<td id="T_89a0d_row5_col1" class="data row5 col1">10</td>
 </tr>
 <tr class="odd">
-<td id="T_cc27a_row6_col0" class="data row6 col0">Población económicamente activa</td>
-<td id="T_cc27a_row6_col1" class="data row6 col1">10</td>
+<td id="T_89a0d_row6_col0" class="data row6 col0">Población económicamente activa</td>
+<td id="T_89a0d_row6_col1" class="data row6 col1">10</td>
 </tr>
 <tr class="even">
-<td id="T_cc27a_row7_col0" class="data row7 col0">Población ocupada</td>
-<td id="T_cc27a_row7_col1" class="data row7 col1">10</td>
+<td id="T_89a0d_row7_col0" class="data row7 col0">Población ocupada</td>
+<td id="T_89a0d_row7_col1" class="data row7 col1">10</td>
 </tr>
 <tr class="odd">
-<td id="T_cc27a_row8_col0" class="data row8 col0">Viviendas particulares habitadas (con información de ocupantes)</td>
-<td id="T_cc27a_row8_col1" class="data row8 col1">12</td>
+<td id="T_89a0d_row8_col0" class="data row8 col0">Viviendas particulares habitadas (con información de ocupantes)</td>
+<td id="T_89a0d_row8_col1" class="data row8 col1">12</td>
 </tr>
 <tr class="even">
-<td id="T_cc27a_row9_col0" class="data row9 col0">Total de viviendas particulares habitadas</td>
-<td id="T_cc27a_row9_col1" class="data row9 col1">11</td>
+<td id="T_89a0d_row9_col0" class="data row9 col0">Total de viviendas particulares habitadas</td>
+<td id="T_89a0d_row9_col1" class="data row9 col1">11</td>
 </tr>
 <tr class="odd">
-<td id="T_cc27a_row10_col0" class="data row10 col0">Total de viviendas habitadas (particulares y colectivas)</td>
-<td id="T_cc27a_row10_col1" class="data row10 col1">0</td>
+<td id="T_89a0d_row10_col0" class="data row10 col0">Total de viviendas habitadas (particulares y colectivas)</td>
+<td id="T_89a0d_row10_col1" class="data row10 col1">0</td>
 </tr>
 <tr class="even">
-<td id="T_cc27a_row11_col0" class="data row11 col0">Viviendas particulares habitadas con automóvil o camioneta</td>
-<td id="T_cc27a_row11_col1" class="data row11 col1">20</td>
+<td id="T_89a0d_row11_col0" class="data row11 col0">Viviendas particulares habitadas con automóvil o camioneta</td>
+<td id="T_89a0d_row11_col1" class="data row11 col1">20</td>
 </tr>
 <tr class="odd">
-<td id="T_cc27a_row12_col0" class="data row12 col0">Viviendas particulares habitadas con internet</td>
-<td id="T_cc27a_row12_col1" class="data row12 col1">15</td>
+<td id="T_89a0d_row12_col0" class="data row12 col0">Viviendas particulares habitadas con internet</td>
+<td id="T_89a0d_row12_col1" class="data row12 col1">15</td>
 </tr>
 </tbody>
 </table>
@@ -3782,45 +3782,45 @@ Tabla 10: Variables explicativas de los modelos.
 Tabla 11: De la tabla por AGEB a la base del modelo.
 </figcaption>
 <div aria-describedby="tbl-base-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="15">
+<div class="cell-output cell-output-display" data-execution_count="45">
 <style type="text/css">
 </style>
 
-<table id="T_bf2d8" class="cell caption-top table table-sm table-striped small">
+<table id="T_e8a2c" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_bf2d8_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">AGEB</th>
-<th id="T_bf2d8_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Número</th>
+<th id="T_e8a2c_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">AGEB</th>
+<th id="T_e8a2c_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Número</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_bf2d8_row0_col0" class="data row0 col0">Universo: AGEB con Censo y polígono</td>
-<td id="T_bf2d8_row0_col1" class="data row0 col1">2,431</td>
+<td id="T_e8a2c_row0_col0" class="data row0 col0">Universo: AGEB con Censo y polígono</td>
+<td id="T_e8a2c_row0_col1" class="data row0 col1">2,431</td>
 </tr>
 <tr class="even">
-<td id="T_bf2d8_row1_col0" class="data row1 col0">Sin población</td>
-<td id="T_bf2d8_row1_col1" class="data row1 col1">-17</td>
+<td id="T_e8a2c_row1_col0" class="data row1 col0">Sin población</td>
+<td id="T_e8a2c_row1_col1" class="data row1 col1">-17</td>
 </tr>
 <tr class="odd">
-<td id="T_bf2d8_row2_col0" class="data row2 col0">Con valores ocultos en alguna variable del modelo</td>
-<td id="T_bf2d8_row2_col1" class="data row2 col1">-23</td>
+<td id="T_e8a2c_row2_col0" class="data row2 col0">Con valores ocultos en alguna variable del modelo</td>
+<td id="T_e8a2c_row2_col1" class="data row2 col1">-23</td>
 </tr>
 <tr class="even">
-<td id="T_bf2d8_row3_col0" class="data row3 col0">Sin viviendas particulares (población en viviendas colectivas)</td>
-<td id="T_bf2d8_row3_col1" class="data row3 col1">-2</td>
+<td id="T_e8a2c_row3_col0" class="data row3 col0">Sin viviendas particulares (población en viviendas colectivas)</td>
+<td id="T_e8a2c_row3_col1" class="data row3 col1">-2</td>
 </tr>
 <tr class="odd">
-<td id="T_bf2d8_row4_col0" class="data row4 col0">Base del modelo</td>
-<td id="T_bf2d8_row4_col1" class="data row4 col1">2,389</td>
+<td id="T_e8a2c_row4_col0" class="data row4 col0">Base del modelo</td>
+<td id="T_e8a2c_row4_col1" class="data row4 col1">2,389</td>
 </tr>
 <tr class="even">
-<td id="T_bf2d8_row5_col0" class="data row5 col0">con salones</td>
-<td id="T_bf2d8_row5_col1" class="data row5 col1">2,158</td>
+<td id="T_e8a2c_row5_col0" class="data row5 col0">con salones</td>
+<td id="T_e8a2c_row5_col1" class="data row5 col1">2,158</td>
 </tr>
 <tr class="odd">
-<td id="T_bf2d8_row6_col0" class="data row6 col0">sin salones (cero)</td>
-<td id="T_bf2d8_row6_col1" class="data row6 col1">231</td>
+<td id="T_e8a2c_row6_col0" class="data row6 col0">sin salones (cero)</td>
+<td id="T_e8a2c_row6_col1" class="data row6 col1">231</td>
 </tr>
 </tbody>
 </table>
@@ -4013,38 +4013,38 @@ D = \frac{2}{n}\sum_{i=1}^{n}\left[\, y_i \log\frac{y_i}{\hat{\mu}_i} - (y_i - \
 Tabla 13: Desempeño fuera de muestra, dejando fuera una alcaldía a la vez. Menor es mejor.
 </figcaption>
 <div aria-describedby="tbl-modelos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="18">
+<div class="cell-output cell-output-display" data-execution_count="48">
 <style type="text/css">
 </style>
 
-<table id="T_bf3f3" class="cell caption-top table table-sm table-striped small">
+<table id="T_d34ae" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_bf3f3_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Modelo</th>
-<th id="T_bf3f3_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Devianza de Poisson</th>
-<th id="T_bf3f3_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">MAE (salones por AGEB)</th>
+<th id="T_d34ae_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Modelo</th>
+<th id="T_d34ae_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Devianza de Poisson</th>
+<th id="T_d34ae_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">MAE (salones por AGEB)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_bf3f3_row0_col0" class="data row0 col0">Gradient boosting (Poisson)</td>
-<td id="T_bf3f3_row0_col1" class="data row0 col1">4.894</td>
-<td id="T_bf3f3_row0_col2" class="data row0 col2">5.155</td>
+<td id="T_d34ae_row0_col0" class="data row0 col0">Gradient boosting (Poisson)</td>
+<td id="T_d34ae_row0_col1" class="data row0 col1">4.894</td>
+<td id="T_d34ae_row0_col2" class="data row0 col2">5.155</td>
 </tr>
 <tr class="even">
-<td id="T_bf3f3_row1_col0" class="data row1 col0">Dos partes (logística + boosting)</td>
-<td id="T_bf3f3_row1_col1" class="data row1 col1">5.016</td>
-<td id="T_bf3f3_row1_col2" class="data row1 col2">5.198</td>
+<td id="T_d34ae_row1_col0" class="data row1 col0">Dos partes (logística + boosting)</td>
+<td id="T_d34ae_row1_col1" class="data row1 col1">5.016</td>
+<td id="T_d34ae_row1_col2" class="data row1 col2">5.198</td>
 </tr>
 <tr class="odd">
-<td id="T_bf3f3_row2_col0" class="data row2 col0">Binomial negativa</td>
-<td id="T_bf3f3_row2_col1" class="data row2 col1">5.044</td>
-<td id="T_bf3f3_row2_col2" class="data row2 col2">5.328</td>
+<td id="T_d34ae_row2_col0" class="data row2 col0">Binomial negativa</td>
+<td id="T_d34ae_row2_col1" class="data row2 col1">5.044</td>
+<td id="T_d34ae_row2_col2" class="data row2 col2">5.328</td>
 </tr>
 <tr class="even">
-<td id="T_bf3f3_row3_col0" class="data row3 col0">Tasa por habitante (línea base)</td>
-<td id="T_bf3f3_row3_col1" class="data row3 col1">5.358</td>
-<td id="T_bf3f3_row3_col2" class="data row3 col2">5.443</td>
+<td id="T_d34ae_row3_col0" class="data row3 col0">Tasa por habitante (línea base)</td>
+<td id="T_d34ae_row3_col1" class="data row3 col1">5.358</td>
+<td id="T_d34ae_row3_col2" class="data row3 col2">5.443</td>
 </tr>
 </tbody>
 </table>
@@ -4065,73 +4065,73 @@ Tabla 13: Desempeño fuera de muestra, dejando fuera una alcaldía a la vez. Me
 Tabla 14: Sensibilidad del boosting a la profundidad y al número de iteraciones. La configuración usada es profundidad 3 con 300 iteraciones.
 </figcaption>
 <div aria-describedby="tbl-sensibilidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="19">
+<div class="cell-output cell-output-display" data-execution_count="49">
 <style type="text/css">
 </style>
 
-<table id="T_b13b0" class="cell caption-top table table-sm table-striped small">
+<table id="T_02933" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_b13b0_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Profundidad</th>
-<th id="T_b13b0_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Iteraciones</th>
-<th id="T_b13b0_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Devianza de Poisson</th>
-<th id="T_b13b0_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">MAE</th>
+<th id="T_02933_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Profundidad</th>
+<th id="T_02933_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Iteraciones</th>
+<th id="T_02933_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Devianza de Poisson</th>
+<th id="T_02933_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">MAE</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_b13b0_row0_col0" class="data row0 col0">2</td>
-<td id="T_b13b0_row0_col1" class="data row0 col1">150</td>
-<td id="T_b13b0_row0_col2" class="data row0 col2">4.857</td>
-<td id="T_b13b0_row0_col3" class="data row0 col3">5.189</td>
+<td id="T_02933_row0_col0" class="data row0 col0">2</td>
+<td id="T_02933_row0_col1" class="data row0 col1">150</td>
+<td id="T_02933_row0_col2" class="data row0 col2">4.857</td>
+<td id="T_02933_row0_col3" class="data row0 col3">5.189</td>
 </tr>
 <tr class="even">
-<td id="T_b13b0_row1_col0" class="data row1 col0">2</td>
-<td id="T_b13b0_row1_col1" class="data row1 col1">300</td>
-<td id="T_b13b0_row1_col2" class="data row1 col2">4.839</td>
-<td id="T_b13b0_row1_col3" class="data row1 col3">5.140</td>
+<td id="T_02933_row1_col0" class="data row1 col0">2</td>
+<td id="T_02933_row1_col1" class="data row1 col1">300</td>
+<td id="T_02933_row1_col2" class="data row1 col2">4.839</td>
+<td id="T_02933_row1_col3" class="data row1 col3">5.140</td>
 </tr>
 <tr class="odd">
-<td id="T_b13b0_row2_col0" class="data row2 col0">2</td>
-<td id="T_b13b0_row2_col1" class="data row2 col1">500</td>
-<td id="T_b13b0_row2_col2" class="data row2 col2">4.875</td>
-<td id="T_b13b0_row2_col3" class="data row2 col3">5.145</td>
+<td id="T_02933_row2_col0" class="data row2 col0">2</td>
+<td id="T_02933_row2_col1" class="data row2 col1">500</td>
+<td id="T_02933_row2_col2" class="data row2 col2">4.875</td>
+<td id="T_02933_row2_col3" class="data row2 col3">5.145</td>
 </tr>
 <tr class="even">
-<td id="T_b13b0_row3_col0" class="data row3 col0">3</td>
-<td id="T_b13b0_row3_col1" class="data row3 col1">150</td>
-<td id="T_b13b0_row3_col2" class="data row3 col2">4.861</td>
-<td id="T_b13b0_row3_col3" class="data row3 col3">5.162</td>
+<td id="T_02933_row3_col0" class="data row3 col0">3</td>
+<td id="T_02933_row3_col1" class="data row3 col1">150</td>
+<td id="T_02933_row3_col2" class="data row3 col2">4.861</td>
+<td id="T_02933_row3_col3" class="data row3 col3">5.162</td>
 </tr>
 <tr class="odd">
-<td id="T_b13b0_row4_col0" class="data row4 col0">3</td>
-<td id="T_b13b0_row4_col1" class="data row4 col1">300</td>
-<td id="T_b13b0_row4_col2" class="data row4 col2">4.894</td>
-<td id="T_b13b0_row4_col3" class="data row4 col3">5.155</td>
+<td id="T_02933_row4_col0" class="data row4 col0">3</td>
+<td id="T_02933_row4_col1" class="data row4 col1">300</td>
+<td id="T_02933_row4_col2" class="data row4 col2">4.894</td>
+<td id="T_02933_row4_col3" class="data row4 col3">5.155</td>
 </tr>
 <tr class="even">
-<td id="T_b13b0_row5_col0" class="data row5 col0">3</td>
-<td id="T_b13b0_row5_col1" class="data row5 col1">500</td>
-<td id="T_b13b0_row5_col2" class="data row5 col2">4.966</td>
-<td id="T_b13b0_row5_col3" class="data row5 col3">5.160</td>
+<td id="T_02933_row5_col0" class="data row5 col0">3</td>
+<td id="T_02933_row5_col1" class="data row5 col1">500</td>
+<td id="T_02933_row5_col2" class="data row5 col2">4.966</td>
+<td id="T_02933_row5_col3" class="data row5 col3">5.160</td>
 </tr>
 <tr class="odd">
-<td id="T_b13b0_row6_col0" class="data row6 col0">4</td>
-<td id="T_b13b0_row6_col1" class="data row6 col1">150</td>
-<td id="T_b13b0_row6_col2" class="data row6 col2">4.922</td>
-<td id="T_b13b0_row6_col3" class="data row6 col3">5.192</td>
+<td id="T_02933_row6_col0" class="data row6 col0">4</td>
+<td id="T_02933_row6_col1" class="data row6 col1">150</td>
+<td id="T_02933_row6_col2" class="data row6 col2">4.922</td>
+<td id="T_02933_row6_col3" class="data row6 col3">5.192</td>
 </tr>
 <tr class="even">
-<td id="T_b13b0_row7_col0" class="data row7 col0">4</td>
-<td id="T_b13b0_row7_col1" class="data row7 col1">300</td>
-<td id="T_b13b0_row7_col2" class="data row7 col2">4.996</td>
-<td id="T_b13b0_row7_col3" class="data row7 col3">5.195</td>
+<td id="T_02933_row7_col0" class="data row7 col0">4</td>
+<td id="T_02933_row7_col1" class="data row7 col1">300</td>
+<td id="T_02933_row7_col2" class="data row7 col2">4.996</td>
+<td id="T_02933_row7_col3" class="data row7 col3">5.195</td>
 </tr>
 <tr class="odd">
-<td id="T_b13b0_row8_col0" class="data row8 col0">4</td>
-<td id="T_b13b0_row8_col1" class="data row8 col1">500</td>
-<td id="T_b13b0_row8_col2" class="data row8 col2">5.146</td>
-<td id="T_b13b0_row8_col3" class="data row8 col3">5.217</td>
+<td id="T_02933_row8_col0" class="data row8 col0">4</td>
+<td id="T_02933_row8_col1" class="data row8 col1">500</td>
+<td id="T_02933_row8_col2" class="data row8 col2">5.146</td>
+<td id="T_02933_row8_col3" class="data row8 col3">5.217</td>
 </tr>
 </tbody>
 </table>
@@ -4170,193 +4170,193 @@ Figura 11: Salones esperados por el modelo y observados en el DENUE, por AGEB. 
 Tabla 15: Desempeño, cobertura de los intervalos y AGEB candidatas por alcaldía, ordenadas por porcentaje de candidatas.
 </figcaption>
 <div aria-describedby="tbl-alcaldias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="20">
+<div class="cell-output cell-output-display" data-execution_count="50">
 <style type="text/css">
 </style>
 
-<table id="T_58328" class="cell caption-top table table-sm table-striped small">
+<table id="T_3f09e" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_58328_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Alcaldía</th>
-<th id="T_58328_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">AGEB</th>
-<th id="T_58328_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Devianza boosting</th>
-<th id="T_58328_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Devianza línea base</th>
-<th id="T_58328_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Cobertura (%)</th>
-<th id="T_58328_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Candidatas</th>
-<th id="T_58328_level0_col6" class="col_heading level0 col6" data-quarto-table-cell-role="th">Robustas</th>
-<th id="T_58328_level0_col7" class="col_heading level0 col7" data-quarto-table-cell-role="th">Candidatas (%)</th>
+<th id="T_3f09e_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Alcaldía</th>
+<th id="T_3f09e_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">AGEB</th>
+<th id="T_3f09e_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Devianza boosting</th>
+<th id="T_3f09e_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Devianza línea base</th>
+<th id="T_3f09e_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Cobertura (%)</th>
+<th id="T_3f09e_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Candidatas</th>
+<th id="T_3f09e_level0_col6" class="col_heading level0 col6" data-quarto-table-cell-role="th">Robustas</th>
+<th id="T_3f09e_level0_col7" class="col_heading level0 col7" data-quarto-table-cell-role="th">Candidatas (%)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_58328_row0_col0" class="data row0 col0">Álvaro Obregón</td>
-<td id="T_58328_row0_col1" class="data row0 col1">197</td>
-<td id="T_58328_row0_col2" class="data row0 col2">5.17</td>
-<td id="T_58328_row0_col3" class="data row0 col3">5.72</td>
-<td id="T_58328_row0_col4" class="data row0 col4">72.6</td>
-<td id="T_58328_row0_col5" class="data row0 col5">44</td>
-<td id="T_58328_row0_col6" class="data row0 col6">35</td>
-<td id="T_58328_row0_col7" class="data row0 col7">22.3</td>
+<td id="T_3f09e_row0_col0" class="data row0 col0">Álvaro Obregón</td>
+<td id="T_3f09e_row0_col1" class="data row0 col1">197</td>
+<td id="T_3f09e_row0_col2" class="data row0 col2">5.17</td>
+<td id="T_3f09e_row0_col3" class="data row0 col3">5.72</td>
+<td id="T_3f09e_row0_col4" class="data row0 col4">72.6</td>
+<td id="T_3f09e_row0_col5" class="data row0 col5">44</td>
+<td id="T_3f09e_row0_col6" class="data row0 col6">35</td>
+<td id="T_3f09e_row0_col7" class="data row0 col7">22.3</td>
 </tr>
 <tr class="even">
-<td id="T_58328_row1_col0" class="data row1 col0">Azcapotzalco</td>
-<td id="T_58328_row1_col1" class="data row1 col1">102</td>
-<td id="T_58328_row1_col2" class="data row1 col2">4.95</td>
-<td id="T_58328_row1_col3" class="data row1 col3">6.02</td>
-<td id="T_58328_row1_col4" class="data row1 col4">78.4</td>
-<td id="T_58328_row1_col5" class="data row1 col5">16</td>
-<td id="T_58328_row1_col6" class="data row1 col6">13</td>
-<td id="T_58328_row1_col7" class="data row1 col7">15.7</td>
+<td id="T_3f09e_row1_col0" class="data row1 col0">Azcapotzalco</td>
+<td id="T_3f09e_row1_col1" class="data row1 col1">102</td>
+<td id="T_3f09e_row1_col2" class="data row1 col2">4.95</td>
+<td id="T_3f09e_row1_col3" class="data row1 col3">6.02</td>
+<td id="T_3f09e_row1_col4" class="data row1 col4">78.4</td>
+<td id="T_3f09e_row1_col5" class="data row1 col5">16</td>
+<td id="T_3f09e_row1_col6" class="data row1 col6">13</td>
+<td id="T_3f09e_row1_col7" class="data row1 col7">15.7</td>
 </tr>
 <tr class="odd">
-<td id="T_58328_row2_col0" class="data row2 col0">Gustavo A. Madero</td>
-<td id="T_58328_row2_col1" class="data row2 col1">300</td>
-<td id="T_58328_row2_col2" class="data row2 col2">4.58</td>
-<td id="T_58328_row2_col3" class="data row2 col3">5.23</td>
-<td id="T_58328_row2_col4" class="data row2 col4">79.0</td>
-<td id="T_58328_row2_col5" class="data row2 col5">42</td>
-<td id="T_58328_row2_col6" class="data row2 col6">24</td>
-<td id="T_58328_row2_col7" class="data row2 col7">14.0</td>
+<td id="T_3f09e_row2_col0" class="data row2 col0">Gustavo A. Madero</td>
+<td id="T_3f09e_row2_col1" class="data row2 col1">300</td>
+<td id="T_3f09e_row2_col2" class="data row2 col2">4.58</td>
+<td id="T_3f09e_row2_col3" class="data row2 col3">5.23</td>
+<td id="T_3f09e_row2_col4" class="data row2 col4">79.0</td>
+<td id="T_3f09e_row2_col5" class="data row2 col5">42</td>
+<td id="T_3f09e_row2_col6" class="data row2 col6">24</td>
+<td id="T_3f09e_row2_col7" class="data row2 col7">14.0</td>
 </tr>
 <tr class="even">
-<td id="T_58328_row3_col0" class="data row3 col0">Miguel Hidalgo</td>
-<td id="T_58328_row3_col1" class="data row3 col1">117</td>
-<td id="T_58328_row3_col2" class="data row3 col2">7.70</td>
-<td id="T_58328_row3_col3" class="data row3 col3">10.80</td>
-<td id="T_58328_row3_col4" class="data row3 col4">76.9</td>
-<td id="T_58328_row3_col5" class="data row3 col5">15</td>
-<td id="T_58328_row3_col6" class="data row3 col6">7</td>
-<td id="T_58328_row3_col7" class="data row3 col7">12.8</td>
+<td id="T_3f09e_row3_col0" class="data row3 col0">Miguel Hidalgo</td>
+<td id="T_3f09e_row3_col1" class="data row3 col1">117</td>
+<td id="T_3f09e_row3_col2" class="data row3 col2">7.70</td>
+<td id="T_3f09e_row3_col3" class="data row3 col3">10.80</td>
+<td id="T_3f09e_row3_col4" class="data row3 col4">76.9</td>
+<td id="T_3f09e_row3_col5" class="data row3 col5">15</td>
+<td id="T_3f09e_row3_col6" class="data row3 col6">7</td>
+<td id="T_3f09e_row3_col7" class="data row3 col7">12.8</td>
 </tr>
 <tr class="odd">
-<td id="T_58328_row4_col0" class="data row4 col0">Tlalpan</td>
-<td id="T_58328_row4_col1" class="data row4 col1">205</td>
-<td id="T_58328_row4_col2" class="data row4 col2">4.40</td>
-<td id="T_58328_row4_col3" class="data row4 col3">4.32</td>
-<td id="T_58328_row4_col4" class="data row4 col4">80.5</td>
-<td id="T_58328_row4_col5" class="data row4 col5">26</td>
-<td id="T_58328_row4_col6" class="data row4 col6">12</td>
-<td id="T_58328_row4_col7" class="data row4 col7">12.7</td>
+<td id="T_3f09e_row4_col0" class="data row4 col0">Tlalpan</td>
+<td id="T_3f09e_row4_col1" class="data row4 col1">205</td>
+<td id="T_3f09e_row4_col2" class="data row4 col2">4.40</td>
+<td id="T_3f09e_row4_col3" class="data row4 col3">4.32</td>
+<td id="T_3f09e_row4_col4" class="data row4 col4">80.5</td>
+<td id="T_3f09e_row4_col5" class="data row4 col5">26</td>
+<td id="T_3f09e_row4_col6" class="data row4 col6">12</td>
+<td id="T_3f09e_row4_col7" class="data row4 col7">12.7</td>
 </tr>
 <tr class="even">
-<td id="T_58328_row5_col0" class="data row5 col0">Coyoacán</td>
-<td id="T_58328_row5_col1" class="data row5 col1">155</td>
-<td id="T_58328_row5_col2" class="data row5 col2">5.13</td>
-<td id="T_58328_row5_col3" class="data row5 col3">4.79</td>
-<td id="T_58328_row5_col4" class="data row5 col4">79.4</td>
-<td id="T_58328_row5_col5" class="data row5 col5">19</td>
-<td id="T_58328_row5_col6" class="data row5 col6">18</td>
-<td id="T_58328_row5_col7" class="data row5 col7">12.3</td>
+<td id="T_3f09e_row5_col0" class="data row5 col0">Coyoacán</td>
+<td id="T_3f09e_row5_col1" class="data row5 col1">155</td>
+<td id="T_3f09e_row5_col2" class="data row5 col2">5.13</td>
+<td id="T_3f09e_row5_col3" class="data row5 col3">4.79</td>
+<td id="T_3f09e_row5_col4" class="data row5 col4">79.4</td>
+<td id="T_3f09e_row5_col5" class="data row5 col5">19</td>
+<td id="T_3f09e_row5_col6" class="data row5 col6">18</td>
+<td id="T_3f09e_row5_col7" class="data row5 col7">12.3</td>
 </tr>
 <tr class="odd">
-<td id="T_58328_row6_col0" class="data row6 col0">Benito Juárez</td>
-<td id="T_58328_row6_col1" class="data row6 col1">102</td>
-<td id="T_58328_row6_col2" class="data row6 col2">3.37</td>
-<td id="T_58328_row6_col3" class="data row6 col3">3.93</td>
-<td id="T_58328_row6_col4" class="data row6 col4">85.3</td>
-<td id="T_58328_row6_col5" class="data row6 col5">11</td>
-<td id="T_58328_row6_col6" class="data row6 col6">6</td>
-<td id="T_58328_row6_col7" class="data row6 col7">10.8</td>
+<td id="T_3f09e_row6_col0" class="data row6 col0">Benito Juárez</td>
+<td id="T_3f09e_row6_col1" class="data row6 col1">102</td>
+<td id="T_3f09e_row6_col2" class="data row6 col2">3.37</td>
+<td id="T_3f09e_row6_col3" class="data row6 col3">3.93</td>
+<td id="T_3f09e_row6_col4" class="data row6 col4">85.3</td>
+<td id="T_3f09e_row6_col5" class="data row6 col5">11</td>
+<td id="T_3f09e_row6_col6" class="data row6 col6">6</td>
+<td id="T_3f09e_row6_col7" class="data row6 col7">10.8</td>
 </tr>
 <tr class="even">
-<td id="T_58328_row7_col0" class="data row7 col0">Iztacalco</td>
-<td id="T_58328_row7_col1" class="data row7 col1">107</td>
-<td id="T_58328_row7_col2" class="data row7 col2">2.88</td>
-<td id="T_58328_row7_col3" class="data row7 col3">2.94</td>
-<td id="T_58328_row7_col4" class="data row7 col4">86.0</td>
-<td id="T_58328_row7_col5" class="data row7 col5">11</td>
-<td id="T_58328_row7_col6" class="data row7 col6">8</td>
-<td id="T_58328_row7_col7" class="data row7 col7">10.3</td>
+<td id="T_3f09e_row7_col0" class="data row7 col0">Iztacalco</td>
+<td id="T_3f09e_row7_col1" class="data row7 col1">107</td>
+<td id="T_3f09e_row7_col2" class="data row7 col2">2.88</td>
+<td id="T_3f09e_row7_col3" class="data row7 col3">2.94</td>
+<td id="T_3f09e_row7_col4" class="data row7 col4">86.0</td>
+<td id="T_3f09e_row7_col5" class="data row7 col5">11</td>
+<td id="T_3f09e_row7_col6" class="data row7 col6">8</td>
+<td id="T_3f09e_row7_col7" class="data row7 col7">10.3</td>
 </tr>
 <tr class="odd">
-<td id="T_58328_row8_col0" class="data row8 col0">Xochimilco</td>
-<td id="T_58328_row8_col1" class="data row8 col1">119</td>
-<td id="T_58328_row8_col2" class="data row8 col2">5.11</td>
-<td id="T_58328_row8_col3" class="data row8 col3">6.24</td>
-<td id="T_58328_row8_col4" class="data row8 col4">85.7</td>
-<td id="T_58328_row8_col5" class="data row8 col5">10</td>
-<td id="T_58328_row8_col6" class="data row8 col6">6</td>
-<td id="T_58328_row8_col7" class="data row8 col7">8.4</td>
+<td id="T_3f09e_row8_col0" class="data row8 col0">Xochimilco</td>
+<td id="T_3f09e_row8_col1" class="data row8 col1">119</td>
+<td id="T_3f09e_row8_col2" class="data row8 col2">5.11</td>
+<td id="T_3f09e_row8_col3" class="data row8 col3">6.24</td>
+<td id="T_3f09e_row8_col4" class="data row8 col4">85.7</td>
+<td id="T_3f09e_row8_col5" class="data row8 col5">10</td>
+<td id="T_3f09e_row8_col6" class="data row8 col6">6</td>
+<td id="T_3f09e_row8_col7" class="data row8 col7">8.4</td>
 </tr>
 <tr class="even">
-<td id="T_58328_row9_col0" class="data row9 col0">Venustiano Carranza</td>
-<td id="T_58328_row9_col1" class="data row9 col1">146</td>
-<td id="T_58328_row9_col2" class="data row9 col2">4.10</td>
-<td id="T_58328_row9_col3" class="data row9 col3">4.67</td>
-<td id="T_58328_row9_col4" class="data row9 col4">83.6</td>
-<td id="T_58328_row9_col5" class="data row9 col5">12</td>
-<td id="T_58328_row9_col6" class="data row9 col6">9</td>
-<td id="T_58328_row9_col7" class="data row9 col7">8.2</td>
+<td id="T_3f09e_row9_col0" class="data row9 col0">Venustiano Carranza</td>
+<td id="T_3f09e_row9_col1" class="data row9 col1">146</td>
+<td id="T_3f09e_row9_col2" class="data row9 col2">4.10</td>
+<td id="T_3f09e_row9_col3" class="data row9 col3">4.67</td>
+<td id="T_3f09e_row9_col4" class="data row9 col4">83.6</td>
+<td id="T_3f09e_row9_col5" class="data row9 col5">12</td>
+<td id="T_3f09e_row9_col6" class="data row9 col6">9</td>
+<td id="T_3f09e_row9_col7" class="data row9 col7">8.2</td>
 </tr>
 <tr class="odd">
-<td id="T_58328_row10_col0" class="data row10 col0">Cuajimalpa</td>
-<td id="T_58328_row10_col1" class="data row10 col1">31</td>
-<td id="T_58328_row10_col2" class="data row10 col2">7.79</td>
-<td id="T_58328_row10_col3" class="data row10 col3">7.36</td>
-<td id="T_58328_row10_col4" class="data row10 col4">71.0</td>
-<td id="T_58328_row10_col5" class="data row10 col5">2</td>
-<td id="T_58328_row10_col6" class="data row10 col6">2</td>
-<td id="T_58328_row10_col7" class="data row10 col7">6.5</td>
+<td id="T_3f09e_row10_col0" class="data row10 col0">Cuajimalpa</td>
+<td id="T_3f09e_row10_col1" class="data row10 col1">31</td>
+<td id="T_3f09e_row10_col2" class="data row10 col2">7.79</td>
+<td id="T_3f09e_row10_col3" class="data row10 col3">7.36</td>
+<td id="T_3f09e_row10_col4" class="data row10 col4">71.0</td>
+<td id="T_3f09e_row10_col5" class="data row10 col5">2</td>
+<td id="T_3f09e_row10_col6" class="data row10 col6">2</td>
+<td id="T_3f09e_row10_col7" class="data row10 col7">6.5</td>
 </tr>
 <tr class="even">
-<td id="T_58328_row11_col0" class="data row11 col0">Magdalena Contreras</td>
-<td id="T_58328_row11_col1" class="data row11 col1">52</td>
-<td id="T_58328_row11_col2" class="data row11 col2">3.80</td>
-<td id="T_58328_row11_col3" class="data row11 col3">4.81</td>
-<td id="T_58328_row11_col4" class="data row11 col4">88.5</td>
-<td id="T_58328_row11_col5" class="data row11 col5">3</td>
-<td id="T_58328_row11_col6" class="data row11 col6">2</td>
-<td id="T_58328_row11_col7" class="data row11 col7">5.8</td>
+<td id="T_3f09e_row11_col0" class="data row11 col0">Magdalena Contreras</td>
+<td id="T_3f09e_row11_col1" class="data row11 col1">52</td>
+<td id="T_3f09e_row11_col2" class="data row11 col2">3.80</td>
+<td id="T_3f09e_row11_col3" class="data row11 col3">4.81</td>
+<td id="T_3f09e_row11_col4" class="data row11 col4">88.5</td>
+<td id="T_3f09e_row11_col5" class="data row11 col5">3</td>
+<td id="T_3f09e_row11_col6" class="data row11 col6">2</td>
+<td id="T_3f09e_row11_col7" class="data row11 col7">5.8</td>
 </tr>
 <tr class="odd">
-<td id="T_58328_row12_col0" class="data row12 col0">Milpa Alta</td>
-<td id="T_58328_row12_col1" class="data row12 col1">42</td>
-<td id="T_58328_row12_col2" class="data row12 col2">3.25</td>
-<td id="T_58328_row12_col3" class="data row12 col3">3.44</td>
-<td id="T_58328_row12_col4" class="data row12 col4">88.1</td>
-<td id="T_58328_row12_col5" class="data row12 col5">2</td>
-<td id="T_58328_row12_col6" class="data row12 col6">2</td>
-<td id="T_58328_row12_col7" class="data row12 col7">4.8</td>
+<td id="T_3f09e_row12_col0" class="data row12 col0">Milpa Alta</td>
+<td id="T_3f09e_row12_col1" class="data row12 col1">42</td>
+<td id="T_3f09e_row12_col2" class="data row12 col2">3.25</td>
+<td id="T_3f09e_row12_col3" class="data row12 col3">3.44</td>
+<td id="T_3f09e_row12_col4" class="data row12 col4">88.1</td>
+<td id="T_3f09e_row12_col5" class="data row12 col5">2</td>
+<td id="T_3f09e_row12_col6" class="data row12 col6">2</td>
+<td id="T_3f09e_row12_col7" class="data row12 col7">4.8</td>
 </tr>
 <tr class="even">
-<td id="T_58328_row13_col0" class="data row13 col0">Iztapalapa</td>
-<td id="T_58328_row13_col1" class="data row13 col1">453</td>
-<td id="T_58328_row13_col2" class="data row13 col2">4.52</td>
-<td id="T_58328_row13_col3" class="data row13 col3">4.30</td>
-<td id="T_58328_row13_col4" class="data row13 col4">77.7</td>
-<td id="T_58328_row13_col5" class="data row13 col5">20</td>
-<td id="T_58328_row13_col6" class="data row13 col6">12</td>
-<td id="T_58328_row13_col7" class="data row13 col7">4.4</td>
+<td id="T_3f09e_row13_col0" class="data row13 col0">Iztapalapa</td>
+<td id="T_3f09e_row13_col1" class="data row13 col1">453</td>
+<td id="T_3f09e_row13_col2" class="data row13 col2">4.52</td>
+<td id="T_3f09e_row13_col3" class="data row13 col3">4.30</td>
+<td id="T_3f09e_row13_col4" class="data row13 col4">77.7</td>
+<td id="T_3f09e_row13_col5" class="data row13 col5">20</td>
+<td id="T_3f09e_row13_col6" class="data row13 col6">12</td>
+<td id="T_3f09e_row13_col7" class="data row13 col7">4.4</td>
 </tr>
 <tr class="odd">
-<td id="T_58328_row14_col0" class="data row14 col0">Cuauhtémoc</td>
-<td id="T_58328_row14_col1" class="data row14 col1">152</td>
-<td id="T_58328_row14_col2" class="data row14 col2">8.64</td>
-<td id="T_58328_row14_col3" class="data row14 col3">9.64</td>
-<td id="T_58328_row14_col4" class="data row14 col4">76.3</td>
-<td id="T_58328_row14_col5" class="data row14 col5">5</td>
-<td id="T_58328_row14_col6" class="data row14 col6">5</td>
-<td id="T_58328_row14_col7" class="data row14 col7">3.3</td>
+<td id="T_3f09e_row14_col0" class="data row14 col0">Cuauhtémoc</td>
+<td id="T_3f09e_row14_col1" class="data row14 col1">152</td>
+<td id="T_3f09e_row14_col2" class="data row14 col2">8.64</td>
+<td id="T_3f09e_row14_col3" class="data row14 col3">9.64</td>
+<td id="T_3f09e_row14_col4" class="data row14 col4">76.3</td>
+<td id="T_3f09e_row14_col5" class="data row14 col5">5</td>
+<td id="T_3f09e_row14_col6" class="data row14 col6">5</td>
+<td id="T_3f09e_row14_col7" class="data row14 col7">3.3</td>
 </tr>
 <tr class="even">
-<td id="T_58328_row15_col0" class="data row15 col0">Tláhuac</td>
-<td id="T_58328_row15_col1" class="data row15 col1">109</td>
-<td id="T_58328_row15_col2" class="data row15 col2">3.68</td>
-<td id="T_58328_row15_col3" class="data row15 col3">3.91</td>
-<td id="T_58328_row15_col4" class="data row15 col4">83.5</td>
-<td id="T_58328_row15_col5" class="data row15 col5">3</td>
-<td id="T_58328_row15_col6" class="data row15 col6">1</td>
-<td id="T_58328_row15_col7" class="data row15 col7">2.8</td>
+<td id="T_3f09e_row15_col0" class="data row15 col0">Tláhuac</td>
+<td id="T_3f09e_row15_col1" class="data row15 col1">109</td>
+<td id="T_3f09e_row15_col2" class="data row15 col2">3.68</td>
+<td id="T_3f09e_row15_col3" class="data row15 col3">3.91</td>
+<td id="T_3f09e_row15_col4" class="data row15 col4">83.5</td>
+<td id="T_3f09e_row15_col5" class="data row15 col5">3</td>
+<td id="T_3f09e_row15_col6" class="data row15 col6">1</td>
+<td id="T_3f09e_row15_col7" class="data row15 col7">2.8</td>
 </tr>
 <tr class="odd">
-<td id="T_58328_row16_col0" class="data row16 col0">Ciudad de México</td>
-<td id="T_58328_row16_col1" class="data row16 col1">2,389</td>
-<td id="T_58328_row16_col2" class="data row16 col2">4.89</td>
-<td id="T_58328_row16_col3" class="data row16 col3">5.36</td>
-<td id="T_58328_row16_col4" class="data row16 col4">79.7</td>
-<td id="T_58328_row16_col5" class="data row16 col5">241</td>
-<td id="T_58328_row16_col6" class="data row16 col6">162</td>
-<td id="T_58328_row16_col7" class="data row16 col7">10.1</td>
+<td id="T_3f09e_row16_col0" class="data row16 col0">Ciudad de México</td>
+<td id="T_3f09e_row16_col1" class="data row16 col1">2,389</td>
+<td id="T_3f09e_row16_col2" class="data row16 col2">4.89</td>
+<td id="T_3f09e_row16_col3" class="data row16 col3">5.36</td>
+<td id="T_3f09e_row16_col4" class="data row16 col4">79.7</td>
+<td id="T_3f09e_row16_col5" class="data row16 col5">241</td>
+<td id="T_3f09e_row16_col6" class="data row16 col6">162</td>
+<td id="T_3f09e_row16_col7" class="data row16 col7">10.1</td>
 </tr>
 </tbody>
 </table>
@@ -4382,101 +4382,101 @@ Figura 12: Brecha por AGEB (izquierda) y AGEB candidatas (derecha). La versión
 Tabla 16: Las diez AGEB robustas con mayor brecha.
 </figcaption>
 <div aria-describedby="tbl-top-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="21">
+<div class="cell-output cell-output-display" data-execution_count="51">
 <style type="text/css">
 </style>
 
-<table id="T_2be37" class="cell caption-top table table-sm table-striped small">
+<table id="T_ec611" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_2be37_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">AGEB</th>
-<th id="T_2be37_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Alcaldía</th>
-<th id="T_2be37_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Observados</th>
-<th id="T_2be37_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Esperados</th>
-<th id="T_2be37_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Intervalo al 80 %</th>
-<th id="T_2be37_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Brecha</th>
+<th id="T_ec611_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">AGEB</th>
+<th id="T_ec611_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Alcaldía</th>
+<th id="T_ec611_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Observados</th>
+<th id="T_ec611_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Esperados</th>
+<th id="T_ec611_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Intervalo al 80 %</th>
+<th id="T_ec611_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Brecha</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_2be37_row0_col0" class="data row0 col0">0901300011169</td>
-<td id="T_2be37_row0_col1" class="data row0 col1">Xochimilco</td>
-<td id="T_2be37_row0_col2" class="data row0 col2">5</td>
-<td id="T_2be37_row0_col3" class="data row0 col3">23.8</td>
-<td id="T_2be37_row0_col4" class="data row0 col4">13.2 – 38.5</td>
-<td id="T_2be37_row0_col5" class="data row0 col5">18.8</td>
+<td id="T_ec611_row0_col0" class="data row0 col0">0901300011169</td>
+<td id="T_ec611_row0_col1" class="data row0 col1">Xochimilco</td>
+<td id="T_ec611_row0_col2" class="data row0 col2">5</td>
+<td id="T_ec611_row0_col3" class="data row0 col3">23.8</td>
+<td id="T_ec611_row0_col4" class="data row0 col4">13.2 – 38.5</td>
+<td id="T_ec611_row0_col5" class="data row0 col5">18.8</td>
 </tr>
 <tr class="even">
-<td id="T_2be37_row1_col0" class="data row1 col0">0901000011699</td>
-<td id="T_2be37_row1_col1" class="data row1 col1">Álvaro Obregón</td>
-<td id="T_2be37_row1_col2" class="data row1 col2">11</td>
-<td id="T_2be37_row1_col3" class="data row1 col3">28.4</td>
-<td id="T_2be37_row1_col4" class="data row1 col4">17.2 – 44.9</td>
-<td id="T_2be37_row1_col5" class="data row1 col5">17.4</td>
+<td id="T_ec611_row1_col0" class="data row1 col0">0901000011699</td>
+<td id="T_ec611_row1_col1" class="data row1 col1">Álvaro Obregón</td>
+<td id="T_ec611_row1_col2" class="data row1 col2">11</td>
+<td id="T_ec611_row1_col3" class="data row1 col3">28.4</td>
+<td id="T_ec611_row1_col4" class="data row1 col4">17.2 – 44.9</td>
+<td id="T_ec611_row1_col5" class="data row1 col5">17.4</td>
 </tr>
 <tr class="odd">
-<td id="T_2be37_row2_col0" class="data row2 col0">0901300011031</td>
-<td id="T_2be37_row2_col1" class="data row2 col1">Xochimilco</td>
-<td id="T_2be37_row2_col2" class="data row2 col2">4</td>
-<td id="T_2be37_row2_col3" class="data row2 col3">20.9</td>
-<td id="T_2be37_row2_col4" class="data row2 col4">10.9 – 34.6</td>
-<td id="T_2be37_row2_col5" class="data row2 col5">16.9</td>
+<td id="T_ec611_row2_col0" class="data row2 col0">0901300011031</td>
+<td id="T_ec611_row2_col1" class="data row2 col1">Xochimilco</td>
+<td id="T_ec611_row2_col2" class="data row2 col2">4</td>
+<td id="T_ec611_row2_col3" class="data row2 col3">20.9</td>
+<td id="T_ec611_row2_col4" class="data row2 col4">10.9 – 34.6</td>
+<td id="T_ec611_row2_col5" class="data row2 col5">16.9</td>
 </tr>
 <tr class="even">
-<td id="T_2be37_row3_col0" class="data row3 col0">0901000011716</td>
-<td id="T_2be37_row3_col1" class="data row3 col1">Álvaro Obregón</td>
-<td id="T_2be37_row3_col2" class="data row3 col2">7</td>
-<td id="T_2be37_row3_col3" class="data row3 col3">22.4</td>
-<td id="T_2be37_row3_col4" class="data row3 col4">12.5 – 37.1</td>
-<td id="T_2be37_row3_col5" class="data row3 col5">15.4</td>
+<td id="T_ec611_row3_col0" class="data row3 col0">0901000011716</td>
+<td id="T_ec611_row3_col1" class="data row3 col1">Álvaro Obregón</td>
+<td id="T_ec611_row3_col2" class="data row3 col2">7</td>
+<td id="T_ec611_row3_col3" class="data row3 col3">22.4</td>
+<td id="T_ec611_row3_col4" class="data row3 col4">12.5 – 37.1</td>
+<td id="T_ec611_row3_col5" class="data row3 col5">15.4</td>
 </tr>
 <tr class="odd">
-<td id="T_2be37_row4_col0" class="data row4 col0">0901400010191</td>
-<td id="T_2be37_row4_col1" class="data row4 col1">Benito Juárez</td>
-<td id="T_2be37_row4_col2" class="data row4 col2">4</td>
-<td id="T_2be37_row4_col3" class="data row4 col3">19.4</td>
-<td id="T_2be37_row4_col4" class="data row4 col4">9.8 – 33.0</td>
-<td id="T_2be37_row4_col5" class="data row4 col5">15.4</td>
+<td id="T_ec611_row4_col0" class="data row4 col0">0901400010191</td>
+<td id="T_ec611_row4_col1" class="data row4 col1">Benito Juárez</td>
+<td id="T_ec611_row4_col2" class="data row4 col2">4</td>
+<td id="T_ec611_row4_col3" class="data row4 col3">19.4</td>
+<td id="T_ec611_row4_col4" class="data row4 col4">9.8 – 33.0</td>
+<td id="T_ec611_row4_col5" class="data row4 col5">15.4</td>
 </tr>
 <tr class="even">
-<td id="T_2be37_row5_col0" class="data row5 col0">0901000011580</td>
-<td id="T_2be37_row5_col1" class="data row5 col1">Álvaro Obregón</td>
-<td id="T_2be37_row5_col2" class="data row5 col2">5</td>
-<td id="T_2be37_row5_col3" class="data row5 col3">20.3</td>
-<td id="T_2be37_row5_col4" class="data row5 col4">10.8 – 34.3</td>
-<td id="T_2be37_row5_col5" class="data row5 col5">15.3</td>
+<td id="T_ec611_row5_col0" class="data row5 col0">0901000011580</td>
+<td id="T_ec611_row5_col1" class="data row5 col1">Álvaro Obregón</td>
+<td id="T_ec611_row5_col2" class="data row5 col2">5</td>
+<td id="T_ec611_row5_col3" class="data row5 col3">20.3</td>
+<td id="T_ec611_row5_col4" class="data row5 col4">10.8 – 34.3</td>
+<td id="T_ec611_row5_col5" class="data row5 col5">15.3</td>
 </tr>
 <tr class="odd">
-<td id="T_2be37_row6_col0" class="data row6 col0">0901400010971</td>
-<td id="T_2be37_row6_col1" class="data row6 col1">Benito Juárez</td>
-<td id="T_2be37_row6_col2" class="data row6 col2">1</td>
-<td id="T_2be37_row6_col3" class="data row6 col3">15.4</td>
-<td id="T_2be37_row6_col4" class="data row6 col4">6.8 – 27.6</td>
-<td id="T_2be37_row6_col5" class="data row6 col5">14.4</td>
+<td id="T_ec611_row6_col0" class="data row6 col0">0901400010971</td>
+<td id="T_ec611_row6_col1" class="data row6 col1">Benito Juárez</td>
+<td id="T_ec611_row6_col2" class="data row6 col2">1</td>
+<td id="T_ec611_row6_col3" class="data row6 col3">15.4</td>
+<td id="T_ec611_row6_col4" class="data row6 col4">6.8 – 27.6</td>
+<td id="T_ec611_row6_col5" class="data row6 col5">14.4</td>
 </tr>
 <tr class="even">
-<td id="T_2be37_row7_col0" class="data row7 col0">0901700011312</td>
-<td id="T_2be37_row7_col1" class="data row7 col1">Venustiano Carranza</td>
-<td id="T_2be37_row7_col2" class="data row7 col2">3</td>
-<td id="T_2be37_row7_col3" class="data row7 col3">17.3</td>
-<td id="T_2be37_row7_col4" class="data row7 col4">8.2 – 29.8</td>
-<td id="T_2be37_row7_col5" class="data row7 col5">14.3</td>
+<td id="T_ec611_row7_col0" class="data row7 col0">0901700011312</td>
+<td id="T_ec611_row7_col1" class="data row7 col1">Venustiano Carranza</td>
+<td id="T_ec611_row7_col2" class="data row7 col2">3</td>
+<td id="T_ec611_row7_col3" class="data row7 col3">17.3</td>
+<td id="T_ec611_row7_col4" class="data row7 col4">8.2 – 29.8</td>
+<td id="T_ec611_row7_col5" class="data row7 col5">14.3</td>
 </tr>
 <tr class="odd">
-<td id="T_2be37_row8_col0" class="data row8 col0">0901200011621</td>
-<td id="T_2be37_row8_col1" class="data row8 col1">Tlalpan</td>
-<td id="T_2be37_row8_col2" class="data row8 col2">2</td>
-<td id="T_2be37_row8_col3" class="data row8 col3">16.1</td>
-<td id="T_2be37_row8_col4" class="data row8 col4">7.4 – 28.6</td>
-<td id="T_2be37_row8_col5" class="data row8 col5">14.1</td>
+<td id="T_ec611_row8_col0" class="data row8 col0">0901200011621</td>
+<td id="T_ec611_row8_col1" class="data row8 col1">Tlalpan</td>
+<td id="T_ec611_row8_col2" class="data row8 col2">2</td>
+<td id="T_ec611_row8_col3" class="data row8 col3">16.1</td>
+<td id="T_ec611_row8_col4" class="data row8 col4">7.4 – 28.6</td>
+<td id="T_ec611_row8_col5" class="data row8 col5">14.1</td>
 </tr>
 <tr class="even">
-<td id="T_2be37_row9_col0" class="data row9 col0">0901400011024</td>
-<td id="T_2be37_row9_col1" class="data row9 col1">Benito Juárez</td>
-<td id="T_2be37_row9_col2" class="data row9 col2">6</td>
-<td id="T_2be37_row9_col3" class="data row9 col3">20.1</td>
-<td id="T_2be37_row9_col4" class="data row9 col4">10.4 – 33.9</td>
-<td id="T_2be37_row9_col5" class="data row9 col5">14.1</td>
+<td id="T_ec611_row9_col0" class="data row9 col0">0901400011024</td>
+<td id="T_ec611_row9_col1" class="data row9 col1">Benito Juárez</td>
+<td id="T_ec611_row9_col2" class="data row9 col2">6</td>
+<td id="T_ec611_row9_col3" class="data row9 col3">20.1</td>
+<td id="T_ec611_row9_col4" class="data row9 col4">10.4 – 33.9</td>
+<td id="T_ec611_row9_col5" class="data row9 col5">14.1</td>
 </tr>
 </tbody>
 </table>
@@ -4496,41 +4496,41 @@ Tabla 16: Las diez AGEB robustas con mayor brecha.
 Tabla 17: Candidatas y candidatas esperadas por azar según el nivel del intervalo.
 </figcaption>
 <div aria-describedby="tbl-niveles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="23">
+<div class="cell-output cell-output-display" data-execution_count="53">
 <style type="text/css">
 </style>
 
-<table id="T_7cc47" class="cell caption-top table table-sm table-striped small">
+<table id="T_e8dca" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_7cc47_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Intervalo</th>
-<th id="T_7cc47_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Candidatas</th>
-<th id="T_7cc47_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Esperadas por azar</th>
-<th id="T_7cc47_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Diferencia</th>
-<th id="T_7cc47_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Robustas</th>
+<th id="T_e8dca_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Intervalo</th>
+<th id="T_e8dca_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Candidatas</th>
+<th id="T_e8dca_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Esperadas por azar</th>
+<th id="T_e8dca_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Diferencia</th>
+<th id="T_e8dca_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Robustas</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_7cc47_row0_col0" class="data row0 col0">80 %</td>
-<td id="T_7cc47_row0_col1" class="data row0 col1">241</td>
-<td id="T_7cc47_row0_col2" class="data row0 col2">238.9</td>
-<td id="T_7cc47_row0_col3" class="data row0 col3">+2.1</td>
-<td id="T_7cc47_row0_col4" class="data row0 col4">162</td>
+<td id="T_e8dca_row0_col0" class="data row0 col0">80 %</td>
+<td id="T_e8dca_row0_col1" class="data row0 col1">241</td>
+<td id="T_e8dca_row0_col2" class="data row0 col2">238.9</td>
+<td id="T_e8dca_row0_col3" class="data row0 col3">+2.1</td>
+<td id="T_e8dca_row0_col4" class="data row0 col4">162</td>
 </tr>
 <tr class="even">
-<td id="T_7cc47_row1_col0" class="data row1 col0">90 %</td>
-<td id="T_7cc47_row1_col1" class="data row1 col1">121</td>
-<td id="T_7cc47_row1_col2" class="data row1 col2">119.5</td>
-<td id="T_7cc47_row1_col3" class="data row1 col3">+1.5</td>
-<td id="T_7cc47_row1_col4" class="data row1 col4">68</td>
+<td id="T_e8dca_row1_col0" class="data row1 col0">90 %</td>
+<td id="T_e8dca_row1_col1" class="data row1 col1">121</td>
+<td id="T_e8dca_row1_col2" class="data row1 col2">119.5</td>
+<td id="T_e8dca_row1_col3" class="data row1 col3">+1.5</td>
+<td id="T_e8dca_row1_col4" class="data row1 col4">68</td>
 </tr>
 <tr class="odd">
-<td id="T_7cc47_row2_col0" class="data row2 col0">95 %</td>
-<td id="T_7cc47_row2_col1" class="data row2 col1">56</td>
-<td id="T_7cc47_row2_col2" class="data row2 col2">59.7</td>
-<td id="T_7cc47_row2_col3" class="data row2 col3">-3.7</td>
-<td id="T_7cc47_row2_col4" class="data row2 col4">25</td>
+<td id="T_e8dca_row2_col0" class="data row2 col0">95 %</td>
+<td id="T_e8dca_row2_col1" class="data row2 col1">56</td>
+<td id="T_e8dca_row2_col2" class="data row2 col2">59.7</td>
+<td id="T_e8dca_row2_col3" class="data row2 col3">-3.7</td>
+<td id="T_e8dca_row2_col4" class="data row2 col4">25</td>
 </tr>
 </tbody>
 </table>
@@ -4572,93 +4572,93 @@ Figura 14: Porcentaje de AGEB candidatas por cuartil de cinco características.
 Tabla 18: Estructura espacial de los residuos y de las candidatas. El azar se simula revolviendo 999 veces las etiquetas, entre todas las AGEB o dentro de cada alcaldía; el menor valor p posible es 0.001.
 </figcaption>
 <div aria-describedby="tbl-espacial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="24">
+<div class="cell-output cell-output-display" data-execution_count="54">
 <style type="text/css">
 </style>
 
-<table id="T_4fcde" class="cell caption-top table table-sm table-striped small">
+<table id="T_a30a9" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_4fcde_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Estadístico</th>
-<th id="T_4fcde_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Azar</th>
-<th id="T_4fcde_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Observado</th>
-<th id="T_4fcde_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Esperado por azar</th>
-<th id="T_4fcde_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">z</th>
-<th id="T_4fcde_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Valor p</th>
+<th id="T_a30a9_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Estadístico</th>
+<th id="T_a30a9_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Azar</th>
+<th id="T_a30a9_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Observado</th>
+<th id="T_a30a9_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Esperado por azar</th>
+<th id="T_a30a9_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">z</th>
+<th id="T_a30a9_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">Valor p</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_4fcde_row0_col0" class="data row0 col0">I de Moran de los residuos</td>
-<td id="T_4fcde_row0_col1" class="data row0 col1">Entre todas las AGEB</td>
-<td id="T_4fcde_row0_col2" class="data row0 col2">0.177</td>
-<td id="T_4fcde_row0_col3" class="data row0 col3">-0.001</td>
-<td id="T_4fcde_row0_col4" class="data row0 col4">14.8</td>
-<td id="T_4fcde_row0_col5" class="data row0 col5">0.001</td>
+<td id="T_a30a9_row0_col0" class="data row0 col0">I de Moran de los residuos</td>
+<td id="T_a30a9_row0_col1" class="data row0 col1">Entre todas las AGEB</td>
+<td id="T_a30a9_row0_col2" class="data row0 col2">0.177</td>
+<td id="T_a30a9_row0_col3" class="data row0 col3">-0.001</td>
+<td id="T_a30a9_row0_col4" class="data row0 col4">14.8</td>
+<td id="T_a30a9_row0_col5" class="data row0 col5">0.001</td>
 </tr>
 <tr class="even">
-<td id="T_4fcde_row1_col0" class="data row1 col0">I de Moran de los residuos</td>
-<td id="T_4fcde_row1_col1" class="data row1 col1">Dentro de cada alcaldía</td>
-<td id="T_4fcde_row1_col2" class="data row1 col2">0.133</td>
-<td id="T_4fcde_row1_col3" class="data row1 col3">-0.007</td>
-<td id="T_4fcde_row1_col4" class="data row1 col4">10.8</td>
-<td id="T_4fcde_row1_col5" class="data row1 col5">0.001</td>
+<td id="T_a30a9_row1_col0" class="data row1 col0">I de Moran de los residuos</td>
+<td id="T_a30a9_row1_col1" class="data row1 col1">Dentro de cada alcaldía</td>
+<td id="T_a30a9_row1_col2" class="data row1 col2">0.133</td>
+<td id="T_a30a9_row1_col3" class="data row1 col3">-0.007</td>
+<td id="T_a30a9_row1_col4" class="data row1 col4">10.8</td>
+<td id="T_a30a9_row1_col5" class="data row1 col5">0.001</td>
 </tr>
 <tr class="odd">
-<td id="T_4fcde_row2_col0" class="data row2 col0">Pares de candidatas vecinas, 80 %</td>
-<td id="T_4fcde_row2_col1" class="data row2 col1">Entre todas las AGEB</td>
-<td id="T_4fcde_row2_col2" class="data row2 col2">117</td>
-<td id="T_4fcde_row2_col3" class="data row2 col3">70.876</td>
-<td id="T_4fcde_row2_col4" class="data row2 col4">5.7</td>
-<td id="T_4fcde_row2_col5" class="data row2 col5">0.001</td>
+<td id="T_a30a9_row2_col0" class="data row2 col0">Pares de candidatas vecinas, 80 %</td>
+<td id="T_a30a9_row2_col1" class="data row2 col1">Entre todas las AGEB</td>
+<td id="T_a30a9_row2_col2" class="data row2 col2">117</td>
+<td id="T_a30a9_row2_col3" class="data row2 col3">70.876</td>
+<td id="T_a30a9_row2_col4" class="data row2 col4">5.7</td>
+<td id="T_a30a9_row2_col5" class="data row2 col5">0.001</td>
 </tr>
 <tr class="even">
-<td id="T_4fcde_row3_col0" class="data row3 col0">Pares de candidatas vecinas, 80 %</td>
-<td id="T_4fcde_row3_col1" class="data row3 col1">Dentro de cada alcaldía</td>
-<td id="T_4fcde_row3_col2" class="data row3 col2">117</td>
-<td id="T_4fcde_row3_col3" class="data row3 col3">86.937</td>
-<td id="T_4fcde_row3_col4" class="data row3 col4">3.5</td>
-<td id="T_4fcde_row3_col5" class="data row3 col5">0.003</td>
+<td id="T_a30a9_row3_col0" class="data row3 col0">Pares de candidatas vecinas, 80 %</td>
+<td id="T_a30a9_row3_col1" class="data row3 col1">Dentro de cada alcaldía</td>
+<td id="T_a30a9_row3_col2" class="data row3 col2">117</td>
+<td id="T_a30a9_row3_col3" class="data row3 col3">86.937</td>
+<td id="T_a30a9_row3_col4" class="data row3 col4">3.5</td>
+<td id="T_a30a9_row3_col5" class="data row3 col5">0.003</td>
 </tr>
 <tr class="odd">
-<td id="T_4fcde_row4_col0" class="data row4 col0">Pares de candidatas vecinas, 90 %</td>
-<td id="T_4fcde_row4_col1" class="data row4 col1">Dentro de cada alcaldía</td>
-<td id="T_4fcde_row4_col2" class="data row4 col2">33</td>
-<td id="T_4fcde_row4_col3" class="data row4 col3">23.235</td>
-<td id="T_4fcde_row4_col4" class="data row4 col4">2.1</td>
-<td id="T_4fcde_row4_col5" class="data row4 col5">0.034</td>
+<td id="T_a30a9_row4_col0" class="data row4 col0">Pares de candidatas vecinas, 90 %</td>
+<td id="T_a30a9_row4_col1" class="data row4 col1">Dentro de cada alcaldía</td>
+<td id="T_a30a9_row4_col2" class="data row4 col2">33</td>
+<td id="T_a30a9_row4_col3" class="data row4 col3">23.235</td>
+<td id="T_a30a9_row4_col4" class="data row4 col4">2.1</td>
+<td id="T_a30a9_row4_col5" class="data row4 col5">0.034</td>
 </tr>
 <tr class="even">
-<td id="T_4fcde_row5_col0" class="data row5 col0">Pares de candidatas vecinas, 95 %</td>
-<td id="T_4fcde_row5_col1" class="data row5 col1">Dentro de cada alcaldía</td>
-<td id="T_4fcde_row5_col2" class="data row5 col2">9</td>
-<td id="T_4fcde_row5_col3" class="data row5 col3">5.153</td>
-<td id="T_4fcde_row5_col4" class="data row5 col4">1.8</td>
-<td id="T_4fcde_row5_col5" class="data row5 col5">0.071</td>
+<td id="T_a30a9_row5_col0" class="data row5 col0">Pares de candidatas vecinas, 95 %</td>
+<td id="T_a30a9_row5_col1" class="data row5 col1">Dentro de cada alcaldía</td>
+<td id="T_a30a9_row5_col2" class="data row5 col2">9</td>
+<td id="T_a30a9_row5_col3" class="data row5 col3">5.153</td>
+<td id="T_a30a9_row5_col4" class="data row5 col4">1.8</td>
+<td id="T_a30a9_row5_col5" class="data row5 col5">0.071</td>
 </tr>
 <tr class="odd">
-<td id="T_4fcde_row6_col0" class="data row6 col0">Pares de robustas vecinas, 80 %</td>
-<td id="T_4fcde_row6_col1" class="data row6 col1">Dentro de cada alcaldía</td>
-<td id="T_4fcde_row6_col2" class="data row6 col2">62</td>
-<td id="T_4fcde_row6_col3" class="data row6 col3">42.672</td>
-<td id="T_4fcde_row6_col4" class="data row6 col4">3.1</td>
-<td id="T_4fcde_row6_col5" class="data row6 col5">0.003</td>
+<td id="T_a30a9_row6_col0" class="data row6 col0">Pares de robustas vecinas, 80 %</td>
+<td id="T_a30a9_row6_col1" class="data row6 col1">Dentro de cada alcaldía</td>
+<td id="T_a30a9_row6_col2" class="data row6 col2">62</td>
+<td id="T_a30a9_row6_col3" class="data row6 col3">42.672</td>
+<td id="T_a30a9_row6_col4" class="data row6 col4">3.1</td>
+<td id="T_a30a9_row6_col5" class="data row6 col5">0.003</td>
 </tr>
 <tr class="even">
-<td id="T_4fcde_row7_col0" class="data row7 col0">Pares de robustas vecinas, 90 %</td>
-<td id="T_4fcde_row7_col1" class="data row7 col1">Dentro de cada alcaldía</td>
-<td id="T_4fcde_row7_col2" class="data row7 col2">7</td>
-<td id="T_4fcde_row7_col3" class="data row7 col3">7.729</td>
-<td id="T_4fcde_row7_col4" class="data row7 col4">-0.3</td>
-<td id="T_4fcde_row7_col5" class="data row7 col5">0.656</td>
+<td id="T_a30a9_row7_col0" class="data row7 col0">Pares de robustas vecinas, 90 %</td>
+<td id="T_a30a9_row7_col1" class="data row7 col1">Dentro de cada alcaldía</td>
+<td id="T_a30a9_row7_col2" class="data row7 col2">7</td>
+<td id="T_a30a9_row7_col3" class="data row7 col3">7.729</td>
+<td id="T_a30a9_row7_col4" class="data row7 col4">-0.3</td>
+<td id="T_a30a9_row7_col5" class="data row7 col5">0.656</td>
 </tr>
 <tr class="odd">
-<td id="T_4fcde_row8_col0" class="data row8 col0">Pares de robustas vecinas, 95 %</td>
-<td id="T_4fcde_row8_col1" class="data row8 col1">Dentro de cada alcaldía</td>
-<td id="T_4fcde_row8_col2" class="data row8 col2">3</td>
-<td id="T_4fcde_row8_col3" class="data row8 col3">0.784</td>
-<td id="T_4fcde_row8_col4" class="data row8 col4">2.5</td>
-<td id="T_4fcde_row8_col5" class="data row8 col5">0.039</td>
+<td id="T_a30a9_row8_col0" class="data row8 col0">Pares de robustas vecinas, 95 %</td>
+<td id="T_a30a9_row8_col1" class="data row8 col1">Dentro de cada alcaldía</td>
+<td id="T_a30a9_row8_col2" class="data row8 col2">3</td>
+<td id="T_a30a9_row8_col3" class="data row8 col3">0.784</td>
+<td id="T_a30a9_row8_col4" class="data row8 col4">2.5</td>
+<td id="T_a30a9_row8_col5" class="data row8 col5">0.039</td>
 </tr>
 </tbody>
 </table>
@@ -4678,156 +4678,156 @@ Tabla 18: Estructura espacial de los residuos y de las candidatas. El azar se s
 Tabla 19: Las diez zonas de mayor brecha total (candidatas al 80 %). Las columnas 90 % y 95 % cuentan las AGEB de la zona que siguen siendo candidatas con esos intervalos.
 </figcaption>
 <div aria-describedby="tbl-zonas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="25">
+<div class="cell-output cell-output-display" data-execution_count="55">
 <style type="text/css">
 </style>
 
-<table id="T_e99e0" class="cell caption-top table table-sm table-striped small">
+<table id="T_f3611" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_e99e0_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Zona</th>
-<th id="T_e99e0_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Alcaldía</th>
-<th id="T_e99e0_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">AGEB</th>
-<th id="T_e99e0_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Robustas</th>
-<th id="T_e99e0_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">90 %</th>
-<th id="T_e99e0_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">95 %</th>
-<th id="T_e99e0_level0_col6" class="col_heading level0 col6" data-quarto-table-cell-role="th">Observados</th>
-<th id="T_e99e0_level0_col7" class="col_heading level0 col7" data-quarto-table-cell-role="th">Esperados</th>
-<th id="T_e99e0_level0_col8" class="col_heading level0 col8" data-quarto-table-cell-role="th">Brecha total</th>
-<th id="T_e99e0_level0_col9" class="col_heading level0 col9" data-quarto-table-cell-role="th">Brecha por AGEB</th>
-<th id="T_e99e0_level0_col10" class="col_heading level0 col10" data-quarto-table-cell-role="th">Población</th>
+<th id="T_f3611_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Zona</th>
+<th id="T_f3611_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Alcaldía</th>
+<th id="T_f3611_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">AGEB</th>
+<th id="T_f3611_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Robustas</th>
+<th id="T_f3611_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">90 %</th>
+<th id="T_f3611_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">95 %</th>
+<th id="T_f3611_level0_col6" class="col_heading level0 col6" data-quarto-table-cell-role="th">Observados</th>
+<th id="T_f3611_level0_col7" class="col_heading level0 col7" data-quarto-table-cell-role="th">Esperados</th>
+<th id="T_f3611_level0_col8" class="col_heading level0 col8" data-quarto-table-cell-role="th">Brecha total</th>
+<th id="T_f3611_level0_col9" class="col_heading level0 col9" data-quarto-table-cell-role="th">Brecha por AGEB</th>
+<th id="T_f3611_level0_col10" class="col_heading level0 col10" data-quarto-table-cell-role="th">Población</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_e99e0_row0_col0" class="data row0 col0">Z01</td>
-<td id="T_e99e0_row0_col1" class="data row0 col1">Álvaro Obregón</td>
-<td id="T_e99e0_row0_col2" class="data row0 col2">8</td>
-<td id="T_e99e0_row0_col3" class="data row0 col3">7</td>
-<td id="T_e99e0_row0_col4" class="data row0 col4">6</td>
-<td id="T_e99e0_row0_col5" class="data row0 col5">3</td>
-<td id="T_e99e0_row0_col6" class="data row0 col6">28</td>
-<td id="T_e99e0_row0_col7" class="data row0 col7">107.0</td>
-<td id="T_e99e0_row0_col8" class="data row0 col8">79.0</td>
-<td id="T_e99e0_row0_col9" class="data row0 col9">9.9</td>
-<td id="T_e99e0_row0_col10" class="data row0 col10">40,063</td>
+<td id="T_f3611_row0_col0" class="data row0 col0">Z01</td>
+<td id="T_f3611_row0_col1" class="data row0 col1">Álvaro Obregón</td>
+<td id="T_f3611_row0_col2" class="data row0 col2">8</td>
+<td id="T_f3611_row0_col3" class="data row0 col3">7</td>
+<td id="T_f3611_row0_col4" class="data row0 col4">6</td>
+<td id="T_f3611_row0_col5" class="data row0 col5">3</td>
+<td id="T_f3611_row0_col6" class="data row0 col6">28</td>
+<td id="T_f3611_row0_col7" class="data row0 col7">107.0</td>
+<td id="T_f3611_row0_col8" class="data row0 col8">79.0</td>
+<td id="T_f3611_row0_col9" class="data row0 col9">9.9</td>
+<td id="T_f3611_row0_col10" class="data row0 col10">40,063</td>
 </tr>
 <tr class="even">
-<td id="T_e99e0_row1_col0" class="data row1 col0">Z02</td>
-<td id="T_e99e0_row1_col1" class="data row1 col1">Tlalpan</td>
-<td id="T_e99e0_row1_col2" class="data row1 col2">7</td>
-<td id="T_e99e0_row1_col3" class="data row1 col3">3</td>
-<td id="T_e99e0_row1_col4" class="data row1 col4">4</td>
-<td id="T_e99e0_row1_col5" class="data row1 col5">1</td>
-<td id="T_e99e0_row1_col6" class="data row1 col6">28</td>
-<td id="T_e99e0_row1_col7" class="data row1 col7">95.4</td>
-<td id="T_e99e0_row1_col8" class="data row1 col8">67.4</td>
-<td id="T_e99e0_row1_col9" class="data row1 col9">9.6</td>
-<td id="T_e99e0_row1_col10" class="data row1 col10">36,518</td>
+<td id="T_f3611_row1_col0" class="data row1 col0">Z02</td>
+<td id="T_f3611_row1_col1" class="data row1 col1">Tlalpan</td>
+<td id="T_f3611_row1_col2" class="data row1 col2">7</td>
+<td id="T_f3611_row1_col3" class="data row1 col3">3</td>
+<td id="T_f3611_row1_col4" class="data row1 col4">4</td>
+<td id="T_f3611_row1_col5" class="data row1 col5">1</td>
+<td id="T_f3611_row1_col6" class="data row1 col6">28</td>
+<td id="T_f3611_row1_col7" class="data row1 col7">95.4</td>
+<td id="T_f3611_row1_col8" class="data row1 col8">67.4</td>
+<td id="T_f3611_row1_col9" class="data row1 col9">9.6</td>
+<td id="T_f3611_row1_col10" class="data row1 col10">36,518</td>
 </tr>
 <tr class="odd">
-<td id="T_e99e0_row2_col0" class="data row2 col0">Z03</td>
-<td id="T_e99e0_row2_col1" class="data row2 col1">Miguel Hidalgo / Álvaro Obregón</td>
-<td id="T_e99e0_row2_col2" class="data row2 col2">7</td>
-<td id="T_e99e0_row2_col3" class="data row2 col3">5</td>
-<td id="T_e99e0_row2_col4" class="data row2 col4">1</td>
-<td id="T_e99e0_row2_col5" class="data row2 col5">0</td>
-<td id="T_e99e0_row2_col6" class="data row2 col6">22</td>
-<td id="T_e99e0_row2_col7" class="data row2 col7">77.4</td>
-<td id="T_e99e0_row2_col8" class="data row2 col8">55.4</td>
-<td id="T_e99e0_row2_col9" class="data row2 col9">7.9</td>
-<td id="T_e99e0_row2_col10" class="data row2 col10">28,614</td>
+<td id="T_f3611_row2_col0" class="data row2 col0">Z03</td>
+<td id="T_f3611_row2_col1" class="data row2 col1">Miguel Hidalgo / Álvaro Obregón</td>
+<td id="T_f3611_row2_col2" class="data row2 col2">7</td>
+<td id="T_f3611_row2_col3" class="data row2 col3">5</td>
+<td id="T_f3611_row2_col4" class="data row2 col4">1</td>
+<td id="T_f3611_row2_col5" class="data row2 col5">0</td>
+<td id="T_f3611_row2_col6" class="data row2 col6">22</td>
+<td id="T_f3611_row2_col7" class="data row2 col7">77.4</td>
+<td id="T_f3611_row2_col8" class="data row2 col8">55.4</td>
+<td id="T_f3611_row2_col9" class="data row2 col9">7.9</td>
+<td id="T_f3611_row2_col10" class="data row2 col10">28,614</td>
 </tr>
 <tr class="even">
-<td id="T_e99e0_row3_col0" class="data row3 col0">Z04</td>
-<td id="T_e99e0_row3_col1" class="data row3 col1">Azcapotzalco / Gustavo A. Madero</td>
-<td id="T_e99e0_row3_col2" class="data row3 col2">6</td>
-<td id="T_e99e0_row3_col3" class="data row3 col3">6</td>
-<td id="T_e99e0_row3_col4" class="data row3 col4">3</td>
-<td id="T_e99e0_row3_col5" class="data row3 col5">1</td>
-<td id="T_e99e0_row3_col6" class="data row3 col6">20</td>
-<td id="T_e99e0_row3_col7" class="data row3 col7">74.2</td>
-<td id="T_e99e0_row3_col8" class="data row3 col8">54.2</td>
-<td id="T_e99e0_row3_col9" class="data row3 col9">9.0</td>
-<td id="T_e99e0_row3_col10" class="data row3 col10">27,650</td>
+<td id="T_f3611_row3_col0" class="data row3 col0">Z04</td>
+<td id="T_f3611_row3_col1" class="data row3 col1">Azcapotzalco / Gustavo A. Madero</td>
+<td id="T_f3611_row3_col2" class="data row3 col2">6</td>
+<td id="T_f3611_row3_col3" class="data row3 col3">6</td>
+<td id="T_f3611_row3_col4" class="data row3 col4">3</td>
+<td id="T_f3611_row3_col5" class="data row3 col5">1</td>
+<td id="T_f3611_row3_col6" class="data row3 col6">20</td>
+<td id="T_f3611_row3_col7" class="data row3 col7">74.2</td>
+<td id="T_f3611_row3_col8" class="data row3 col8">54.2</td>
+<td id="T_f3611_row3_col9" class="data row3 col9">9.0</td>
+<td id="T_f3611_row3_col10" class="data row3 col10">27,650</td>
 </tr>
 <tr class="odd">
-<td id="T_e99e0_row4_col0" class="data row4 col0">Z05</td>
-<td id="T_e99e0_row4_col1" class="data row4 col1">Álvaro Obregón</td>
-<td id="T_e99e0_row4_col2" class="data row4 col2">5</td>
-<td id="T_e99e0_row4_col3" class="data row4 col3">3</td>
-<td id="T_e99e0_row4_col4" class="data row4 col4">2</td>
-<td id="T_e99e0_row4_col5" class="data row4 col5">1</td>
-<td id="T_e99e0_row4_col6" class="data row4 col6">35</td>
-<td id="T_e99e0_row4_col7" class="data row4 col7">86.8</td>
-<td id="T_e99e0_row4_col8" class="data row4 col8">51.8</td>
-<td id="T_e99e0_row4_col9" class="data row4 col9">10.4</td>
-<td id="T_e99e0_row4_col10" class="data row4 col10">32,006</td>
+<td id="T_f3611_row4_col0" class="data row4 col0">Z05</td>
+<td id="T_f3611_row4_col1" class="data row4 col1">Álvaro Obregón</td>
+<td id="T_f3611_row4_col2" class="data row4 col2">5</td>
+<td id="T_f3611_row4_col3" class="data row4 col3">3</td>
+<td id="T_f3611_row4_col4" class="data row4 col4">2</td>
+<td id="T_f3611_row4_col5" class="data row4 col5">1</td>
+<td id="T_f3611_row4_col6" class="data row4 col6">35</td>
+<td id="T_f3611_row4_col7" class="data row4 col7">86.8</td>
+<td id="T_f3611_row4_col8" class="data row4 col8">51.8</td>
+<td id="T_f3611_row4_col9" class="data row4 col9">10.4</td>
+<td id="T_f3611_row4_col10" class="data row4 col10">32,006</td>
 </tr>
 <tr class="even">
-<td id="T_e99e0_row5_col0" class="data row5 col0">Z06</td>
-<td id="T_e99e0_row5_col1" class="data row5 col1">Venustiano Carranza</td>
-<td id="T_e99e0_row5_col2" class="data row5 col2">6</td>
-<td id="T_e99e0_row5_col3" class="data row5 col3">4</td>
-<td id="T_e99e0_row5_col4" class="data row5 col4">2</td>
-<td id="T_e99e0_row5_col5" class="data row5 col5">0</td>
-<td id="T_e99e0_row5_col6" class="data row5 col6">24</td>
-<td id="T_e99e0_row5_col7" class="data row5 col7">75.0</td>
-<td id="T_e99e0_row5_col8" class="data row5 col8">51.0</td>
-<td id="T_e99e0_row5_col9" class="data row5 col9">8.5</td>
-<td id="T_e99e0_row5_col10" class="data row5 col10">26,207</td>
+<td id="T_f3611_row5_col0" class="data row5 col0">Z06</td>
+<td id="T_f3611_row5_col1" class="data row5 col1">Venustiano Carranza</td>
+<td id="T_f3611_row5_col2" class="data row5 col2">6</td>
+<td id="T_f3611_row5_col3" class="data row5 col3">4</td>
+<td id="T_f3611_row5_col4" class="data row5 col4">2</td>
+<td id="T_f3611_row5_col5" class="data row5 col5">0</td>
+<td id="T_f3611_row5_col6" class="data row5 col6">24</td>
+<td id="T_f3611_row5_col7" class="data row5 col7">75.0</td>
+<td id="T_f3611_row5_col8" class="data row5 col8">51.0</td>
+<td id="T_f3611_row5_col9" class="data row5 col9">8.5</td>
+<td id="T_f3611_row5_col10" class="data row5 col10">26,207</td>
 </tr>
 <tr class="odd">
-<td id="T_e99e0_row6_col0" class="data row6 col0">Z07</td>
-<td id="T_e99e0_row6_col1" class="data row6 col1">Coyoacán</td>
-<td id="T_e99e0_row6_col2" class="data row6 col2">5</td>
-<td id="T_e99e0_row6_col3" class="data row6 col3">4</td>
-<td id="T_e99e0_row6_col4" class="data row6 col4">4</td>
-<td id="T_e99e0_row6_col5" class="data row6 col5">1</td>
-<td id="T_e99e0_row6_col6" class="data row6 col6">2</td>
-<td id="T_e99e0_row6_col7" class="data row6 col7">45.7</td>
-<td id="T_e99e0_row6_col8" class="data row6 col8">43.7</td>
-<td id="T_e99e0_row6_col9" class="data row6 col9">8.7</td>
-<td id="T_e99e0_row6_col10" class="data row6 col10">13,568</td>
+<td id="T_f3611_row6_col0" class="data row6 col0">Z07</td>
+<td id="T_f3611_row6_col1" class="data row6 col1">Coyoacán</td>
+<td id="T_f3611_row6_col2" class="data row6 col2">5</td>
+<td id="T_f3611_row6_col3" class="data row6 col3">4</td>
+<td id="T_f3611_row6_col4" class="data row6 col4">4</td>
+<td id="T_f3611_row6_col5" class="data row6 col5">1</td>
+<td id="T_f3611_row6_col6" class="data row6 col6">2</td>
+<td id="T_f3611_row6_col7" class="data row6 col7">45.7</td>
+<td id="T_f3611_row6_col8" class="data row6 col8">43.7</td>
+<td id="T_f3611_row6_col9" class="data row6 col9">8.7</td>
+<td id="T_f3611_row6_col10" class="data row6 col10">13,568</td>
 </tr>
 <tr class="even">
-<td id="T_e99e0_row7_col0" class="data row7 col0">Z08</td>
-<td id="T_e99e0_row7_col1" class="data row7 col1">Benito Juárez / Álvaro Obregón</td>
-<td id="T_e99e0_row7_col2" class="data row7 col2">4</td>
-<td id="T_e99e0_row7_col3" class="data row7 col3">3</td>
-<td id="T_e99e0_row7_col4" class="data row7 col4">4</td>
-<td id="T_e99e0_row7_col5" class="data row7 col5">4</td>
-<td id="T_e99e0_row7_col6" class="data row7 col6">4</td>
-<td id="T_e99e0_row7_col7" class="data row7 col7">47.4</td>
-<td id="T_e99e0_row7_col8" class="data row7 col8">43.4</td>
-<td id="T_e99e0_row7_col9" class="data row7 col9">10.8</td>
-<td id="T_e99e0_row7_col10" class="data row7 col10">12,043</td>
+<td id="T_f3611_row7_col0" class="data row7 col0">Z08</td>
+<td id="T_f3611_row7_col1" class="data row7 col1">Benito Juárez / Álvaro Obregón</td>
+<td id="T_f3611_row7_col2" class="data row7 col2">4</td>
+<td id="T_f3611_row7_col3" class="data row7 col3">3</td>
+<td id="T_f3611_row7_col4" class="data row7 col4">4</td>
+<td id="T_f3611_row7_col5" class="data row7 col5">4</td>
+<td id="T_f3611_row7_col6" class="data row7 col6">4</td>
+<td id="T_f3611_row7_col7" class="data row7 col7">47.4</td>
+<td id="T_f3611_row7_col8" class="data row7 col8">43.4</td>
+<td id="T_f3611_row7_col9" class="data row7 col9">10.8</td>
+<td id="T_f3611_row7_col10" class="data row7 col10">12,043</td>
 </tr>
 <tr class="odd">
-<td id="T_e99e0_row8_col0" class="data row8 col0">Z09</td>
-<td id="T_e99e0_row8_col1" class="data row8 col1">Xochimilco</td>
-<td id="T_e99e0_row8_col2" class="data row8 col2">3</td>
-<td id="T_e99e0_row8_col3" class="data row8 col3">3</td>
-<td id="T_e99e0_row8_col4" class="data row8 col4">3</td>
-<td id="T_e99e0_row8_col5" class="data row8 col5">3</td>
-<td id="T_e99e0_row8_col6" class="data row8 col6">10</td>
-<td id="T_e99e0_row8_col7" class="data row8 col7">53.0</td>
-<td id="T_e99e0_row8_col8" class="data row8 col8">43.0</td>
-<td id="T_e99e0_row8_col9" class="data row8 col9">14.3</td>
-<td id="T_e99e0_row8_col10" class="data row8 col10">22,017</td>
+<td id="T_f3611_row8_col0" class="data row8 col0">Z09</td>
+<td id="T_f3611_row8_col1" class="data row8 col1">Xochimilco</td>
+<td id="T_f3611_row8_col2" class="data row8 col2">3</td>
+<td id="T_f3611_row8_col3" class="data row8 col3">3</td>
+<td id="T_f3611_row8_col4" class="data row8 col4">3</td>
+<td id="T_f3611_row8_col5" class="data row8 col5">3</td>
+<td id="T_f3611_row8_col6" class="data row8 col6">10</td>
+<td id="T_f3611_row8_col7" class="data row8 col7">53.0</td>
+<td id="T_f3611_row8_col8" class="data row8 col8">43.0</td>
+<td id="T_f3611_row8_col9" class="data row8 col9">14.3</td>
+<td id="T_f3611_row8_col10" class="data row8 col10">22,017</td>
 </tr>
 <tr class="even">
-<td id="T_e99e0_row9_col0" class="data row9 col0">Z10</td>
-<td id="T_e99e0_row9_col1" class="data row9 col1">Iztacalco</td>
-<td id="T_e99e0_row9_col2" class="data row9 col2">4</td>
-<td id="T_e99e0_row9_col3" class="data row9 col3">2</td>
-<td id="T_e99e0_row9_col4" class="data row9 col4">1</td>
-<td id="T_e99e0_row9_col5" class="data row9 col5">0</td>
-<td id="T_e99e0_row9_col6" class="data row9 col6">30</td>
-<td id="T_e99e0_row9_col7" class="data row9 col7">71.5</td>
-<td id="T_e99e0_row9_col8" class="data row9 col8">41.5</td>
-<td id="T_e99e0_row9_col9" class="data row9 col9">10.4</td>
-<td id="T_e99e0_row9_col10" class="data row9 col10">24,004</td>
+<td id="T_f3611_row9_col0" class="data row9 col0">Z10</td>
+<td id="T_f3611_row9_col1" class="data row9 col1">Iztacalco</td>
+<td id="T_f3611_row9_col2" class="data row9 col2">4</td>
+<td id="T_f3611_row9_col3" class="data row9 col3">2</td>
+<td id="T_f3611_row9_col4" class="data row9 col4">1</td>
+<td id="T_f3611_row9_col5" class="data row9 col5">0</td>
+<td id="T_f3611_row9_col6" class="data row9 col6">30</td>
+<td id="T_f3611_row9_col7" class="data row9 col7">71.5</td>
+<td id="T_f3611_row9_col8" class="data row9 col8">41.5</td>
+<td id="T_f3611_row9_col9" class="data row9 col9">10.4</td>
+<td id="T_f3611_row9_col10" class="data row9 col10">24,004</td>
 </tr>
 </tbody>
 </table>
@@ -4854,37 +4854,37 @@ Figura 15: Zonas de verificación. El color indica la confianza: candidatas con
 Tabla 20: Zonas observadas y esperadas por azar, al revolver 999 veces las candidatas dentro de cada alcaldía. Entre paréntesis, el valor p.
 </figcaption>
 <div aria-describedby="tbl-zonas-azar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="26">
+<div class="cell-output cell-output-display" data-execution_count="56">
 <style type="text/css">
 </style>
 
-<table id="T_a550e" class="cell caption-top table table-sm table-striped small">
+<table id="T_fc63f" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_a550e_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Estadístico (observado vs. azar)</th>
-<th id="T_a550e_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">80 %</th>
-<th id="T_a550e_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">90 %</th>
-<th id="T_a550e_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">95 %</th>
+<th id="T_fc63f_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Estadístico (observado vs. azar)</th>
+<th id="T_fc63f_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">80 %</th>
+<th id="T_fc63f_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">90 %</th>
+<th id="T_fc63f_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">95 %</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_a550e_row0_col0" class="data row0 col0">Número de zonas</td>
-<td id="T_a550e_row0_col1" class="data row0 col1">51 vs. 42.7 (0.034)</td>
-<td id="T_a550e_row0_col2" class="data row0 col2">18 vs. 15.8 (0.271)</td>
-<td id="T_a550e_row0_col3" class="data row0 col3">6 vs. 4.3 (0.225)</td>
+<td id="T_fc63f_row0_col0" class="data row0 col0">Número de zonas</td>
+<td id="T_fc63f_row0_col1" class="data row0 col1">51 vs. 42.7 (0.034)</td>
+<td id="T_fc63f_row0_col2" class="data row0 col2">18 vs. 15.8 (0.271)</td>
+<td id="T_fc63f_row0_col3" class="data row0 col3">6 vs. 4.3 (0.225)</td>
 </tr>
 <tr class="even">
-<td id="T_a550e_row1_col0" class="data row1 col0">AGEB en zonas</td>
-<td id="T_a550e_row1_col1" class="data row1 col1">154 vs. 120.7 (0.001)</td>
-<td id="T_a550e_row1_col2" class="data row1 col2">48 vs. 37.6 (0.059)</td>
-<td id="T_a550e_row1_col3" class="data row1 col3">15 vs. 9.4 (0.074)</td>
+<td id="T_fc63f_row1_col0" class="data row1 col0">AGEB en zonas</td>
+<td id="T_fc63f_row1_col1" class="data row1 col1">154 vs. 120.7 (0.001)</td>
+<td id="T_fc63f_row1_col2" class="data row1 col2">48 vs. 37.6 (0.059)</td>
+<td id="T_fc63f_row1_col3" class="data row1 col3">15 vs. 9.4 (0.074)</td>
 </tr>
 <tr class="odd">
-<td id="T_a550e_row2_col0" class="data row2 col0">AGEB de la zona más grande</td>
-<td id="T_a550e_row2_col1" class="data row2 col1">8 vs. 9.1 (0.666)</td>
-<td id="T_a550e_row2_col2" class="data row2 col2">6 vs. 4.4 (0.141)</td>
-<td id="T_a550e_row2_col3" class="data row2 col3">4 vs. 2.6 (0.096)</td>
+<td id="T_fc63f_row2_col0" class="data row2 col0">AGEB de la zona más grande</td>
+<td id="T_fc63f_row2_col1" class="data row2 col1">8 vs. 9.1 (0.666)</td>
+<td id="T_fc63f_row2_col2" class="data row2 col2">6 vs. 4.4 (0.141)</td>
+<td id="T_fc63f_row2_col3" class="data row2 col3">4 vs. 2.6 (0.096)</td>
 </tr>
 </tbody>
 </table>
@@ -4910,73 +4910,73 @@ Tabla 20: Zonas observadas y esperadas por azar, al revolver 999 veces las cand
 Tabla 21: Factores de la binomial negativa (por desviación estándar, con intervalo de confianza al 95 %) e importancia por permutación en el boosting.
 </figcaption>
 <div aria-describedby="tbl-efectos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="28">
+<div class="cell-output cell-output-display" data-execution_count="58">
 <style type="text/css">
 </style>
 
-<table id="T_e3d94" class="cell caption-top table table-sm table-striped small">
+<table id="T_306c0" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_e3d94_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Variable</th>
-<th id="T_e3d94_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Factor</th>
-<th id="T_e3d94_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">IC 95 %</th>
-<th id="T_e3d94_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Importancia por permutación</th>
+<th id="T_306c0_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Variable</th>
+<th id="T_306c0_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Factor</th>
+<th id="T_306c0_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">IC 95 %</th>
+<th id="T_306c0_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Importancia por permutación</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_e3d94_row0_col0" class="data row0 col0">Población (log)</td>
-<td id="T_e3d94_row0_col1" class="data row0 col1">2.12</td>
-<td id="T_e3d94_row0_col2" class="data row0 col2">2.04 – 2.21</td>
-<td id="T_e3d94_row0_col3" class="data row0 col3">5.84</td>
+<td id="T_306c0_row0_col0" class="data row0 col0">Población (log)</td>
+<td id="T_306c0_row0_col1" class="data row0 col1">2.12</td>
+<td id="T_306c0_row0_col2" class="data row0 col2">2.04 – 2.21</td>
+<td id="T_306c0_row0_col3" class="data row0 col3">5.84</td>
 </tr>
 <tr class="even">
-<td id="T_e3d94_row1_col0" class="data row1 col0">% de 60 años y más</td>
-<td id="T_e3d94_row1_col1" class="data row1 col1">1.40</td>
-<td id="T_e3d94_row1_col2" class="data row1 col2">1.28 – 1.52</td>
-<td id="T_e3d94_row1_col3" class="data row1 col3">1.26</td>
+<td id="T_306c0_row1_col0" class="data row1 col0">% de 60 años y más</td>
+<td id="T_306c0_row1_col1" class="data row1 col1">1.40</td>
+<td id="T_306c0_row1_col2" class="data row1 col2">1.28 – 1.52</td>
+<td id="T_306c0_row1_col3" class="data row1 col3">1.26</td>
 </tr>
 <tr class="odd">
-<td id="T_e3d94_row2_col0" class="data row2 col0">% ocupada</td>
-<td id="T_e3d94_row2_col1" class="data row2 col1">1.10</td>
-<td id="T_e3d94_row2_col2" class="data row2 col2">1.06 – 1.15</td>
-<td id="T_e3d94_row2_col3" class="data row2 col3">0.21</td>
+<td id="T_306c0_row2_col0" class="data row2 col0">% ocupada</td>
+<td id="T_306c0_row2_col1" class="data row2 col1">1.10</td>
+<td id="T_306c0_row2_col2" class="data row2 col2">1.06 – 1.15</td>
+<td id="T_306c0_row2_col3" class="data row2 col3">0.21</td>
 </tr>
 <tr class="even">
-<td id="T_e3d94_row3_col0" class="data row3 col0">% mujeres</td>
-<td id="T_e3d94_row3_col1" class="data row3 col1">0.82</td>
-<td id="T_e3d94_row3_col2" class="data row3 col2">0.77 – 0.87</td>
-<td id="T_e3d94_row3_col3" class="data row3 col3">0.19</td>
+<td id="T_306c0_row3_col0" class="data row3 col0">% mujeres</td>
+<td id="T_306c0_row3_col1" class="data row3 col1">0.82</td>
+<td id="T_306c0_row3_col2" class="data row3 col2">0.77 – 0.87</td>
+<td id="T_306c0_row3_col3" class="data row3 col3">0.19</td>
 </tr>
 <tr class="odd">
-<td id="T_e3d94_row4_col0" class="data row4 col0">% de viviendas con internet</td>
-<td id="T_e3d94_row4_col1" class="data row4 col1">0.90</td>
-<td id="T_e3d94_row4_col2" class="data row4 col2">0.82 – 0.98</td>
-<td id="T_e3d94_row4_col3" class="data row4 col3">0.18</td>
+<td id="T_306c0_row4_col0" class="data row4 col0">% de viviendas con internet</td>
+<td id="T_306c0_row4_col1" class="data row4 col1">0.90</td>
+<td id="T_306c0_row4_col2" class="data row4 col2">0.82 – 0.98</td>
+<td id="T_306c0_row4_col3" class="data row4 col3">0.18</td>
 </tr>
 <tr class="even">
-<td id="T_e3d94_row5_col0" class="data row5 col0">% de 18 años y más</td>
-<td id="T_e3d94_row5_col1" class="data row5 col1">1.22</td>
-<td id="T_e3d94_row5_col2" class="data row5 col2">1.10 – 1.35</td>
-<td id="T_e3d94_row5_col3" class="data row5 col3">0.15</td>
+<td id="T_306c0_row5_col0" class="data row5 col0">% de 18 años y más</td>
+<td id="T_306c0_row5_col1" class="data row5 col1">1.22</td>
+<td id="T_306c0_row5_col2" class="data row5 col2">1.10 – 1.35</td>
+<td id="T_306c0_row5_col3" class="data row5 col3">0.15</td>
 </tr>
 <tr class="odd">
-<td id="T_e3d94_row6_col0" class="data row6 col0">Tasa de actividad</td>
-<td id="T_e3d94_row6_col1" class="data row6 col1">1.14</td>
-<td id="T_e3d94_row6_col2" class="data row6 col2">1.08 – 1.20</td>
-<td id="T_e3d94_row6_col3" class="data row6 col3">0.13</td>
+<td id="T_306c0_row6_col0" class="data row6 col0">Tasa de actividad</td>
+<td id="T_306c0_row6_col1" class="data row6 col1">1.14</td>
+<td id="T_306c0_row6_col2" class="data row6 col2">1.08 – 1.20</td>
+<td id="T_306c0_row6_col3" class="data row6 col3">0.13</td>
 </tr>
 <tr class="even">
-<td id="T_e3d94_row7_col0" class="data row7 col0">Escolaridad</td>
-<td id="T_e3d94_row7_col1" class="data row7 col1">0.97</td>
-<td id="T_e3d94_row7_col2" class="data row7 col2">0.88 – 1.08</td>
-<td id="T_e3d94_row7_col3" class="data row7 col3">0.08</td>
+<td id="T_306c0_row7_col0" class="data row7 col0">Escolaridad</td>
+<td id="T_306c0_row7_col1" class="data row7 col1">0.97</td>
+<td id="T_306c0_row7_col2" class="data row7 col2">0.88 – 1.08</td>
+<td id="T_306c0_row7_col3" class="data row7 col3">0.08</td>
 </tr>
 <tr class="odd">
-<td id="T_e3d94_row8_col0" class="data row8 col0">% de viviendas con automóvil</td>
-<td id="T_e3d94_row8_col1" class="data row8 col1">0.94</td>
-<td id="T_e3d94_row8_col2" class="data row8 col2">0.88 – 1.01</td>
-<td id="T_e3d94_row8_col3" class="data row8 col3">0.07</td>
+<td id="T_306c0_row8_col0" class="data row8 col0">% de viviendas con automóvil</td>
+<td id="T_306c0_row8_col1" class="data row8 col1">0.94</td>
+<td id="T_306c0_row8_col2" class="data row8 col2">0.88 – 1.01</td>
+<td id="T_306c0_row8_col3" class="data row8 col3">0.07</td>
 </tr>
 </tbody>
 </table>
@@ -5118,9 +5118,6 @@ Friedman, Jerome H. 2001. <span>«Greedy function approximation: A gradient boos
 <div id="ref-hilbe2011" class="csl-entry" role="listitem">
 Hilbe, Joseph M. 2011. <em>Negative Binomial Regression</em>. 2.ª ed. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511973420">https://doi.org/10.1017/CBO9780511973420</a>.
 </div>
-<div id="ref-huff1964" class="csl-entry" role="listitem">
-Huff, David L. 1964. <span>«Defining and Estimating a Trading Area»</span>. <em>Journal of Marketing</em> 28 (3): 34-38. <a href="https://doi.org/10.1177/002224296402800307">https://doi.org/10.1177/002224296402800307</a>.
-</div>
 <div id="ref-inegi_censo2020" class="csl-entry" role="listitem">
 INEGI. 2021a. <em>Censo de Población y Vivienda 2020</em>. Instituto Nacional de Estadística y Geografía. <a href="https://www.inegi.org.mx/programas/ccpv/2020/">https://www.inegi.org.mx/programas/ccpv/2020/</a>.
 </div>
@@ -5166,9 +5163,6 @@ Pedregosa, Fabian, Gaël Varoquaux, Alexandre Gramfort, et al. 2011. <span>«Sc
 <div id="ref-roberts2017" class="csl-entry" role="listitem">
 Roberts, David R., Volker Bahn, Simone Ciuti, et al. 2017. <span>«Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure»</span>. <em>Ecography</em> 40 (8): 913-29. <a href="https://doi.org/10.1111/ecog.02881">https://doi.org/10.1111/ecog.02881</a>.
 </div>
-<div id="ref-schiff2015" class="csl-entry" role="listitem">
-Schiff, Nathan. 2015. <span>«Cities and product variety: evidence from restaurants»</span>. <em>Journal of Economic Geography</em> 15 (6): 1085-123. <a href="https://doi.org/10.1093/jeg/lbu040">https://doi.org/10.1093/jeg/lbu040</a>.
-</div>
 <div id="ref-seabold2010" class="csl-entry" role="listitem">
 Seabold, Skipper, y Josef Perktold. 2010. <span>«Statsmodels: Econometric and Statistical Modeling with <span>Python</span>»</span>. <em>Proceedings of the 9th Python in Science Conference</em>, 92-96. <a href="https://doi.org/10.25080/Majora-92bf1922-011">https://doi.org/10.25080/Majora-92bf1922-011</a>.
 </div>
@@ -5206,90 +5200,90 @@ Uber Technologies. 2026. <em>H3: A hexagonal hierarchical geospatial indexing sy
 Tabla 22: Archivos descargados del INEGI, con fecha de descarga y el inicio de su hash SHA-256.
 </figcaption>
 <div aria-describedby="tbl-descargas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="30">
+<div class="cell-output cell-output-display" data-execution_count="60">
 <style type="text/css">
 </style>
 
-<table id="T_ce4d2" class="cell caption-top table table-sm table-striped small">
+<table id="T_4ce2e" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_ce4d2_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Fuente</th>
-<th id="T_ce4d2_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Edición</th>
-<th id="T_ce4d2_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Descarga</th>
-<th id="T_ce4d2_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">MB</th>
-<th id="T_ce4d2_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">SHA-256 (inicio)</th>
+<th id="T_4ce2e_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Fuente</th>
+<th id="T_4ce2e_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Edición</th>
+<th id="T_4ce2e_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Descarga</th>
+<th id="T_4ce2e_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">MB</th>
+<th id="T_4ce2e_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">SHA-256 (inicio)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_ce4d2_row0_col0" class="data row0 col0">Censo 2020</td>
-<td id="T_ce4d2_row0_col1" class="data row0 col1">2020</td>
-<td id="T_ce4d2_row0_col2" class="data row0 col2">2026-12-06</td>
-<td id="T_ce4d2_row0_col3" class="data row0 col3">44.1</td>
-<td id="T_ce4d2_row0_col4" class="data row0 col4">1f5f123b8e9a…</td>
+<td id="T_4ce2e_row0_col0" class="data row0 col0">Censo 2020</td>
+<td id="T_4ce2e_row0_col1" class="data row0 col1">2020</td>
+<td id="T_4ce2e_row0_col2" class="data row0 col2">2026-12-06</td>
+<td id="T_4ce2e_row0_col3" class="data row0 col3">44.1</td>
+<td id="T_4ce2e_row0_col4" class="data row0 col4">1f5f123b8e9a…</td>
 </tr>
 <tr class="even">
-<td id="T_ce4d2_row1_col0" class="data row1 col0">DENUE</td>
-<td id="T_ce4d2_row1_col1" class="data row1 col1">2021-05</td>
-<td id="T_ce4d2_row1_col2" class="data row1 col2">2026-12-05</td>
-<td id="T_ce4d2_row1_col3" class="data row1 col3">218.7</td>
-<td id="T_ce4d2_row1_col4" class="data row1 col4">d01083ea23ac…</td>
+<td id="T_4ce2e_row1_col0" class="data row1 col0">DENUE</td>
+<td id="T_4ce2e_row1_col1" class="data row1 col1">2021-05</td>
+<td id="T_4ce2e_row1_col2" class="data row1 col2">2026-12-05</td>
+<td id="T_4ce2e_row1_col3" class="data row1 col3">218.7</td>
+<td id="T_4ce2e_row1_col4" class="data row1 col4">d01083ea23ac…</td>
 </tr>
 <tr class="odd">
-<td id="T_ce4d2_row2_col0" class="data row2 col0">DENUE</td>
-<td id="T_ce4d2_row2_col1" class="data row2 col1">2021-11</td>
-<td id="T_ce4d2_row2_col2" class="data row2 col2">2026-12-05</td>
-<td id="T_ce4d2_row2_col3" class="data row2 col3">265.9</td>
-<td id="T_ce4d2_row2_col4" class="data row2 col4">7c47a35f4064…</td>
+<td id="T_4ce2e_row2_col0" class="data row2 col0">DENUE</td>
+<td id="T_4ce2e_row2_col1" class="data row2 col1">2021-11</td>
+<td id="T_4ce2e_row2_col2" class="data row2 col2">2026-12-05</td>
+<td id="T_4ce2e_row2_col3" class="data row2 col3">265.9</td>
+<td id="T_4ce2e_row2_col4" class="data row2 col4">7c47a35f4064…</td>
 </tr>
 <tr class="even">
-<td id="T_ce4d2_row3_col0" class="data row3 col0">DENUE</td>
-<td id="T_ce4d2_row3_col1" class="data row3 col1">2022-05</td>
-<td id="T_ce4d2_row3_col2" class="data row3 col2">2026-12-05</td>
-<td id="T_ce4d2_row3_col3" class="data row3 col3">219.6</td>
-<td id="T_ce4d2_row3_col4" class="data row3 col4">7a877163ab34…</td>
+<td id="T_4ce2e_row3_col0" class="data row3 col0">DENUE</td>
+<td id="T_4ce2e_row3_col1" class="data row3 col1">2022-05</td>
+<td id="T_4ce2e_row3_col2" class="data row3 col2">2026-12-05</td>
+<td id="T_4ce2e_row3_col3" class="data row3 col3">219.6</td>
+<td id="T_4ce2e_row3_col4" class="data row3 col4">7a877163ab34…</td>
 </tr>
 <tr class="odd">
-<td id="T_ce4d2_row4_col0" class="data row4 col0">DENUE</td>
-<td id="T_ce4d2_row4_col1" class="data row4 col1">2022-11</td>
-<td id="T_ce4d2_row4_col2" class="data row4 col2">2026-12-05</td>
-<td id="T_ce4d2_row4_col3" class="data row4 col3">219.6</td>
-<td id="T_ce4d2_row4_col4" class="data row4 col4">eb9f543d3a6a…</td>
+<td id="T_4ce2e_row4_col0" class="data row4 col0">DENUE</td>
+<td id="T_4ce2e_row4_col1" class="data row4 col1">2022-11</td>
+<td id="T_4ce2e_row4_col2" class="data row4 col2">2026-12-05</td>
+<td id="T_4ce2e_row4_col3" class="data row4 col3">219.6</td>
+<td id="T_4ce2e_row4_col4" class="data row4 col4">eb9f543d3a6a…</td>
 </tr>
 <tr class="even">
-<td id="T_ce4d2_row5_col0" class="data row5 col0">DENUE</td>
-<td id="T_ce4d2_row5_col1" class="data row5 col1">2024-05</td>
-<td id="T_ce4d2_row5_col2" class="data row5 col2">2026-12-06</td>
-<td id="T_ce4d2_row5_col3" class="data row5 col3">266.0</td>
-<td id="T_ce4d2_row5_col4" class="data row5 col4">075e274d5b5c…</td>
+<td id="T_4ce2e_row5_col0" class="data row5 col0">DENUE</td>
+<td id="T_4ce2e_row5_col1" class="data row5 col1">2024-05</td>
+<td id="T_4ce2e_row5_col2" class="data row5 col2">2026-12-06</td>
+<td id="T_4ce2e_row5_col3" class="data row5 col3">266.0</td>
+<td id="T_4ce2e_row5_col4" class="data row5 col4">075e274d5b5c…</td>
 </tr>
 <tr class="odd">
-<td id="T_ce4d2_row6_col0" class="data row6 col0">DENUE</td>
-<td id="T_ce4d2_row6_col1" class="data row6 col1">2025-05</td>
-<td id="T_ce4d2_row6_col2" class="data row6 col2">2026-12-05</td>
-<td id="T_ce4d2_row6_col3" class="data row6 col3">261.2</td>
-<td id="T_ce4d2_row6_col4" class="data row6 col4">3f885d7c5039…</td>
+<td id="T_4ce2e_row6_col0" class="data row6 col0">DENUE</td>
+<td id="T_4ce2e_row6_col1" class="data row6 col1">2025-05</td>
+<td id="T_4ce2e_row6_col2" class="data row6 col2">2026-12-05</td>
+<td id="T_4ce2e_row6_col3" class="data row6 col3">261.2</td>
+<td id="T_4ce2e_row6_col4" class="data row6 col4">3f885d7c5039…</td>
 </tr>
 <tr class="even">
-<td id="T_ce4d2_row7_col0" class="data row7 col0">DENUE</td>
-<td id="T_ce4d2_row7_col1" class="data row7 col1">2026-05</td>
-<td id="T_ce4d2_row7_col2" class="data row7 col2">2026-12-05</td>
-<td id="T_ce4d2_row7_col3" class="data row7 col3">260.0</td>
-<td id="T_ce4d2_row7_col4" class="data row7 col4">83579cbd1375…</td>
+<td id="T_4ce2e_row7_col0" class="data row7 col0">DENUE</td>
+<td id="T_4ce2e_row7_col1" class="data row7 col1">2026-05</td>
+<td id="T_4ce2e_row7_col2" class="data row7 col2">2026-12-05</td>
+<td id="T_4ce2e_row7_col3" class="data row7 col3">260.0</td>
+<td id="T_4ce2e_row7_col4" class="data row7 col4">83579cbd1375…</td>
 </tr>
 <tr class="odd">
-<td id="T_ce4d2_row8_col0" class="data row8 col0">DENUE</td>
-<td id="T_ce4d2_row8_col1" class="data row8 col1">2026-11</td>
-<td id="T_ce4d2_row8_col2" class="data row8 col2">2026-12-06</td>
-<td id="T_ce4d2_row8_col3" class="data row8 col3">270.7</td>
-<td id="T_ce4d2_row8_col4" class="data row8 col4">91a83d544606…</td>
+<td id="T_4ce2e_row8_col0" class="data row8 col0">DENUE</td>
+<td id="T_4ce2e_row8_col1" class="data row8 col1">2026-11</td>
+<td id="T_4ce2e_row8_col2" class="data row8 col2">2026-12-06</td>
+<td id="T_4ce2e_row8_col3" class="data row8 col3">270.7</td>
+<td id="T_4ce2e_row8_col4" class="data row8 col4">91a83d544606…</td>
 </tr>
 <tr class="even">
-<td id="T_ce4d2_row9_col0" class="data row9 col0">Marco geoestadístico</td>
-<td id="T_ce4d2_row9_col1" class="data row9 col1">2020</td>
-<td id="T_ce4d2_row9_col2" class="data row9 col2">2026-12-06</td>
-<td id="T_ce4d2_row9_col3" class="data row9 col3">2.8</td>
-<td id="T_ce4d2_row9_col4" class="data row9 col4">685b912f5458…</td>
+<td id="T_4ce2e_row9_col0" class="data row9 col0">Marco geoestadístico</td>
+<td id="T_4ce2e_row9_col1" class="data row9 col1">2020</td>
+<td id="T_4ce2e_row9_col2" class="data row9 col2">2026-12-06</td>
+<td id="T_4ce2e_row9_col3" class="data row9 col3">2.8</td>
+<td id="T_4ce2e_row9_col4" class="data row9 col4">685b912f5458…</td>
 </tr>
 </tbody>
 </table>
